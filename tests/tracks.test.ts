@@ -8,11 +8,11 @@ const pc = (m: number): number => ((m % 12) + 12) % 12;
 
 describe('faixas', () => {
   it('há uma faixa por parte do jogo, com ids únicos e andamento calmo', () => {
-    expect(TRACKS).toHaveLength(6);
+    expect(TRACKS).toHaveLength(7); // as seis de antes mais a da Torre (perigo, cordas pinçadas)
     expect(new Set(TRACKS.map(t => t.id)).size).toBe(TRACKS.length);
     for (const t of TRACKS) {
       expect(t.bpm).toBeGreaterThanOrEqual(50);
-      expect(t.bpm).toBeLessThanOrEqual(80);
+      expect(t.bpm).toBeLessThanOrEqual(96); // a Torre é a mais rápida (96), aprovada no piloto
     }
   });
 
@@ -21,8 +21,8 @@ describe('faixas', () => {
   });
 
   it('cada fase tem a faixa da cena correspondente', () => {
-    // Névoa e Torre (índices 2, 4 a 6) usam a faixa do salão (stage2); os dois chefes sem porta (Poço e Duelo), a do duelo
-    const map: Record<number, keyof typeof SCENE_TRACKS> = { 0: 'stage1', 1: 'stage2', 2: 'stage2', 3: 'stage3', 4: 'stage2', 5: 'stage2', 6: 'stage2', 7: 'stage3', 8: 'stage1', 9: 'stage2', 10: 'stage2', 11: 'stage3', 12: 'stage2', 13: 'stage1', 14: 'stage2', 15: 'stage3', 16: 'stage4', 17: 'stage4', 18: 'stage4', 19: 'stage4' };
+    // Névoa (2) usa a do salão (stage2); a Escadaria, o Corredor e a Antecâmara (4 a 6) usam a da Torre; o Poço (3) e o Duelo (7) a do duelo
+    const map: Record<number, keyof typeof SCENE_TRACKS> = { 0: 'stage1', 1: 'stage2', 2: 'stage2', 3: 'stage3', 4: 'torre', 5: 'torre', 6: 'torre', 7: 'stage3', 8: 'stage1', 9: 'stage2', 10: 'stage2', 11: 'stage3', 12: 'stage2', 13: 'stage1', 14: 'stage2', 15: 'stage3', 16: 'stage4', 17: 'stage4', 18: 'stage4', 19: 'stage4' };
     STAGES.forEach((s, i) => {
       expect(s.track).toBe(SCENE_TRACKS[map[i]]);
     });
@@ -54,7 +54,7 @@ describe('generateBar', () => {
         for (const ev of generateBar(track, b, rng, state)) {
           expect(ev.step).toBeGreaterThanOrEqual(0);
           expect(ev.step).toBeLessThan(STEPS_PER_BAR);
-          if (ev.voice === 'melody' || ev.voice === 'bell') expect(allowed.has(pc(ev.midi))).toBe(true);
+          if (ev.voice === 'melody' || ev.voice === 'bell' || ev.voice === 'pluck') expect(allowed.has(pc(ev.midi))).toBe(true);
         }
       }
     }
@@ -73,5 +73,32 @@ describe('midiToHz', () => {
   it('lá central = 440 Hz', () => {
     expect(midiToHz(69)).toBeCloseTo(440, 6);
     expect(midiToHz(81)).toBeCloseTo(880, 6);
+  });
+});
+
+describe('trilha da Torre (ostinato de cordas pinçadas)', () => {
+  const torre = trackById('torre')!;
+
+  it('usa o estilo ostinato e a voz de corda pinçada, com a célula do piloto', () => {
+    expect(torre.style).toBe('ostinato');
+    expect(torre.pattern).toBeDefined();
+    expect(torre.variation).toBeDefined();
+    const events = generateBar(torre, 0, mulberry32(11), { idx: 3 });
+    const plucks = events.filter(e => e.voice === 'pluck');
+    expect(plucks.length).toBeGreaterThan(0);
+    // o tempo forte (colcheia 0) sempre toca quando a célula tem nota ali
+    expect(plucks.some(e => e.step === 0)).toBe(true);
+  });
+
+  it('a variação do quarto compasso é diferente da célula (a repetição não soa igual)', () => {
+    expect(torre.variation).not.toEqual(torre.pattern);
+    const run = (bar: number) => generateBar(torre, bar, mulberry32(4), { idx: 3 }).filter(e => e.voice === 'pluck').map(e => `${e.step}:${e.midi}`);
+    expect(run(0)).not.toEqual(run(3));
+  });
+
+  it('é distinta das outras faixas em andamento, compasso de notas e timbre', () => {
+    const others = TRACKS.filter(t => t.id !== 'torre');
+    for (const t of others) expect(t.bpm).not.toBe(torre.bpm);
+    expect(others.some(t => t.style === 'ostinato')).toBe(false);
   });
 });

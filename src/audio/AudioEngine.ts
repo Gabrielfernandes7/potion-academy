@@ -5,6 +5,7 @@
 import type { ElementId } from '../config';
 import { MelodyState, NoteEvent, STEPS_PER_BAR, Track, generateBar, midiToHz, mulberry32, trackById } from './tracks';
 import { createGraph, voice, type Graph } from './synth';
+import { playPluck } from './instruments';
 import { gameOverJingle, playSfx, winJingle, type SfxName } from './sounds';
 
 export type { SfxName } from './sounds';
@@ -252,6 +253,10 @@ class AudioEngine {
         // flauta: tom puro, ataque lento para o sopro entrar, um toque de harmônico e a nota se sustenta
         voice(g, freq, time, dur * 1.6, { gain: 0.03, type: 'sine', attack: 0.09, bus: 'music', send: 0.35 });
         voice(g, freq * 2, time, dur * 0.8, { gain: 0.004, type: 'sine', attack: 0.12, bus: 'music', send: 0.3 });
+        break;
+      case 'pluck':
+        // corda pinçada (Karplus-Strong): ataque de ruído e queda natural; a nota soa um pouco além do passo
+        playPluck(g, freq, time, dur * 1.5, 0.05, 0.35);
         break;
       case 'bell':
         voice(g, freq, time, 1.9, { gain: 0.02, type: 'sine', attack: 0.006, bus: 'music', send: 0.6 });

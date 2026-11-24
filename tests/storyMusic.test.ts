@@ -4,19 +4,22 @@ import { PASSAGE_CARDS, BELLADONA_CARDS, CHIMERA_CARDS, ENDING_CARDS } from '../
 import { STAGES, LAST_STAGE } from '../src/game/stages/index';
 
 describe('trilha por fase', () => {
-  it('Chamado, Caminho, Duelo e Estrada (a do Retorno) têm faixas próprias; a Névoa e as três da Torre dividem a do salão; o Poço usa a do duelo', () => {
-    const tracks = [0, 1, 7, 16].map(i => STAGES[i].track);
-    for (const i of [2, 4, 5, 6]) expect(STAGES[i].track).toBe(STAGES[1].track);
+  it('Chamado, Caminho, Duelo e Estrada (a do Retorno) e a Torre têm faixas próprias; a Névoa divide a do salão; o Poço usa a do duelo', () => {
+    const tracks = [0, 1, 7, 16, 4].map(i => STAGES[i].track);
+    expect(STAGES[2].track).toBe(STAGES[1].track);
+    expect(STAGES[5].track).toBe(STAGES[4].track);
+    expect(STAGES[6].track).toBe(STAGES[4].track);
     expect(STAGES[3].track).toBe(STAGES[7].track);
     expect(new Set(tracks).size).toBe(tracks.length);
   });
 
-  it('o duelo é a faixa mais rápida e mais densa das fases', () => {
+  it('o duelo é a faixa mais densa das fases; a Torre é a mais rápida (perigo, aprovado no piloto)', () => {
     const phases = STAGES.map(s => TRACKS.find(t => t.id === s.track)!);
     const duel = phases.find(t => t.id === 'duelo')!;
+    const torre = phases.find(t => t.id === 'torre')!;
     for (const t of phases) {
-      expect(duel.bpm).toBeGreaterThanOrEqual(t.bpm);
       expect(duel.density).toBeGreaterThanOrEqual(t.density);
+      if (t.id !== 'torre') expect(torre.bpm).toBeGreaterThanOrEqual(t.bpm);
     }
   });
 });

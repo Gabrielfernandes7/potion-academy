@@ -4,8 +4,8 @@
 // gerador produz notas (pad, baixo, melodia, sinos) a partir de um sorteio com semente.
 // A faixa é fixa por parte do jogo; a semente é nova a cada vez, então ela nunca soa igual.
 
-type Voice = 'pad' | 'bass' | 'melody' | 'flute' | 'bell';
-type Style = 'melody' | 'arp' | 'sparse' | 'nocturne';
+type Voice = 'pad' | 'bass' | 'melody' | 'flute' | 'bell' | 'pluck';
+type Style = 'melody' | 'arp' | 'sparse' | 'nocturne' | 'ostinato';
 
 export interface NoteEvent {
   step: number; // colcheia dentro do compasso (0 a 7)
@@ -28,6 +28,10 @@ export interface Track {
   chords: Chord[]; // um acorde por compasso, em ciclo
   style: Style;
   density: number; // 0 a 1: quantas notas de melodia por compasso
+  // só no estilo 'ostinato': um grau da escala por colcheia (-1 = pausa; um grau acima de 7 é a oitava).
+  // O compasso 4 usa 'variation' (se houver), para a repetição não ser igual.
+  pattern?: number[];
+  variation?: number[];
 }
 
 export const STEPS_PER_BAR = 8;
@@ -70,6 +74,17 @@ export const TRACKS: Track[] = [
       { root: 3, tones: [0, 4, 7] }, { root: 10, tones: [0, 4, 7] },
     ],
   },
+  // Torre, o perigo: ostinato de cordas pinçadas em modo frígio. Uma célula de dois graus que se
+  // encosta por segunda menor (o semitom do frígio) e volta; a cada quarto compasso, uma variação.
+  {
+    id: 'torre', name: 'Perigo na Torre', bpm: 96, tonic: 52, scale: [0, 1, 3, 5, 7, 8, 10], style: 'ostinato', density: 0.6,
+    pattern: [0, -1, 0, 1, 0, -1, 0, 1],
+    variation: [0, 1, 0, 1, 3, -1, 2, 1],
+    chords: [
+      { root: 0, tones: [0, 3, 7] }, { root: 0, tones: [0, 3, 7] },
+      { root: 8, tones: [0, 4, 7] }, { root: 7, tones: [0, 3, 7] },
+    ],
+  },
   // Fase 4, O Retorno: o jardim do mosteiro ao entardecer, com sinos de longe.
   {
     id: 'jardim', name: 'Jardim do Mosteiro', bpm: 68, tonic: 53, scale: [0, 2, 4, 7, 9], style: 'melody', density: 0.38,
@@ -96,6 +111,7 @@ export const SCENE_TRACKS = {
   stage2: 'ecos',
   stage3: 'duelo',
   stage4: 'jardim',
+  torre: 'torre',
   ending: 'vesperas',
 } as const;
 
@@ -147,6 +163,19 @@ export function generateBar(track: Track, barIndex: number, rng: () => number, s
       if (rng() < track.density) {
         events.push({ step: s, voice: 'melody', midi: arp[order[s] % arp.length], steps: 2 });
       }
+    }
+  } else if (track.style === 'ostinato') {
+    // cordas pinçadas: a célula do compasso (ou a variação, a cada quarto compasso) em colcheias.
+    // Tempos fortes sempre tocam; os demais passam pela densidade, com a semente decidindo.
+    const pat = track.pattern ?? [0];
+    const vari = track.variation ?? pat;
+    const cell = barIndex % 4 === 3 ? vari : pat;
+    for (let s = 0; s < STEPS_PER_BAR; s++) {
+      const d = cell[s % cell.length];
+      if (d < 0) continue;
+      if (s % 4 !== 0 && rng() >= track.density) continue;
+      const deg = track.scale[d % track.scale.length] + (d >= track.scale.length ? 12 : 0);
+      events.push({ step: s, voice: 'pluck', midi: track.tonic + 12 + deg, steps: 1 });
     }
   } else if (track.style === 'sparse') {
     // sinos esparsos, como gotas

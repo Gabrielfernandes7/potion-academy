@@ -120,6 +120,24 @@ export function voice(g: Graph, freq: number, time: number, dur: number, o: Voic
   osc.stop(time + dur + 0.05);
 }
 
+// Toca um buffer já pronto (amostras de instrumento) com envelope de volume e envio opcional ao reverb.
+export function sampleVoice(
+  g: Graph, buffer: AudioBuffer, time: number, dur: number, o: { gain: number; bus?: BusName; send?: number },
+): void {
+  const bus = (o.bus ?? 'sfx') === 'music' ? g.musicBus : g.sfxBus;
+  const src = g.ctx.createBufferSource();
+  src.buffer = buffer;
+  const env = g.ctx.createGain();
+  env.gain.setValueAtTime(o.gain, time);
+  env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  src.connect(env);
+  env.connect(bus);
+  const send = connectSend(g, env, o.send ?? 0);
+  src.onended = () => release(src, env, send);
+  src.start(time);
+  src.stop(time + dur + 0.05);
+}
+
 // Grão de ruído filtrado: a base de chiados, crepitares e sopros.
 export function grain(
   g: Graph, time: number, dur: number, gain: number, type: BiquadFilterType, freq: number, q = 1, send = 0.3,
