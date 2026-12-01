@@ -3,7 +3,7 @@ import { POWERUP_COLORS } from '../textures/entities';
 import type { ChestOdd } from './stages/types';
 import { random } from './rng';
 
-// Tabela de drop: o que sai quando um bloco é destruído.
+// Drop table: what comes out when a block is destroyed.
 // Probabilidades acumuladas: roll < limite => tipo.
 
 export type PickupType =
@@ -15,7 +15,7 @@ export type PickupType =
   | 'speed_up'
   | 'time_up';
 
-// Sem moedas: a fatia de 45% é um bloco vazio (null).
+// No coins: the 45% slice is an empty block (null).
 const REWARD_TABLE: ReadonlyArray<readonly [number, PickupType | null]> = [
   [0.45, null],
   [0.60, 'gem'],
@@ -27,7 +27,7 @@ const REWARD_TABLE: ReadonlyArray<readonly [number, PickupType | null]> = [
   [1.00, 'time_up'],
 ];
 
-// Brilho suave atrás dos itens que merecem atenção: power-ups e gemas (a gema abre a porta).
+// Soft glow behind the items that deserve attention: power-ups and gems (the gem opens the door).
 export const PICKUP_HALO: Partial<Record<PickupType, number>> = {
   gem: 0x4dd0e1,
   speed_up: POWERUP_COLORS.speed_up,
@@ -38,13 +38,13 @@ export const PICKUP_TEXTURE: Record<PickupType, string> = {
   gem: 'pickup_gem',
   chest: 'pickup_chest',
   heart: 'pickup_heart',
-  bomb_up: 'pickup_flask_fire', // o real depende da poção: pickupTexture()
+  bomb_up: 'pickup_flask_fire', // the real one depends on the potion: pickupTexture()
   fire_up: 'pickup_radius_fire',
   speed_up: 'pickup_speed_up',
   time_up: 'pickup_time_up',
 };
 
-// +frasco e +raio valem para uma poção específica, que o item carrega (ver pickupRules.pickPowerupPotion).
+// +flask and +range apply to a specific potion, which the item carries (see pickupRules.pickPowerupPotion).
 export function isPotionPowerup(type: PickupType): boolean {
   return type === 'bomb_up' || type === 'fire_up';
 }
@@ -68,7 +68,7 @@ export function rollReward(roll: number = random()): PickupType | null {
   return 'time_up';
 }
 
-// Que item o baú guarda, sorteado pela tabela da fase (roll em [0, 1)).
+// Which item the chest holds, rolled from the stage's table (roll in [0, 1)).
 export function rollChestPrize(table: ReadonlyArray<ChestOdd>, roll: number = random()): PickupType {
   let acc = 0;
   for (const odd of table) {

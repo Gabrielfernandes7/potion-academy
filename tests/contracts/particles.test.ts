@@ -1,23 +1,23 @@
-// Regra do docs/21-desempenho.md: nenhum emissor de partículas por efeito. Os emissores nascem no reservatório
-// (game/fx/particlePool.ts); fora dele, só as cenas de vida longa e fixa abaixo podem criar um (uma vez, ao abrir).
+// Rule from docs/21-desempenho.md: no particle emitter per effect. Emitters are born in the pool
+// (game/fx/particlePool.ts); outside it, only the long-lived fixed scenes below may create one (once, on opening).
 import { describe, expect, it } from 'vitest';
 
 const sources = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
 
 const ALLOWED = [
-  '/src/game/fx/particlePool.ts', // o próprio reservatório
-  '/src/scenes/EndScene.ts',      // a cena final: dois emissores criados uma vez, vivem até a cena fechar
+  '/src/game/fx/particlePool.ts', // the pool itself
+  '/src/scenes/EndScene.ts',      // the end scene: two emitters created once, living until the scene closes
 ];
 
-describe('desempenho: partículas', () => {
-  it('só o reservatório (e a cena final) cria emissores com add.particles', () => {
+describe('performance: particles', () => {
+  it('only the pool (and the end scene) creates emitters with add.particles', () => {
     const offenders = Object.entries(sources)
       .filter(([file, src]) => /\badd\.particles\(/.test(src) && !ALLOWED.includes(file))
       .map(([file]) => file);
     expect(offenders, 'use fxPool(scene).burst(...) em vez de add.particles').toEqual([]);
   });
 
-  it('a lista de exceções não ficou velha', () => {
+  it('the exception list did not go stale', () => {
     for (const file of ALLOWED) expect(Object.keys(sources), file).toContain(file);
   });
 });

@@ -1,11 +1,11 @@
-// Janela "Como jogar" (botão "?" no topo). Escondida por padrão; o jogo fica pausado enquanto aberta.
+// "Como jogar" window (the "?" button at the top). Hidden by default; the game stays paused while it is open.
 import { byId, isShown, setShown } from './dom';
 
 export function isHelpOpen(): boolean {
   return isShown('help-overlay');
 }
 
-// As seções viram abas: uma de cada vez cabe na tela (antes, a ajuda inteira exigia rolar muito no celular).
+// The sections become tabs: one at a time fits on screen (before, the whole help needed a lot of scrolling on phones).
 const TAB_NAMES = ['Objetivo', 'Teclas', 'Frascos', 'Formas', 'Reações', 'Criaturas', 'Dicas'];
 let tabsBuilt = false;
 
@@ -49,7 +49,7 @@ function openHelp(): void {
 function closeHelp(): void {
   if (!isHelpOpen()) return;
   setShown('help-overlay', false);
-  // tira o foco do botão: senão Espaço/Enter no jogo reabririam a janela
+  // removes focus from the button: otherwise Space/Enter in the game would reopen the window
   (document.activeElement as HTMLElement | null)?.blur();
 }
 

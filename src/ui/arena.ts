@@ -1,13 +1,13 @@
-// Arena de treino: janela em DOM aberta pelo menu, com um cartão por chefe (game/arena.ts). Cada cartão mostra o
-// desenho, a vida, a fraqueza e a imunidade (da tabela de personagens) e leva à luta. As vitórias ficam salvas.
+// Training Arena: a DOM window opened from the menu, with one card per boss (game/arena.ts). Each card shows the
+// drawing, life, weakness and immunity (from the character table) and leads to the fight. The wins are saved.
 import { ELEMENTS, ElementId } from '../config';
-import { ARENA_BOSSES } from '../game/arena';
+import { ARENA_BOSSES, isArenaUnlocked } from '../game/arena';
 import { validDuel } from '../game/duel';
 import type { BossId } from '../game/stages/types';
 import type { FormId } from '../game/forms/types';
 import { PROFILES } from '../game/entities/profiles';
 import { startArena, textureDataUrl } from '../game/launcher';
-import { arenaWins } from '../storage';
+import { arenaWins, isStageCompleted } from '../storage';
 import { byId, isShown, setShown } from './dom';
 import { ROUGH_FILTER, elementIconSvg } from './elementIcons';
 
@@ -39,7 +39,7 @@ function renderCards(): void {
   grid.textContent = '';
   const wins = arenaWins();
   for (const b of ARENA_BOSSES) {
-    const p = PROFILES[b.perfil];
+    const p = PROFILES[b.profile];
     const card = document.createElement('article');
     card.className = 'arena-card';
 
@@ -54,10 +54,10 @@ function renderCards(): void {
     if (url) img.src = url;
     const title = document.createElement('div');
     const h = document.createElement('h3');
-    h.textContent = b.nome;
+    h.textContent = b.name;
     const place = document.createElement('p');
     place.className = 'arena-place';
-    place.textContent = b.lugar;
+    place.textContent = b.place;
     title.append(h, place);
     if (wins.includes(b.id)) {
       const done = document.createElement('span');
@@ -72,7 +72,7 @@ function renderCards(): void {
     life.textContent = `Vida: ${p.maxHp} pontos`;
     const tip = document.createElement('p');
     tip.className = 'arena-tip';
-    tip.textContent = b.dica;
+    tip.textContent = b.tip;
     const go = document.createElement('button');
     go.type = 'button';
     go.className = 'big-btn';
@@ -88,12 +88,12 @@ function renderCards(): void {
   }
 }
 
-// O duelo de chefes: dois seletores e o botão. O segundo começa no chefe seguinte ao primeiro.
+// The boss duel: two selectors and the button. The second starts on the boss after the first.
 function fillDuel(): void {
   const a = byId('duel-a') as HTMLSelectElement;
   const b = byId('duel-b') as HTMLSelectElement;
   if (a.options.length === 0) {
-    for (const sel of [a, b]) for (const boss of ARENA_BOSSES) sel.add(new Option(boss.nome, boss.id));
+    for (const sel of [a, b]) for (const boss of ARENA_BOSSES) sel.add(new Option(boss.name, boss.id));
     b.selectedIndex = Math.min(1, ARENA_BOSSES.length - 1);
   }
   const go = byId('duel-go') as HTMLButtonElement;
@@ -109,10 +109,11 @@ function fillDuel(): void {
 }
 
 export function openArena(): void {
-  if (!document.getElementById('rough')) document.body.insertAdjacentHTML('afterbegin', ROUGH_FILTER); // tinta dos ícones
+  if (!isArenaUnlocked(isStageCompleted)) return;
+  if (!document.getElementById('rough')) document.body.insertAdjacentHTML('afterbegin', ROUGH_FILTER); // icon ink
   renderCards();
   fillDuel();
-  // as opções (transformação e duelo) começam abertas só em tela alta; em tela baixa o cartão dos chefes tem a vez
+  // the options (transformation and duel) start open only on tall screens; on short screens the boss cards take priority
   const tall = window.innerHeight >= 900;
   for (const id of ['arena-form', 'arena-duel']) (byId(id) as HTMLDetailsElement).open = tall;
   setShown('arena-overlay', true);

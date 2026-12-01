@@ -1,4 +1,4 @@
-// Falas curtas do Ouroboros (legenda sobre ele; como as dos outros chefes, não pausam o jogo).
+// Short lines of the Ouroboros (caption over it; like the other bosses', they do not pause the game).
 export type OuroborosLine = 'ring' | 'bite' | 'cycle' | 'turn' | 'hurt' | 'furious' | 'defeat';
 
 export const OUROBOROS_LINES: Record<OuroborosLine, readonly string[]> = {

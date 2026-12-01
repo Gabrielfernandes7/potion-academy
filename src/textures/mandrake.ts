@@ -1,14 +1,14 @@
-// Mandrágora, feiticeira do jardim (chefe): uma raiz de mandrágora viva, como na lenda (a raiz com forma
-// de gente, que grita quando é arrancada). Sem chapéu e sem manto, para não se confundir com a Belladona
-// (alta, chapéu pontudo, vestido): aqui é uma figura baixa e larga, cabeça e corpo num bulbo só, coroa de
-// folhas largas no topo, pernas de raiz bifurcadas, braços finos de radicela e boca grande.
-// Silhueta: copa de folhas redonda + bulbo + duas pernas abertas. Mesmo tamanho da Roo (tile + folga no topo).
+// Mandrake, sorceress of the garden (boss): a living mandrake root, as in the legend (the person-shaped
+// root that screams when pulled out). No hat and no cloak, so she is not confused with Belladonna
+// (tall, pointed hat, dress): here she is a short, wide figure, head and body in a single bulb, a crown of
+// wide leaves on top, forked root legs, thin rootlet arms and a big mouth.
+// Silhouette: round leaf canopy + bulb + two open legs. Same size as Roo (tile + room on top).
 //
-// Poses: 'idle' (6 quadros: respira, folhas e radículas balançam com atraso, pisca), 'walk' (4 quadros: passo
-//        com um pé de cada vez, corpo que sobe e desce, braços que balançam), 'cast' (grita de boca aberta, braço
-//        erguido com o orbe), 'hurt' (olhos em X), 'talk' (2 quadros: boca abre e fecha),
-//        'defeat' (vencida, calma: olhos fechados, folhas caídas, braços baixos).
-// O contorno escuro de 1 px (legibilidade sobre o chão claro do jardim) é dado a todos os chefes em textures/index.ts.
+// Poses: 'idle' (6 frames: breathes, leaves and rootlets sway with a delay, blinks), 'walk' (4 frames: a step
+//        with one foot at a time, body rising and falling, arms swinging), 'cast' (screams with an open mouth, arm
+//        raised with the orb), 'hurt' (X eyes), 'talk' (2 frames: mouth opens and closes),
+//        'defeat' (beaten, calm: eyes closed, leaves drooping, arms down).
+// The dark 1 px outline (readability on the garden's light floor) is given to all bosses in textures/index.ts.
 import Phaser from 'phaser';
 import { ROO_HEAD_ROOM, rooTextureHeight } from './rooGeometry';
 
@@ -21,7 +21,7 @@ const TAU = Math.PI * 2;
 export const MANDRAKE_IDLE_FRAMES = 6;
 export const MANDRAKE_WALK_FRAMES = 4;
 
-const ROOT = 0xdcc08e;        // raiz clara, cor de mandrágora
+const ROOT = 0xdcc08e;        // light root, mandrake-colored
 const ROOT_SHADE = 0xb08a58;
 const ROOT_DARK = 0x5a3a1c;
 const LEAF_DARK = 0x2f6b2a;
@@ -45,10 +45,10 @@ function seg(g: Gfx, a: Pt, b: Pt, color: number, width: number, alpha = 1): voi
   g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokePath();
 }
 
-/** Uma folha larga: da base (bx, by) até a ponta (tx, ty), com a metade clara. */
+/** A wide leaf: from the base (bx, by) to the tip (tx, ty), with the light half. */
 function leaf(g: Gfx, bx: number, by: number, tx: number, ty: number, w: number): void {
   const mx = (bx + tx) / 2, my = (by + ty) / 2;
-  const nx = -(ty - by), ny = tx - bx;           // normal da folha
+  const nx = -(ty - by), ny = tx - bx;           // leaf normal
   const len = Math.hypot(nx, ny) || 1;
   const ox = (nx / len) * w, oy = (ny / len) * w;
   poly(g, [[bx, by], [mx + ox, my + oy], [tx, ty], [mx - ox, my - oy]], LEAF);
@@ -64,24 +64,24 @@ function drawMandrakeFrame(g: Gfx, T: number, pose: MandrakePose, o: FrameOpts =
   const hurt = pose === 'hurt';
   const walk = pose === 'walk';
   const talkOpen = pose === 'talk' && !!o.open;
-  const calm = defeat || hurt || casting;          // poses fixas: nada balança
+  const calm = defeat || hurt || casting;          // fixed poses: nothing sways
   const B = rooTextureHeight(T);
   const cx = T / 2;
-  const s1 = calm ? 0 : Math.sin(TAU * t);          // balanço do corpo e das radículas
-  const s2 = calm ? 0 : Math.sin(TAU * (t - 0.18)); // folhas: seguem o corpo com atraso
+  const s1 = calm ? 0 : Math.sin(TAU * t);          // sway of the body and the rootlets
+  const s2 = calm ? 0 : Math.sin(TAU * (t - 0.18)); // leaves: follow the body with a delay
   const breath = calm || walk ? 0 : (1 - Math.cos(TAU * t)) / 2; // 0..1: o bulbo enche e sobe
-  const stride = walk ? Math.sin(TAU * t) : 0;      // passo: um pé sobe de cada vez
+  const stride = walk ? Math.sin(TAU * t) : 0;      // step: one foot rises at a time
   const liftL = Math.max(0, stride) * 3;
   const liftR = Math.max(0, -stride) * 3;
-  const up = walk ? Math.abs(stride) * 1.2 : breath * 0.7; // corpo sobe a cada passo ou respiração
+  const up = walk ? Math.abs(stride) * 1.2 : breath * 0.7; // the body rises with each step or breath
   const cy = T / 2 + 1 + ROO_HEAD_ROOM + (hurt ? 0.8 : defeat ? 1.4 : 0) - up;
-  const droop = defeat ? 5 : 0; // folhas caem quando vencida
+  const droop = defeat ? 5 : 0; // leaves drop when beaten
 
-  // sombra larga (encolhe um pouco quando o corpo sobe)
+  // wide shadow (shrinks a little when the body rises)
   g.fillStyle(0x000000, 0.22);
   g.fillEllipse(cx, B - 2, 26 - up * 1.5, 4);
 
-  // pernas de raiz, abertas e bifurcadas; no passo, uma sobe e a outra apoia
+  // root legs, open and forked; in the step, one rises and the other supports
   for (const s of [-1, 1]) {
     const lift = s < 0 ? liftL : liftR;
     const yb = B - 2 - lift;
@@ -89,11 +89,11 @@ function drawMandrakeFrame(g: Gfx, T: number, pose: MandrakePose, o: FrameOpts =
     poly(g, [[cx + s * 1, cy + 4], [cx + s * 8, cy + 4], [cx + s * 9.5, knee], [cx + s * 11, yb], [cx + s * 6.5, yb - 0.5], [cx + s * 4.5, knee]], ROOT);
     poly(g, [[cx + s * 6, cy + 5], [cx + s * 8, cy + 5], [cx + s * 9.5, knee], [cx + s * 8.5, yb - 1]], ROOT_SHADE, 0.6);
     g.fillStyle(ROOT_DARK);
-    g.fillTriangle(cx + s * 11, yb, cx + s * 14, yb + 0.5, cx + s * 10, yb - 4); // dedão de raiz
+    g.fillTriangle(cx + s * 11, yb, cx + s * 14, yb + 0.5, cx + s * 10, yb - 4); // root big toe
     g.fillTriangle(cx + s * 6.5, yb - 0.5, cx + s * 4, yb + 1, cx + s * 7.5, yb - 4);
   }
 
-  // braços finos de radícula (atrás do bulbo); no passo balançam em oposição
+  // thin rootlet arms (behind the bulb); in the step they swing in opposition
   const armSwing = walk ? stride * 2.2 : s2 * 0.6;
   const rx = casting ? cx + 13 : cx + 15;
   const ry = casting ? cy - 10 : defeat ? cy + 9 : cy + 6 - armSwing;
@@ -106,7 +106,7 @@ function drawMandrakeFrame(g: Gfx, T: number, pose: MandrakePose, o: FrameOpts =
   seg(g, [lx, ly], [lx - 2, ly + 2.4], ROOT_DARK, 1);
   seg(g, [rx, ry], [rx + 2, ry - 2.4 * (casting ? 1 : -1)], ROOT_DARK, 1);
 
-  // orbe: flutua sobre a mão que ergue (só ao lançar); parado, a raiz carrega uma folha-orbe
+  // orb: floats above the raised hand (only when casting); idle, the root carries a leaf-orb
   if (casting) {
     g.fillStyle(ORB, 0.22); g.fillCircle(rx, ry - 6, 8);
     g.fillStyle(ORB, 0.32); g.fillCircle(rx, ry - 6, 5.5);
@@ -116,24 +116,24 @@ function drawMandrakeFrame(g: Gfx, T: number, pose: MandrakePose, o: FrameOpts =
   g.fillCircle(rx, orbY, 2.6);
   g.fillStyle(0xffffff, 0.75); g.fillCircle(rx - 0.8, orbY - 0.8, 0.8);
 
-  // bulbo: cabeça e corpo numa raiz só, larga em cima e afinando para as pernas (enche ao respirar)
+  // bulb: head and body in a single root, wide on top and tapering toward the legs (swells when breathing)
   const puff = breath * 0.9;
   poly(g, [[cx - 12, cy - 10], [cx - 8, cy - 15], [cx + 8, cy - 15], [cx + 12, cy - 10], [cx + 11, cy - 1], [cx + 7, cy + 7], [cx - 7, cy + 7], [cx - 11, cy - 1]], ROOT);
   g.fillStyle(ROOT);
   g.fillEllipse(cx, cy - 6, 25 + puff, 20 + puff * 0.6);
   g.fillStyle(ROOT_SHADE, 0.55);
   g.fillEllipse(cx + 5.5, cy - 3, 11, 14);
-  // anéis da raiz (as rugas da mandrágora)
+  // root rings (the mandrake's wrinkles)
   g.lineStyle(1, ROOT_DARK, 0.5);
   g.beginPath(); g.arc(cx, cy + 3, 9, 0.35, 2.8, false); g.strokePath();
   g.beginPath(); g.arc(cx, cy - 1, 11, 0.5, 2.65, false); g.strokePath();
   seg(g, [cx + 8, cy - 11], [cx + 10, cy - 5], ROOT_DARK, 1, 0.45);
-  // radículas penduradas dos lados (balançam)
+  // rootlets hanging on the sides (they sway)
   seg(g, [cx - 11.5, cy], [cx - 13 + s1 * 0.8, cy + 6], ROOT_DARK, 0.9, 0.8);
   seg(g, [cx - 10, cy + 3], [cx - 11 - s1 * 0.8, cy + 8], ROOT_DARK, 0.9, 0.8);
   seg(g, [cx + 11.5, cy], [cx + 13 - s1 * 0.8, cy + 6], ROOT_DARK, 0.9, 0.8);
 
-  // saiote de folhinhas na cintura (ondula com o passo)
+  // a little skirt of leaves at the waist (ripples with the step)
   g.fillStyle(LEAF);
   for (const dx of [-8, -4, 0, 4, 8]) {
     const w = s2 * 0.5 * (dx < 0 ? -1 : 1);
@@ -166,16 +166,16 @@ function drawMandrakeFrame(g: Gfx, T: number, pose: MandrakePose, o: FrameOpts =
     g.fillEllipse(cx - 4.4, cy - 8.5, 3.6, eh - 0.8);
     g.fillEllipse(cx + 4.4, cy - 8.5, 3.6, eh - 0.8);
     g.fillStyle(HOLE);
-    g.fillRect(cx - 4.9 + s1 * 0.5, cy - 9.2, 1, casting ? 2.6 : 1.8); // o olhar acompanha o balanço
+    g.fillRect(cx - 4.9 + s1 * 0.5, cy - 9.2, 1, casting ? 2.6 : 1.8); // the gaze follows the sway
     g.fillRect(cx + 3.9 + s1 * 0.5, cy - 9.2, 1, casting ? 2.6 : 1.8);
-    // sobrancelhas de galho: franzidas
+    // twig eyebrows: frowning
     seg(g, [cx - 8, cy - 12.6], [cx - 2.2, cy - 10.6], ROOT_DARK, 1.4);
     seg(g, [cx + 8, cy - 12.6], [cx + 2.2, cy - 10.6], ROOT_DARK, 1.4);
   }
-  // nariz de tocão
+  // stump nose
   g.fillStyle(ROOT_SHADE);
   g.fillEllipse(cx, cy - 4.8, 2.6, 2.2);
-  // boca: o grito da mandrágora (grande ao lançar)
+  // mouth: the mandrake's scream (big when casting)
   if (casting) {
     g.fillStyle(HOLE); g.fillEllipse(cx, cy - 0.6, 8, 6.6);
     g.fillStyle(0x7a2f2f); g.fillEllipse(cx, cy + 0.8, 4.6, 2.6);
@@ -191,10 +191,10 @@ function drawMandrakeFrame(g: Gfx, T: number, pose: MandrakePose, o: FrameOpts =
     seg(g, [cx, cy - 0.6], [cx + 3, cy - 1.8], ROOT_DARK, 1.2);
   }
 
-  // coroa de folhas largas brotando do topo; cada folha balança com um atraso próprio (efeito de mola)
+  // crown of wide leaves sprouting from the top; each leaf sways with its own delay (spring effect)
   const top = cy - 14;
   const lag = (k: number): number => (calm ? 0 : Math.sin(TAU * (t - 0.18 - k * 0.07)));
-  const bounce = walk ? Math.abs(stride) * -1.2 : breath * -0.8; // as pontas sobem na inspiração, caem no passo
+  const bounce = walk ? Math.abs(stride) * -1.2 : breath * -0.8; // the tips rise when breathing in, drop with the step
   leaf(g, cx - 5, top + 1, cx - 14, top - 5 + droop + lag(0) * 0.7 + bounce * -0.4, 2.8);
   leaf(g, cx + 5, top + 1, cx + 14, top - 5 + droop - lag(0) * 0.7 + bounce * -0.4, 2.8);
   leaf(g, cx - 3, top, cx - 8 + lag(1) * 1.3, top - 12 + droop * 1.3 + bounce, 3.2);
@@ -202,7 +202,7 @@ function drawMandrakeFrame(g: Gfx, T: number, pose: MandrakePose, o: FrameOpts =
   leaf(g, cx, top, cx + lag(3) * 1.6, top - 13 + droop * 1.6 + bounce * 1.3, 3.4);
 }
 
-/** Gera os quadros. Chaves: idle_0..5, walk_0..3, cast, hurt, talk_0/1, defeat. */
+/** Generates the frames. Keys: idle_0..5, walk_0..3, cast, hurt, talk_0/1, defeat. */
 export function drawMandrakeTextures(g: Gfx, T: number): void {
   const H = rooTextureHeight(T);
   const make = (key: string, pose: MandrakePose, o?: FrameOpts): void => {

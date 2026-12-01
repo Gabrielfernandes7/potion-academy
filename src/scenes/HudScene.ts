@@ -1,9 +1,9 @@
-// HUD dentro do canvas: faixa no topo, acima da grade. Enxuta e em ícones, no clima do jogo:
-//   Linha de cima: a vida (barra com faixa clara do dano), a ampulheta com o tempo e as GEMAS (losangos).
-//   Linha de baixo: o seletor de frascos (teclas 1-4 ou toque), o medidor da Roo Fire (4 degraus) e as bolinhas
-//   dos frascos já colocados, na cor do elemento escolhido.
-// Sem legendas de texto: ícone, número e cor dizem o resto. Na fase de chefe, a vida dele ocupa o lugar das gemas.
-// Recebe o estado da MainScene por evento (HUD_UPDATE) e devolve a escolha de frasco por HUD_SELECT_BOMB.
+// HUD inside the canvas: a strip at the top, above the grid. Lean and in icons, in the mood of the game:
+//   Top row: life (bar with a light damage strip), the hourglass with the time and the GEMS (diamonds).
+//   Bottom row: the flask selector (keys 1-4 or touch), the Fire Roo meter (4 stages) and the dots
+//   of the flasks already placed, in the color of the chosen element.
+// No text labels: icon, number and color say the rest. On the boss stage, its life takes the place of the gems.
+// Receives the MainScene state through an event (HUD_UPDATE) and returns the flask choice through HUD_SELECT_BOMB.
 import Phaser from 'phaser';
 import { BOMB_ORDER, BOMB_TYPES, CANVAS, CONFIG, ELEMENTS, BombId, ElementId } from '../config';
 import { canUseBomb } from '../game/loadout';
@@ -18,12 +18,12 @@ import { LAST_STAGE } from '../game/stages/index';
 const ROW_A = 17;
 const ROW_B = 41;
 
-// Símbolo alquímico do elemento em 7 px, desenhado por código (sem emoji): serve a quem não distingue as cores.
+// Alchemical symbol of the element at 7 px, drawn by code (no emoji): it serves those who cannot tell the colors apart.
 function drawElementGlyph(g: Phaser.GameObjects.Graphics, element: ElementId, cx: number, cy: number, color: number, alpha: number): void {
   const up = element === 'fire' || element === 'air';
   const bar = element === 'air' || element === 'earth';
   g.lineStyle(1, 0x1d2321, alpha).fillStyle(0x1d2321, alpha * 0.9);
-  g.fillRect(cx - 5, cy - 5, 10, 10); // fundo escuro para o símbolo ler sobre qualquer cor
+  g.fillRect(cx - 5, cy - 5, 10, 10); // dark background so the symbol reads on any color
   g.lineStyle(1.5, color, alpha).beginPath();
   if (up) { g.moveTo(cx - 3.5, cy + 3); g.lineTo(cx, cy - 3.5); g.lineTo(cx + 3.5, cy + 3); g.closePath(); }
   else { g.moveTo(cx - 3.5, cy - 3); g.lineTo(cx, cy + 3.5); g.lineTo(cx + 3.5, cy - 3); g.closePath(); }
@@ -34,28 +34,28 @@ const SLOT_W = 38;
 const SLOT_H = 28;
 const SLOT_GAP = 3;
 const SLOT_X0 = 12;
-const HEART_X = 16; // vida da Roo: coração e barra
+const HEART_X = 16; // Roo's life: heart and bar
 const HP_X = 30;
 const HP_Y = ROW_A - 5;
 const HP_W = 134;
 const HP_H = 10;
-// Tamanhos de texto em px do canvas. O canvas é reduzido para caber (num celular em pé ele fica a ~0,6x), então o que
-// é 11 aqui aparece com ~6,6 px na tela: por isso os textos pequenos da HUD são generosos (docs/21 e issue #21).
-const FONT_SLOT_KEY = 15; // o número de cada frasco
-const FONT_FIRE_KEY = 15; // a tecla que vale agora no medidor da Roo
-const FONT_BOSS = 12;     // nome do chefe (mais que isso encosta na barra, no duelo)
-const SEP_1 = 188; // filetes entre as zonas
+// Text sizes in canvas px. The canvas is scaled down to fit (on a phone held upright it is at ~0.6x), so what
+// is 11 here shows at ~6.6 px on screen: that is why the HUD's small texts are generous (docs/21 and issue #21).
+const FONT_SLOT_KEY = 15; // each flask's number
+const FONT_FIRE_KEY = 15; // the key that applies now on Roo's meter
+const FONT_BOSS = 12;     // boss name (larger than this touches the bar, in the duel)
+const SEP_1 = 188; // thin lines between the zones
 const SEP_2 = 384;
 const TIMER_X = 204; // ampulheta e tempo
-const FIRE_X = 204; // medidor da Roo Fire (linha de baixo)
-const FIRE_BAR_X = FIRE_X + 54; // quatro ícones (chama, gota, terra e ar) antes dos degraus
+const FIRE_X = 204; // Fire Roo meter (bottom row)
+const FIRE_BAR_X = FIRE_X + 54; // four icons (flame, drop, earth and air) before the stages
 const FIRE_SEG_W = 22;
 const FIRE_SEG_GAP = 3;
-const GEM_X = 488; // gemas em losangos
-const BOSS_X = 462; // vida do chefe, no lugar das gemas
+const GEM_X = 488; // gems as diamonds
+const BOSS_X = 462; // boss life, in place of the gems
 const BOSS_W = 124;
 
-// Cores do medidor por forma: auge, meio, frio e a borda dos degraus.
+// Meter colors per form: peak, middle, cold and the stages' border.
 const FORM_HUD: Record<FormId, { hot: number; mid: number; cool: number; edge: number }> = {
   fire: { hot: 0xff7043, mid: 0xffa94d, cool: 0xd6a04a, edge: 0x8a5a2a },
   water: { hot: 0x4fc3f7, mid: 0x29a1e6, cool: 0x5a9fc4, edge: 0x3a7a9a },
@@ -73,7 +73,7 @@ export class HudScene extends Phaser.Scene {
   private fireKey!: Text;
   private pipsGfx!: Phaser.GameObjects.Graphics;
   private gemGfx!: Phaser.GameObjects.Graphics;
-  private hpTrail = 1; // faixa clara atrás da barra: segue devagar a vida de verdade
+  private hpTrail = 1; // light strip behind the bar: slowly follows the real life
   private hpTween: Phaser.Tweens.Tween | null = null;
   private hpView = { ratio: 1 };
   private emptyFlask!: Img;
@@ -121,7 +121,7 @@ export class HudScene extends Phaser.Scene {
     }).setOrigin(0, 0.5).setResolution(2);
   }
 
-  // Fundo escuro com moldura dourada fina, rebites nos cantos e filetes com losango entre as zonas.
+  // Dark background with a thin golden frame, rivets in the corners and thin lines with a diamond between the zones.
   private drawBackground(): void {
     const t = this.theme;
     const W = CANVAS.width;
@@ -143,17 +143,17 @@ export class HudScene extends Phaser.Scene {
   private createRowA(): void {
     const t = this.theme;
 
-    // vida da Roo: coração e barra contínua (a faixa clara mostra o que acabou de perder)
+    // Roo's life: heart and continuous bar (the light strip shows what was just lost)
     this.add.image(HEART_X, ROW_A, 'hud_heart').setScale(0.75).setDepth(2);
     this.hpGfx = this.add.graphics().setDepth(2);
 
     // tempo
     this.add.image(TIMER_X, ROW_A, 'hud_hourglass').setDepth(2);
     this.timerText = this.text(TIMER_X + 16, ROW_A, '90', 24, t.info, true).setDepth(2);
-    // frasco vazio: só aparece na última fase (lembrança do fim)
+    // empty flask: only appears on the last stage (a reminder of the ending)
     this.emptyFlask = this.add.image(TIMER_X + 82, ROW_A, 'hud_flask_empty').setDepth(2).setVisible(false);
 
-    // GEMAS em losangos; na fase do chefe, a vida dele ocupa o lugar
+    // GEMS as diamonds; on the boss stage, its life takes their place
     this.gemGfx = this.add.graphics().setDepth(2);
     this.bossGfx = this.add.graphics().setDepth(2).setVisible(false);
     this.bossName = this.text(BOSS_X, ROW_A - 7, '', FONT_BOSS, '#9be564').setDepth(2).setVisible(false);
@@ -168,24 +168,24 @@ export class HudScene extends Phaser.Scene {
       const x0 = SLOT_X0 + i * (SLOT_W + SLOT_GAP);
       this.slotIcons.push(this.add.image(x0 + 13, ROW_B - 2, 'bomb_' + id).setScale(0.62).setDepth(2));
       this.slotKeys.push(this.text(x0 + 26, ROW_B + 5, String(i + 1), FONT_SLOT_KEY, t.textMuted).setDepth(2));
-      // a área de toque é a faixa inteira da HUD, sem vãos entre os frascos (o desenho continua pequeno, o dedo erra menos)
+      // the touch area is the whole HUD strip, with no gaps between the flasks (the drawing stays small, the finger misses less)
       const zone = this.add.zone(x0 - SLOT_GAP / 2, 0, SLOT_W + SLOT_GAP, CONFIG.hudHeight).setOrigin(0).setInteractive({ useHandCursor: true });
       zone.on('pointerdown', () => this.game.events.emit(HUD_SELECT_BOMB, id));
     });
 
-    // medidor da Roo Fire: chama, 4 degraus e a tecla que vale agora
+    // Fire Roo meter: flame, 4 stages and the key that applies now
     this.fireGfx = this.add.graphics().setDepth(2);
     this.fireKey = this.add.text(FIRE_BAR_X + 4 * FIRE_SEG_W + 3 * FIRE_SEG_GAP + 10, ROW_B, '', {
       fontFamily: t.fontBody, fontSize: `${FONT_FIRE_KEY}px`, fontStyle: 'bold', color: '#ffe9c4',
     }).setOrigin(0, 0.5).setResolution(2).setDepth(2);
 
-    // frascos já colocados: uma bolinha por poção, na cor do elemento escolhido
+    // flasks already placed: one dot per potion, in the color of the chosen element
     this.pipsGfx = this.add.graphics().setDepth(2);
   }
 
   // ---------- vida ----------
 
-  // Barra de vida: o dano corta na hora; a faixa clara atrás o acompanha em seguida. A cura enche as duas.
+  // Life bar: damage cuts immediately; the light strip behind follows right after. Healing fills both.
   private setHp(hp: number, maxHp: number): void {
     const view = hpBarView(hp, maxHp);
     const first = this.lastHp === null;
@@ -223,11 +223,11 @@ export class HudScene extends Phaser.Scene {
     g.lineStyle(1, 0xff8a80, 0.9).strokeRoundedRect(HP_X, HP_Y, HP_W, HP_H, 3);
   }
 
-  // ---------- transformações ----------
+  // ---------- transformations ----------
 
-  // Medidor da transformação: os quatro ícones (chama, gota, cristal de sal e vento) e 4 degraus. Pronta: os ícones
-  // acesos e a tecla T. Transformada: só o ícone da forma acende e o tempo que resta esfria de degrau em degrau
-  // (a cor de cada forma), com o X quando a habilidade está pronta. Esfriando: enche devagar, tudo apagado.
+  // Transformation meter: the four icons (flame, drop, salt crystal and wind) and 4 stages. Ready: the icons
+  // lit and the T key. Transformed: only the form's icon lights up and the time left cools from stage to stage
+  // (each form's color), with the X when the ability is ready. Cooling down: fills slowly, everything off.
   private drawForm(f: FormView): void {
     const g = this.fireGfx;
     g.clear();
@@ -237,7 +237,7 @@ export class HudScene extends Phaser.Scene {
     let color = 0xf0c674;
     if (f.active && look) {
       ratio = f.ratio;
-      color = f.stage >= 3 ? look.hot : f.stage === 2 ? look.mid : look.cool; // vai esfriando com os degraus
+      color = f.stage >= 3 ? look.hot : f.stage === 2 ? look.mid : look.cool; // cools down with the stages
       key = [f.abilityReady ? 'X' : '', f.ability2Ready ? 'C' : '', f.defenseReady ? 'V' : ''].filter(Boolean).join(' ');
       if (f.guarding) key = 'ESCUDO';
     } else if (f.cooldownRatio > 0) {
@@ -253,11 +253,11 @@ export class HudScene extends Phaser.Scene {
     const dx = FIRE_X + 12;
     g.fillStyle(on('water') ? 0x29a1e6 : 0x2f3a44).fillTriangle(dx - 4, ROW_B + 1, dx, ROW_B - 7, dx + 4, ROW_B + 1).fillCircle(dx, ROW_B + 2.5, 4);
     g.fillStyle(on('water') ? 0xb7ecff : 0x4a5560).fillRect(dx - 2, ROW_B, 1.5, 3);
-    // terra: um cristal de sal (losango com a face de baixo mais escura)
+    // earth: a salt crystal (diamond with a darker lower face)
     const ex = FIRE_X + 27;
     g.fillStyle(on('earth') ? 0xf6f2e2 : 0x4a4538).fillTriangle(ex - 5, ROW_B, ex, ROW_B - 7, ex + 5, ROW_B);
     g.fillStyle(on('earth') ? 0xb5a97f : 0x37332a).fillTriangle(ex - 5, ROW_B, ex, ROW_B + 7, ex + 5, ROW_B);
-    // ar: três fios de vento
+    // air: three streaks of wind
     const ax = FIRE_X + 42;
     g.lineStyle(1.5, on('air') ? 0xe3f0fa : 0x44505a, 1);
     for (const [ox, oy, len] of [[-5, -4, 9], [-5, 0, 11], [-5, 4, 8]]) g.beginPath().moveTo(ax + ox, ROW_B + oy).lineTo(ax + ox + len, ROW_B + oy).strokePath();
@@ -275,7 +275,7 @@ export class HudScene extends Phaser.Scene {
 
   // ---------- frascos, gemas, chefe ----------
 
-  // Uma bolinha por frasco que cabe no chão; cheia = já colocada. Na cor do elemento da poção escolhida.
+  // One dot per flask that fits on the floor; filled = already placed. In the color of the chosen potion's element.
   private drawPips(s: HudState): void {
     const g = this.pipsGfx;
     g.clear();
@@ -290,9 +290,9 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
-  // Gemas em losangos: cheio = pegou. Some na fase do chefe.
-  // O objetivo da fase na faixa: gemas (losangos), braseiros (bacia com chama), inimigos a derrotar (selo redondo) ou, no
-  // sobreviver, uma barra de tempo do mesmo comprimento da fileira de gemas.
+  // Gems as diamonds: filled = picked up. Hidden on the boss stage.
+  // The stage objective in the strip: gems (diamonds), braziers (bowl with flame), enemies to defeat (round badge) or, for
+  // survive, a time bar the same length as the row of gems.
   private drawGoal(goal: GoalView, visible: boolean): void {
     const g = this.gemGfx;
     g.clear();
@@ -329,7 +329,7 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
-  // Na fase do chefe, esconde as gemas e mostra a vida dele. No duelo, duas barras: uma em cada linha.
+  // On the boss stage, hides the gems and shows its life. In the duel, two bars: one on each row.
   private applyBoss(s: HudState): void {
     const bosses = [s.boss, s.boss2 ?? null].filter((x): x is NonNullable<HudState['boss']> => !!x);
     const boss = bosses[0];
@@ -352,10 +352,10 @@ export class HudScene extends Phaser.Scene {
     if (duel) this.bossName2.setText(bosses[1].name).setY(ROW_B - 9);
   }
 
-  private lastKey = ''; // o último estado desenhado: um estado idêntico não precisa redesenhar a faixa inteira
+  private lastKey = ''; // the last state drawn: an identical state does not need to redraw the whole strip
 
   private apply(s: HudState): void {
-    // o cronômetro entra pelo que aparece (segundos e aviso), não pelos milissegundos: senão a chave muda a cada quadro
+    // the timer goes in by what is shown (seconds and warning), not by milliseconds: otherwise the key changes every frame
     const key = JSON.stringify({ ...s, timeLeftMs: timerView(s.timeLeftMs) });
     if (key === this.lastKey) return;
     this.lastKey = key;
@@ -393,23 +393,23 @@ export class HudScene extends Phaser.Scene {
       const y0 = ROW_B - SLOT_H / 2 - 1;
       const el = ELEMENTS[BOMB_TYPES[id].element].color;
       const g = this.slotGfx;
-      // fundo da tabuleta: o escolhido é mais claro e quente; o bloqueado, apagado
+      // slot background: the selected one is lighter and warmer; the blocked one, dimmed
       g.fillStyle(isSel ? 0x4a3a20 : 0x1d2321, 1).fillRoundedRect(x0, y0, SLOT_W, SLOT_H, 4);
-      g.fillStyle(0xffffff, isSel ? 0.1 : 0.04).fillRect(x0 + 2, y0 + 2, SLOT_W - 4, 2); // brilho do topo
-      // a barra da cor do elemento (o frasco se reconhece também pela cor, não só pelo desenho)
+      g.fillStyle(0xffffff, isSel ? 0.1 : 0.04).fillRect(x0 + 2, y0 + 2, SLOT_W - 4, 2); // top highlight
+      // the bar in the element's color (the flask is also recognized by color, not only by the drawing)
       g.fillStyle(el, owned ? (isSel ? 1 : 0.6) : 0.2).fillRect(x0 + 3, y0 + SLOT_H - 5, SLOT_W - 6, 3);
       g.lineStyle(isSel ? 2 : 1, isSel ? t.gold : t.panelEdge, owned ? 1 : 0.5).strokeRoundedRect(x0, y0, SLOT_W, SLOT_H, 4);
-      if (isSel) { // cantos dourados: o selo de "na mão"
+      if (isSel) { // golden corners: the "in hand" seal
         g.fillStyle(t.goldBright, 1);
         g.fillRect(x0 - 1, y0 - 1, 4, 2).fillRect(x0 - 1, y0 - 1, 2, 4);
         g.fillRect(x0 + SLOT_W - 3, y0 - 1, 4, 2).fillRect(x0 + SLOT_W - 1, y0 - 1, 2, 4);
       }
-      if (!owned) { // ainda não aprendida (ou bloqueada pela forma): uma tranca pequena
+      if (!owned) { // not learned yet (or blocked by the form): a small lock
         g.fillStyle(0x9a8a6a, 0.9).fillRect(x0 + SLOT_W - 12, y0 + 5, 7, 5).fillStyle(0x1d2321, 1).fillRect(x0 + SLOT_W - 10, y0 + 7, 3, 3);
         g.lineStyle(1, 0x9a8a6a, 0.9).strokeRect(x0 + SLOT_W - 11, y0 + 2, 5, 4);
       }
-      // símbolo do elemento (além da cor): fogo △, água ▽, ar △ com barra, terra ▽ com barra (tabela da alquimia)
-      if (owned) drawElementGlyph(g, BOMB_TYPES[id].element, x0 + SLOT_W - 8, y0 + 8, el, isSel ? 1 : 0.8); // bloqueado: fica a tranca
+      // element symbol (besides the color): fire △, water ▽, air △ with a bar, earth ▽ with a bar (alchemy table)
+      if (owned) drawElementGlyph(g, BOMB_TYPES[id].element, x0 + SLOT_W - 8, y0 + 8, el, isSel ? 1 : 0.8); // blocked: the lock stays
       this.slotIcons[i].setAlpha(owned ? 1 : 0.3);
       this.slotKeys[i].setAlpha(owned ? 1 : 0.5);
       this.slotKeys[i].setColor(isSel ? '#' + t.goldBright.toString(16).padStart(6, '0') : t.textMuted);

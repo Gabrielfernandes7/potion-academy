@@ -1,7 +1,7 @@
-// Inimigos: sapo, fantasma e flor do mal. Nascem no começo da fase (e conforme os caixotes quebram),
-// andam em passos animados, morrem nas explosões (menos quando imunes) e machucam a Roo.
-// As regras puras (contagem, casa de nascimento, direções) estão em game/entities/enemies/enemyRules.ts.
-// Dano usa a posição visual do sprite; gridX/gridY mudam quando o passo COMEÇA.
+// Enemies: frog, ghost and evil flower. They spawn at the start of the stage (and as crates break),
+// walk in animated steps, die in explosions (except when immune) and hurt Roo.
+// The pure rules (count, spawn tile, directions) live in game/entities/enemies/enemyRules.ts.
+// Damage uses the sprite's visual position; gridX/gridY change when the step STARTS.
 import Phaser from 'phaser';
 import { CONFIG, ElementId, EMPTY, WALL, DIRS } from '../../../config';
 import { damageTo } from '../damage';
@@ -22,11 +22,11 @@ import { random } from '../../rng';
 import { weaknessBadge } from '../badge';
 import { badgeKey } from '../../../textures/weaknessBadge';
 
-// Onde o selo da fraqueza fica em relação ao centro do sprite (canto de cima, à direita).
+// Where the weakness badge sits relative to the sprite center (top right corner).
 const BADGE_DX = 14;
 const BADGE_DY = -15;
 
-// Movimento de cada inimigo: pulo vertical e horizontal do passo, e o balanço parado (altura e velocidade).
+// Each enemy's movement: vertical and horizontal hop of the step, and the idle sway (height and speed).
 const MOTION: Record<EnemyKind, { hopV: number; hopH: number; bob: number; bobMs: number }> = {
   frog: { hopV: 7, hopH: 3, bob: 1.2, bobMs: 260 },
   ghost: { hopV: 0, hopH: 0, bob: 2.6, bobMs: 420 },
@@ -41,13 +41,13 @@ const MOTION: Record<EnemyKind, { hopV: number; hopH: number; bob: number; bobMs
   salamander: { hopV: 1, hopH: 1, bob: 0.8, bobMs: 520 },
 };
 
-// O segundo quadro de vida de cada criatura nova (o que muda: a chama, os ponteiros, o focinho, a pálpebra).
+// The second idle frame of each new creature (what changes: the flame, the clock hands, the snout, the eyelid).
 const ALT_FRAME: Partial<Record<EnemyKind, string>> = {
   lantern: 'enemy_lantern_1', clock: 'enemy_clock_1', mole: 'enemy_mole_1', owl: 'enemy_owl_1',
   ghost: 'enemy_ghost_1', slime: 'enemy_slime_1', sentinel: 'enemy_sentinel_1', rat: 'enemy_rat_1', salamander: 'enemy_salamander_1',
 };
 
-// O que a Roo "faz" a cada criatura quando acerta o elemento certo: um aviso que ensina a regra.
+// What Roo "does" to each creature when hitting the right element: a notice that teaches the rule.
 const KILL_TEXT: Partial<Record<EnemyKind, Partial<Record<ElementId, string>>>> = {
   lantern: { water: 'APAGADA' },
   clock: { water: 'ENFERRUJOU' },
@@ -61,18 +61,18 @@ const KILL_TEXT: Partial<Record<EnemyKind, Partial<Record<ElementId, string>>>> 
 
 export class EnemySystem {
   enemies: Enemy[] = [];
-  private lashGfx!: Phaser.GameObjects.Graphics; // avisos dos chicotes das flores do mal
-  private lashDirty = false; // o gráfico dos avisos recebeu desenho neste quadro (ver lg)
-  private tickMs = 0; // relógio dos quadros de vida (balanço da chama, piscada da coruja...)
+  private lashGfx!: Phaser.GameObjects.Graphics; // warnings of the evil flowers' lashes
+  private lashDirty = false; // the warnings graphics got drawn this frame (see lg)
+  private tickMs = 0; // clock of the idle frames (flame sway, owl blink...)
 
   constructor(private readonly scene: MainScene) {}
 
-  // Camada dos avisos de chicote (criada pela cena em create(), na mesma ordem de antes).
+  // Layer of the lash warnings (created by the scene in create(), in the same order as before).
   createLashGfx(): void {
     this.lashGfx = this.scene.add.graphics().setDepth(4);
   }
 
-  // O gráfico dos avisos, marcando que tem desenho (para limpar só quando precisar).
+  // The warnings graphics, marking that it has a drawing (so it is only cleared when needed).
   private lg(): Phaser.GameObjects.Graphics {
     this.lashDirty = true;
     return this.lashGfx;
@@ -112,7 +112,7 @@ export class EnemySystem {
     }
   }
 
-  // Cria o inimigo na casa (x, y); `hp` é a vida de nascimento (a gosma que se divide nasce com a metade).
+  // Creates the enemy on tile (x, y); `hp` is the spawn life (a slime that splits spawns with half).
   createEnemy(kind: EnemyKind, x: number, y: number, hp = PROFILES[kind].maxHp): Enemy {
     const s = this.scene;
     const def = ENEMY_TYPES[kind];
@@ -122,7 +122,7 @@ export class EnemySystem {
       def.texture,
     ).setDepth(7).setScale(0.01);
     if (def.rooted) {
-      // a flor balança presa ao chão: o pivô fica perto da base
+      // the flower sways rooted to the ground: the pivot is near the base
       sprite.setOrigin(0.5, 0.88);
       sprite.y += 0.38 * CONFIG.tile;
     }
@@ -147,7 +147,7 @@ export class EnemySystem {
   killEnemy(enemy: Enemy, element: ElementId = 'fire'): void {
     enemy.alive = false;
     if (enemy.loot) {
-      // o ratinho derrubou o que levava: o item volta ao chão, onde ele caiu
+      // the rat dropped what it was carrying: the item goes back to the floor, where it fell
       const l = enemy.loot;
       this.scene.pickupSystem.spawnPickupSprite(enemy.gridX, enemy.gridY, l.type, l.prize, l.potion);
       this.scene.floatingText(enemy.gridX, enemy.gridY - 1, 'DEVOLVEU!', '#9be564', 11, 900);
@@ -158,7 +158,7 @@ export class EnemySystem {
     this.scene.tweens.killTweensOf(enemy.sprite);
     const px = enemy.sprite.x;
     const py = enemy.sprite.y;
-    deathPoof(this.scene, enemy.sprite, element); // achata e some em fumaça; o sprite é destruído no fim
+    deathPoof(this.scene, enemy.sprite, element); // flattens and vanishes in smoke; the sprite is destroyed at the end
     enemy.bar.destroy();
     enemy.badge?.destroy();
     this.enemies = this.enemies.filter(e => e !== enemy);
@@ -167,33 +167,33 @@ export class EnemySystem {
     this.scene.onEnemyKilled();
   }
 
-  // Uma explosão alcançou o inimigo: tira vida conforme a tabela de dano (game/entities/damage.ts). Fraqueza
-  // tira mais, resistência menos, imunidade nada (flor do mal e a água, fantasma e a terra).
+  // An explosion reached the enemy: takes life according to the damage table (game/entities/damage.ts). Weakness
+  // takes more, resistance less, immunity nothing (evil flower and water, ghost and earth).
   hitEnemy(enemy: Enemy, element: ElementId, fromRoo = false): void {
-    if (enemy.fxCooldown > 0 || enemy.state === 'burrowed') return; // a explosão dura 380 ms; debaixo da terra, nada o alcança
+    if (enemy.fxCooldown > 0 || enemy.state === 'burrowed') return; // the explosion lasts 380 ms; underground, nothing reaches it
     enemy.fxCooldown = 700;
     const base = damageTo(PROFILES[enemy.kind], element);
-    const damage = fromRoo ? this.scene.boostBlast(base, element) : base; // Roo Fire: poção de fogo mais forte
+    const damage = fromRoo ? this.scene.boostBlast(base, element) : base; // Fire Roo: a stronger fire potion
     if (damage === 0) {
       hitFx(this.scene, enemy.sprite.x, enemy.sprite.y - 6, element);
       this.scene.floatingText(enemy.gridX, enemy.gridY, 'IMUNE', '#c5e1a5');
       this.scene.tweens.add({ targets: enemy.sprite, alpha: 0.55, duration: 90, yoyo: true, repeat: 1 });
       return;
     }
-    if (fromRoo) this.scene.forms.noteHit(element); // conta para a lição da forma desse elemento (game/learning.ts)
+    if (fromRoo) this.scene.forms.noteHit(element); // counts toward the lesson of that element's form (game/learning.ts)
     enemy.hp -= damage;
     if (enemy.hp <= 0) {
       this.killEnemy(enemy, element);
       return;
     }
-    if (enemy.kind === 'slime' && element === 'fire') this.splitSlime(enemy); // o fogo divide a gosma em duas
+    if (enemy.kind === 'slime' && element === 'fire') this.splitSlime(enemy); // fire splits the slime in two
     hitFx(this.scene, enemy.sprite.x, enemy.sprite.y - 6, element);
     this.scene.floatingText(enemy.gridX, enemy.gridY, `-${damage}`, '#ff80ab');
     hitFlash(this.scene, enemy.sprite);
     this.scene.tweens.add({ targets: enemy.sprite, alpha: 0.45, duration: 90, yoyo: true, repeat: 1 });
   }
 
-  // A bolha de sabão da Roo Água prende o inimigo: ele fica parado e inofensivo até a bolha estourar.
+  // Water Roo's soap bubble traps the enemy: it stays still and harmless until the bubble pops.
   trapEnemy(enemy: Enemy, ms: number): void {
     if (!enemy.alive || ms <= 0) return;
     enemy.trapMs = ms;
@@ -201,7 +201,7 @@ export class EnemySystem {
     this.scene.play('bubble');
   }
 
-  // Queimadura das brasas da Roo Fire: dano de fogo da tabela, sem o bônus, de tempos em tempos.
+  // Fire Roo ember burn: fire damage from the table, without the bonus, every so often.
   burnEnemy(enemy: Enemy): void {
     if (enemy.fxCooldown > 0 || !enemy.alive) return;
     enemy.fxCooldown = EMBER_TICK_MS;
@@ -218,7 +218,7 @@ export class EnemySystem {
     this.scene.tweens.add({ targets: enemy.sprite, alpha: 0.45, duration: 90, yoyo: true, repeat: 1 });
   }
 
-  // Barra de vida sobre o inimigo ferido (some enquanto ele está inteiro).
+  // Life bar over the wounded enemy (hidden while it is unharmed).
   drawBar(enemy: Enemy): void {
     const bar = enemy.bar;
     if (enemy.hp >= enemy.maxHp) { bar.setVisible(false); return; }
@@ -253,7 +253,7 @@ export class EnemySystem {
     });
     if (valid.length === 0) return;
     if (def.behavior === 'stalk' && enemy.chases) {
-      // perseguição curta (fases 2 em diante): se a Roo está perto, o passo é na direção dela; longe, passeio ao acaso
+      // short chase (stage 2 onward): if Roo is close, the step goes toward Roo; far away, a random stroll
       const me = s.playerTile();
       const chase = stalkDir(from, me, (x, y) => valid.some(([vx, vy]) => from.x + vx === x && from.y + vy === y));
       if (chase) {
@@ -268,7 +268,7 @@ export class EnemySystem {
     this.startStep(enemy, dx, dy);
   }
 
-  // Começa o passo (a animação em animateEnemy: deslize, pulo e balanço, não tween); a casa lógica muda já.
+  // Starts the step (the animation in animateEnemy: slide, hop and sway, not a tween); the logical tile changes right away.
   private startStep(enemy: Enemy, dx: number, dy: number): void {
     enemy.fromX = enemy.sprite.x;
     enemy.fromY = enemy.sprite.y;
@@ -278,7 +278,7 @@ export class EnemySystem {
     enemy.gridY += dy;
   }
 
-  // A gosma que leva fogo e sobrevive se divide: a vida restante é repartida com uma gosma nova, numa casa vizinha livre.
+  // A slime that takes fire and survives splits: the remaining life is shared with a new slime, on a free neighbouring tile.
   private splitSlime(enemy: Enemy): void {
     const s = this.scene;
     if (this.countEnemies('slime') >= SLIME_MAX_TOTAL) return;
@@ -297,7 +297,7 @@ export class EnemySystem {
     s.floatingText(at.x, at.y - 1, 'SE DIVIDIU', '#cfe3f2', 11, 800);
   }
 
-  // Ratinho do celeiro: vai ao item mais perto (menos gema) e foge da Roo; com o item, corre e some pela parede.
+  // Barn rat: goes to the nearest item (except gems) and flees from Roo; with the item, it runs and vanishes through the wall.
   private ratStep(enemy: Enemy): void {
     const s = this.scene;
     const canEnter = (x: number, y: number): boolean => s.isFree(x, y) && !(x === s.doorX && y === s.doorY)
@@ -323,7 +323,7 @@ export class EnemySystem {
     enemy.moveT = 0;
     enemy.gridX += d.x;
     enemy.gridY += d.y;
-    // chegou a um item que pode levar: pega
+    // reached an item it can carry: takes it
     if (!enemy.loot) {
       const p = s.pickupSystem.pickups.find(q => q.gridX === enemy.gridX && q.gridY === enemy.gridY && stealable(q.type));
       if (p) {
@@ -334,17 +334,17 @@ export class EnemySystem {
     }
   }
 
-  // Com o item, o ratinho some pela parede depois de um tempo (a Roo ainda pode derrubá-lo antes).
+  // With the item, the rat vanishes through the wall after a while (Roo can still knock it down before that).
   private ratEscape(enemy: Enemy, delta: number): void {
     if (!enemy.loot) return;
     enemy.actMs -= delta;
     if (enemy.actMs > 0) return;
     this.scene.floatingText(enemy.gridX, enemy.gridY - 1, 'FUGIU', '#bfae8a', 11, 700);
-    enemy.loot = null; // o item se perde com ele
+    enemy.loot = null; // the item is lost with it
     this.killEnemy(enemy);
   }
 
-  // Salamandra amiga: aquece a Roo uma vez por fase, quando ela chega perto.
+  // Friendly salamander: warms Roo once per stage, when Roo comes close.
   private salamanderWarm(enemy: Enemy): void {
     const s = this.scene;
     if (enemy.used) return;
@@ -360,23 +360,23 @@ export class EnemySystem {
     enemy.sprite.setAlpha(0.8);
   }
 
-  // O quadro do inimigo agora: dois quadros de vida e, para alguns, um de estado (o relógio dando corda, a coruja
-  // mirando). A lanterna ainda ilumina o chão em volta com um brilho.
+  // The enemy's frame now: two idle frames and, for some, a state frame (the clock winding up, the owl
+  // aiming). The lantern also lights the floor around it with a glow.
   private applyFrame(enemy: Enemy): void {
     const def = ENEMY_TYPES[enemy.kind];
     let key = def.texture;
     const alt = ALT_FRAME[enemy.kind];
     if (alt) {
       const t = this.tickMs + enemy.phase;
-      // a coruja só pisca de vez em quando; os outros alternam sempre
+      // the owl only blinks now and then; the others always alternate
       const flip = enemy.kind === 'owl' ? Math.floor(t / 300) % 9 === 0 : Math.floor(t / 380) % 2 === 1;
       if (flip) key = alt;
-      // a lanterna tem três quadros de chama: reta, inclinada para um lado, reta, inclinada para o outro
+      // the lantern has three flame frames: straight, leaning to one side, straight, leaning to the other
       if (enemy.kind === 'lantern') key = [def.texture, alt, def.texture, 'enemy_lantern_2'][Math.floor(t / 230) % 4];
     }
-    // o sapo se agacha um instante antes de saltar: o jogador lê o salto e pode sair da frente
+    // the frog crouches for an instant before jumping: the player reads the jump and can get out of the way
     if (enemy.kind === 'frog' && enemy.trapMs === 0 && enemy.moveTimer > 0 && enemy.moveTimer < 230) key = 'enemy_crouch';
-    if (enemy.kind === 'clock' && enemy.moveTimer > def.moveInterval) key = 'enemy_clock_pause'; // trava para dar corda
+    if (enemy.kind === 'clock' && enemy.moveTimer > def.moveInterval) key = 'enemy_clock_pause'; // stops to wind up
     if (enemy.kind === 'owl' && enemy.state === 'aim') key = 'enemy_owl_aim';
     if (enemy.sprite.texture.key !== key) enemy.sprite.setTexture(key);
     if (enemy.kind === 'lantern' && enemy.sprite.visible) {
@@ -386,7 +386,7 @@ export class EnemySystem {
     }
   }
 
-  // Patrulha: segue em linha reta; ao bater, volta (ou vira). O relógio de cobre trava por 2 s a cada volta.
+  // Patrol: goes in a straight line; on hitting something, turns back (or turns). The copper clock stops for 2 s every lap.
   private patrolStep(enemy: Enemy): void {
     const s = this.scene;
     const canEnter = (x: number, y: number): boolean => s.isFree(x, y)
@@ -401,15 +401,15 @@ export class EnemySystem {
     enemy.moveT = 0;
     enemy.gridX += d.x;
     enemy.gridY += d.y;
-    // o passo do relógio se ouve, mas só de perto (senão a fase vira um tique-taque sem fim)
+    // the clock's step can be heard, but only up close (otherwise the stage turns into an endless tick-tock)
     if (enemy.kind === 'clock' && Math.abs(enemy.gridX - s.player.gridX) + Math.abs(enemy.gridY - s.player.gridY) <= 5) s.play('tick');
     if (enemy.kind === 'clock' && ++enemy.steps >= CLOCK_STEPS_BETWEEN_PAUSES) {
       enemy.steps = 0;
-      enemy.actMs = CLOCK_PAUSE_MS; // marca a pausa; o update() a aplica ao intervalo do passo seguinte
+      enemy.actMs = CLOCK_PAUSE_MS; // marks the pause; update() applies it to the next step's interval
     }
   }
 
-  // Toupeira: depois de andar um tempo, afunda e deixa um monte que avisa onde vai brotar (a 2 ou 3 casas da Roo).
+  // Mole: after walking for a while, it sinks and leaves a mound that warns where it will sprout (2 or 3 tiles from Roo).
   private updateMole(enemy: Enemy, delta: number): boolean {
     const s = this.scene;
     const T = CONFIG.tile;
@@ -417,12 +417,12 @@ export class EnemySystem {
       enemy.actMs -= delta;
       const t = enemy.target;
       if (t) {
-        // o monte de terra no lugar onde ela vai brotar (xadrez de pixels que treme)
+        // the mound of earth where it will sprout (a shaking pixel checkerboard)
         const wob = Math.floor(enemy.actMs / 90) % 2;
         this.lg().fillStyle(0x5d4228, 0.9).fillRect(t.x * T + 9, t.y * T + 20 + wob, 22, 11);
         this.lg().fillStyle(0x8d6e43, 0.95).fillRect(t.x * T + 13, t.y * T + 16 + wob, 14, 8);
         this.lg().lineStyle(2, 0xf0e6c8, 0.9).strokeRect(t.x * T + 3, t.y * T + 3, T - 6, T - 6);
-        // o rastro: um monte que anda por baixo da terra, da casa onde afundou até o lugar onde vai brotar
+        // the trail: a mound that moves underground, from the tile where it sank to where it will sprout
         const p = 1 - Math.max(0, enemy.actMs) / MOLE_BURROW_MS;
         const ox = enemy.gridX * T + T / 2, oy = enemy.gridY * T + T / 2;
         const mx = ox + (t.x * T + T / 2 - ox) * p, my = oy + (t.y * T + T / 2 - oy) * p;
@@ -441,7 +441,7 @@ export class EnemySystem {
         this.thornFx(enemy.sprite.x, enemy.sprite.y);
         s.play('root');
       }
-      return true; // debaixo da terra: não anda nem machuca
+      return true; // underground: neither walks nor hurts
     }
     enemy.actMs -= delta;
     if (enemy.actMs > 0) return false;
@@ -449,7 +449,7 @@ export class EnemySystem {
     const spot = moleSpot(me, (x, y) => s.isFree(x, y) && !(x === s.doorX && y === s.doorY)
       && !this.enemies.some(e => e !== enemy && e.alive && e.gridX === x && e.gridY === y), CONFIG.cols, CONFIG.rows, random());
     if (!spot) {
-      enemy.actMs = 1500; // sem lugar para brotar agora: tenta de novo daqui a pouco
+      enemy.actMs = 1500; // no place to sprout right now: try again shortly
       return false;
     }
     enemy.state = 'burrowed';
@@ -462,7 +462,7 @@ export class EnemySystem {
     return true;
   }
 
-  // Coruja: a cada 6 s marca a casa da Roo com um círculo que encolhe; 1 s depois, mergulha. Quem saiu da casa escapa.
+  // Owl: every 6 s it marks Roo's tile with a shrinking circle; 1 s later, it dives. Whoever left the tile escapes.
   private updateOwl(enemy: Enemy, delta: number): void {
     const s = this.scene;
     const T = CONFIG.tile;
@@ -481,7 +481,7 @@ export class EnemySystem {
     const k = Math.max(0, enemy.actMs / OWL_AIM_MS); // 1 -> 0
     this.lg().lineStyle(2, 0xeef4f8, 0.95).strokeCircle(t.x * T + T / 2, t.y * T + T / 2, 8 + 12 * k);
     this.lg().fillStyle(0xc9d6df, 0.18 + 0.25 * (1 - k)).fillRect(t.x * T + 3, t.y * T + 3, T - 6, T - 6);
-    // a sombra da coruja cresce no chão: ela vem de cima
+    // the owl's shadow grows on the floor: it comes from above
     this.lg().fillStyle(0x000000, 0.2 + 0.25 * (1 - k)).fillEllipse(t.x * T + T / 2, t.y * T + T / 2 + 8, 8 + 24 * (1 - k), 4 + 10 * (1 - k));
     if (enemy.actMs > 0) return;
     const me = s.playerTile();
@@ -492,13 +492,13 @@ export class EnemySystem {
     enemy.actMs = OWL_CYCLE_MS;
   }
 
-  // Passo: desliza até a casa nova (sapo: com um pulinho; fantasma: flutuando); parado, balança de leve.
-  // O fantasma fica meio transparente enquanto está dentro de uma parede ou de um caixote.
+  // Step: slides to the new tile (frog: with a little hop; ghost: floating); standing still, it sways gently.
+  // The ghost becomes half transparent while inside a wall or a crate.
   animateEnemy(enemy: Enemy, delta: number): void {
     const def = ENEMY_TYPES[enemy.kind];
     const m = MOTION[enemy.kind];
     const tx = enemy.gridX * CONFIG.tile + CONFIG.tile / 2;
-    // a flor tem o pivô perto da base: o sprite fica um pouco abaixo do centro da casa
+    // the flower has its pivot near the base: the sprite sits a little below the tile center
     const ty = enemy.gridY * CONFIG.tile + CONFIG.tile / 2 + (def.rooted ? 0.38 * CONFIG.tile : 0);
     if (enemy.moveT < def.stepMs) {
       enemy.moveT = Math.min(def.stepMs, enemy.moveT + delta);
@@ -519,7 +519,7 @@ export class EnemySystem {
     this.syncBadge(enemy);
   }
 
-  // O selo da fraqueza acompanha o sprite (posição, transparência e se está à mostra: a toupeira some na terra).
+  // The weakness badge follows the sprite (position, alpha and visibility: the mole disappears into the earth).
   private syncBadge(enemy: Enemy): void {
     const b = enemy.badge;
     if (!b) return;
@@ -528,7 +528,7 @@ export class EnemySystem {
     b.setVisible(sp.visible);
   }
 
-  // Flor do mal: de tempos em tempos avisa no chão e chicoteia as quatro casas ao redor.
+  // Evil flower: every so often it warns on the floor and lashes the four tiles around it.
   updateFlower(enemy: Enemy, delta: number): void {
     const s = this.scene;
     enemy.lashMs -= delta;
@@ -542,7 +542,7 @@ export class EnemySystem {
     if (enemy.lashMs > CONFIG.flowerWarnMs) return;
     const T = CONFIG.tile;
     if (enemy.lashMs > 0) {
-      // aviso: casas se enchem de um rosa pulsante
+      // warning: tiles fill with a pulsing pink
       const pulse = 0.25 + 0.2 * Math.sin(enemy.lashMs / 55);
       for (const c of around) {
         this.lg().fillStyle(0xd81b60, pulse);
@@ -562,7 +562,7 @@ export class EnemySystem {
     enemy.lashMs = CONFIG.flowerLashCycleMs;
   }
 
-  // Espinhos e folhas que saltam quando a flor chicoteia.
+  // Thorns and leaves that fly when the flower lashes.
   thornFx(px: number, py: number): void {
     fxPool(this.scene).burst('thorn', 'menu_spark', {
       speed: { min: 40, max: 110 },
@@ -576,13 +576,13 @@ export class EnemySystem {
 
   update(delta: number): void {
     const s = this.scene;
-    if (this.lashDirty) { this.lashGfx.clear(); this.lashDirty = false; } // só limpa se o quadro anterior desenhou algo
+    if (this.lashDirty) { this.lashGfx.clear(); this.lashDirty = false; } // only clears if the previous frame drew something
     this.tickMs += delta;
     for (const enemy of [...this.enemies]) {
       if (!enemy.alive) continue;
       const def = ENEMY_TYPES[enemy.kind];
       enemy.fxCooldown = Math.max(0, enemy.fxCooldown - delta);
-      // chama residual também atinge inimigos
+      // residual flame also hits enemies
       const blast = s.bombSystem.explosions.find(e => e.x === enemy.gridX && e.y === enemy.gridY);
       if (blast) {
         this.hitEnemy(enemy, blast.element, blast.fromRoo);
@@ -592,7 +592,7 @@ export class EnemySystem {
       this.applyFrame(enemy);
       this.drawBar(enemy);
       if (enemy.trapMs > 0) {
-        // preso na bolha: não anda, não machuca e não chicoteia; quando acaba, a bolha estoura
+        // trapped in the bubble: does not walk, hurt or lash; when it ends, the bubble pops
         enemy.trapMs = Math.max(0, enemy.trapMs - delta);
         if (enemy.trapMs === 0) s.forms.pop(enemy.sprite.x, enemy.sprite.y);
         continue;
@@ -612,11 +612,11 @@ export class EnemySystem {
         enemy.sprite.x, enemy.sprite.y, s.playerSprite.x, s.playerSprite.y,
       );
       if (!def.harmless && dist < CONFIG.tile * 0.6) s.damagePlayer();
-      // dentro de uma poça da Roo Água, o inimigo anda bem mais devagar
+      // inside a Water Roo puddle, the enemy walks much slower
       enemy.moveTimer -= s.forms.inPuddle(enemy.gridX, enemy.gridY) ? delta * PUDDLE_SLOW : delta;
       if (enemy.moveTimer <= 0) {
         this.moveEnemy(enemy);
-        const pause = enemy.kind === 'clock' && enemy.actMs === CLOCK_PAUSE_MS; // o relógio trava a cada volta
+        const pause = enemy.kind === 'clock' && enemy.actMs === CLOCK_PAUSE_MS; // the clock stops every lap
         if (pause) enemy.actMs = 0;
         enemy.moveTimer = pause ? CLOCK_PAUSE_MS : def.moveInterval;
       }

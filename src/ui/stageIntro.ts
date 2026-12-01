@@ -1,40 +1,40 @@
-// O cartão de entrada de cada fase, em DOM: uma gravura animada do Livro de Roo (a mesma arte do livro, ver
-// game/stageArt.ts), o lugar, o nome, a frase da história e a dica. Fica na tela até a jogadora começar (botão, ENTER
-// ou toque), e a fase espera por isso (MainScene.introOpen). Os personagens das gravuras são as texturas do próprio
-// jogo, copiadas para canvases comuns uma vez (o Phaser já as gerou).
+// The intro card of each stage, in DOM: an animated engraving from the Book of Roo (the same art as the book, see
+// game/stageArt.ts), the place, the name, the story line and the tip. It stays on screen until the player starts (button, ENTER
+// or a tap), and the stage waits for it (MainScene.introOpen). The characters in the engravings are the game's own
+// textures, copied to plain canvases once (Phaser has already generated them).
 import type Phaser from 'phaser';
-import { placaDaFase } from '../game/stageArt';
-import { H, W, type Sprites } from '../pages/livroDraw';
-import { SPRITES_DAS_CENAS } from '../pages/livroScenes';
-import { PLACAS, SPRITES_DAS_PLACAS } from '../pages/placas';
+import { stagePlate } from '../game/stageArt';
+import { H, W, type Sprites } from '../pages/bookDraw';
+import { SCENE_SPRITES } from '../pages/bookScenes';
+import { PLATES, PLATE_SPRITES } from '../pages/plates';
 import { byId, setShown } from './dom';
 
 export interface StageIntro {
   textures: Phaser.Textures.TextureManager;
-  stage: number; // 1 a 20; 0 (a Arena e o duelo) usa a gravura do duelo
+  stage: number; // 1 to 20; 0 (the Arena and the duel) uses the duel engraving
   head: string; // "O VALE · 1/4 · LABORATÓRIO DO CALDEIRÃO"
   name: string;
   story: string;
   tip?: string;
-  onStart: () => void; // a jogadora apertou COMEÇAR
+  onStart: () => void; // the player pressed COMEÇAR
 }
 
 let sprites: Sprites | null = null;
 let rafId = 0;
-let aberto = false;
+let isOpen = false;
 
-// Copia, uma vez, as texturas que as gravuras usam (as que ainda não existirem ficam de fora: a gravura se vira sem).
-function carregar(textures: Phaser.Textures.TextureManager): Sprites {
+// Copies, once, the textures the engravings use (those that do not exist yet are left out: the engraving makes do without them).
+function load(textures: Phaser.Textures.TextureManager): Sprites {
   if (sprites) return sprites;
   const out: Sprites = {};
-  for (const key of [...SPRITES_DAS_CENAS, ...SPRITES_DAS_PLACAS]) {
+  for (const key of [...SCENE_SPRITES, ...PLATE_SPRITES]) {
     if (!textures.exists(key) || out[key]) continue;
     const src = textures.get(key).getSourceImage() as HTMLCanvasElement;
-    const copia = document.createElement('canvas');
-    copia.width = src.width;
-    copia.height = src.height;
-    copia.getContext('2d')?.drawImage(src, 0, 0);
-    out[key] = copia;
+    const copy = document.createElement('canvas');
+    copy.width = src.width;
+    copy.height = src.height;
+    copy.getContext('2d')?.drawImage(src, 0, 0);
+    out[key] = copy;
   }
   sprites = out;
   return out;
@@ -45,8 +45,8 @@ export function showStageIntro(o: StageIntro): void {
   canvas.width = W;
   canvas.height = H;
   const c = canvas.getContext('2d');
-  const s = carregar(o.textures);
-  const { placa, variante } = placaDaFase(o.stage);
+  const s = load(o.textures);
+  const { plate: plate, variant: variant } = stagePlate(o.stage);
   byId('intro-head').textContent = o.head;
   byId('intro-name').textContent = o.name;
   byId('intro-story').textContent = o.story;
@@ -54,28 +54,28 @@ export function showStageIntro(o: StageIntro): void {
   tip.textContent = o.tip ?? '';
   tip.hidden = !o.tip;
   byId('intro-btn').onclick = o.onStart;
-  aberto = true;
+  isOpen = true;
   setShown('intro-overlay', true);
   byId('intro-btn').focus({ preventScroll: true });
   cancelAnimationFrame(rafId);
   if (!c) return;
   c.imageSmoothingEnabled = false;
   const t0 = performance.now();
-  const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ultimo = 0;
-  const passo = (agora: number): void => {
-    if (!aberto) return;
+  const step = (agora: number): void => {
+    if (!isOpen) return;
     if (agora - ultimo > 33) {
       ultimo = agora;
-      PLACAS[placa](c, reduzido ? 4 : (performance.now() - t0) / 1000, s, variante);
+      PLATES[plate](c, reduced ? 4 : (performance.now() - t0) / 1000, s, variant);
     }
-    if (!reduzido || ultimo === 0) rafId = requestAnimationFrame(passo);
+    if (!reduced || ultimo === 0) rafId = requestAnimationFrame(step);
   };
-  rafId = requestAnimationFrame(passo);
+  rafId = requestAnimationFrame(step);
 }
 
 export function hideStageIntro(): void {
-  aberto = false;
+  isOpen = false;
   cancelAnimationFrame(rafId);
   setShown('intro-overlay', false);
 }

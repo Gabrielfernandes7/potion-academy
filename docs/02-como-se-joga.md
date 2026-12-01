@@ -83,7 +83,7 @@ O OURO foi tirado do jogo: não há moedas, nem loja que venda nada.
 
 ## Arena de treino
 
-O botão **ARENA** do menu abre uma lista de chefes (Quimera, Belladona, Mandrágora e o Leão Verde) para treinar quando quiser. Cada cartão mostra o desenho, a vida, a fraqueza e a imunidade. Na Arena **todas as poções estão liberadas**, o tempo é de sobra (10 min) e nada conta para a jornada: não há fase vencida. Vencer guarda o chefe como vencido e abre a página dele no Manuscrito. "Tentar novamente" (ou R) recomeça a mesma luta.
+O botão **ARENA** do menu só aparece depois que a jornada termina (a última fase vencida). Ele abre uma lista de chefes (Quimera, Belladona, Mandrágora e o Leão Verde) para treinar quando quiser. Cada cartão mostra o desenho, a vida, a fraqueza e a imunidade. Na Arena **todas as poções estão liberadas**, o tempo é de sobra (10 min) e nada conta para a jornada: não há fase vencida. Vencer guarda o chefe como vencido e abre a página dele no Manuscrito. "Tentar novamente" (ou R) recomeça a mesma luta.
 
 ## As transformações
 

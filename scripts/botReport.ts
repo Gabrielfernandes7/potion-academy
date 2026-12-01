@@ -1,16 +1,16 @@
-// Relatório do bot (issue #5 e #17): para cada fase comum, quanto tempo leva um jogador que segue o plano, quanta
-// pressão os inimigos fazem nele e onde a fase pede ajuste. Uso:
-//   npm run bot:report            tabela legível
-//   npm run bot:report -- --json  o mesmo em JSON (para comparar antes e depois de uma mudança)
-// Os números são do bot (tests/helpers/playthroughBot.ts) com a simulação de inimigos (threatSim.ts), 30 sementes.
-// O bot NÃO foge dos inimigos: "morre" é o pior caso do plano, não o que um jogador cuidadoso sofre.
+// Bot report (issues #5 and #17): for each common stage, how long a player following the plan takes, how much
+// pressure the enemies put on them and where the stage needs tuning. Usage:
+//   npm run bot:report            readable table
+//   npm run bot:report -- --json  the same as JSON (to compare before and after a change)
+// The numbers come from the bot (tests/helpers/playthroughBot.ts) with the enemy simulation (threatSim.ts), 30 seeds.
+// The bot does NOT flee from enemies: "morre" is the worst case of the plan, not what a careful player suffers.
 import { STAGES } from '../src/game/stages';
 import { stageThreat, type StageThreat } from '../tests/helpers/threatSim';
 
 const SEEDS = Array.from({ length: 30 }, (_, i) => 1000 + i * 7919);
 const COMMON = STAGES.map((def, i) => ({ def, n: i + 1 })).filter(({ def }) => def.door && !def.boss);
 
-interface Row extends StageThreat { n: number; leitura: string[] }
+interface Row extends StageThreat { n: number; reading: string[] }
 
 function reading(t: StageThreat): string[] {
   const out: string[] = [];
@@ -24,7 +24,7 @@ function reading(t: StageThreat): string[] {
 
 const rows: Row[] = COMMON.map(({ def, n }) => {
   const t = stageThreat(def, SEEDS);
-  return { ...t, n, leitura: reading(t) };
+  return { ...t, n, reading: reading(t) };
 });
 
 if (process.argv.includes('--json')) {
@@ -39,7 +39,7 @@ if (process.argv.includes('--json')) {
     );
   }
   console.log('\nO que olhar (automático, para decidir a próxima mudança):');
-  for (const r of rows) for (const l of r.leitura) console.log(`  fase ${r.n} (${r.name}): ${l}`);
+  for (const r of rows) for (const l of r.reading) console.log(`  fase ${r.n} (${r.name}): ${l}`);
   console.log('\nLegenda: toques = contatos e explosões (proteção de 1,5 s); ameaça = tempo com inimigo a até 2 casas;');
   console.log('morre = fração das sementes em que o plano (sem fugir) zera a vida de 24 pontos.');
 }

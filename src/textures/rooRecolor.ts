@@ -1,10 +1,10 @@
-// Recolor da capa da Roo, comum às formas de terra e de ar (a de fogo e a de água têm o seu próprio): troca o
-// roxo da capa por um degradê de degraus de pixel (do topo, claro, à barra, escuro) e o dourado por detalhes
-// claros. Sem Phaser: só dados de imagem 2D.
+// Recolor of Roo's cape, shared by the earth and air forms (fire and water have their own): swaps the
+// cape's purple for a pixel-stepped gradient (from the top, light, to the hem, dark) and the gold for light
+// details. No Phaser: 2D image data only.
 export interface CloakPalette {
-  gradient: readonly number[]; // do topo (claro) à barra (escuro)
+  gradient: readonly number[]; // from the top (light) to the hem (dark)
   detailLight: number; // dourado brilhante
-  detailWarm: number; // dourado de sombra
+  detailWarm: number; // shadow gold
 }
 
 const isPurple = (r: number, g: number, b: number): boolean => b > g + 8 && b >= r * 0.8;
@@ -14,7 +14,7 @@ function shade(pal: CloakPalette, x: number, y: number, r: number, top: number, 
   const last = pal.gradient.length - 1;
   const t = Math.min(1, Math.max(0, (y - top) / span)) * last;
   let idx = Math.floor(t);
-  if (t - idx > 0.5 && (x + y) % 2 === 0 && idx < last) idx++; // xadrez na fronteira: sem degradê suave
+  if (t - idx > 0.5 && (x + y) % 2 === 0 && idx < last) idx++; // checkerboard on the border: no smooth gradient
   if (r < 75) idx = Math.min(last, idx + 1);
   else if (r > 110) idx = Math.max(0, idx - 1);
   return pal.gradient[idx];

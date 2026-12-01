@@ -4,8 +4,8 @@ import { LATIN, ROUGH_FILTER, elementIconSvg } from '../src/ui/elementIcons';
 
 const ALL = Object.keys(ELEMENTS) as ElementId[];
 
-describe('ícones dos atributos', () => {
-  it('há um SVG para cada atributo da alquimia, todos diferentes', () => {
+describe('attribute icons', () => {
+  it('there is one SVG for each alchemy attribute, all different', () => {
     const svgs = ALL.map(e => elementIconSvg(e));
     expect(new Set(svgs).size).toBe(ALL.length);
     for (const s of svgs) {
@@ -15,23 +15,23 @@ describe('ícones dos atributos', () => {
       expect(s).toContain('aria-hidden="true"');
     }
   });
-  it('o tamanho é o pedido e a classe diz o elemento', () => {
+  it('the size is the requested one and the class names the element', () => {
     const s = elementIconSvg('water', 40);
     expect(s).toContain('width="40"');
     expect(s).toContain('height="40"');
     expect(s).toContain('el-water');
   });
-  it('só tinta e aquarela: nada de imagem externa nem script', () => {
+  it('only ink and watercolor: no external image or script', () => {
     for (const e of ALL) {
       const s = elementIconSvg(e);
       expect(s).not.toMatch(/<image|href=|<script|http/i);
     }
   });
-  it('o filtro de tinta existe e tem o id que os ícones usam', () => {
+  it('the ink filter exists and has the id the icons use', () => {
     expect(ROUGH_FILTER).toContain('id="rough"');
     expect(elementIconSvg('fire')).toContain('url(#rough)');
   });
-  it('cada atributo tem o nome latino do manuscrito', () => {
+  it('each attribute has the manuscript Latin name', () => {
     expect(LATIN).toEqual({ fire: 'sulphur', water: 'mercurius', earth: 'sal', air: 'aer' });
   });
 });

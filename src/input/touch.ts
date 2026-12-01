@@ -1,11 +1,11 @@
-// Entrada por toque: d-pad e botões em DOM alimentam o jogo sem depender do teclado.
-// A lógica (estado/consumo) não toca no DOM, então é testável; só bind() usa o DOM.
+// Touch input: d-pad and DOM buttons feed the game without depending on the keyboard.
+// The logic (state/consumption) does not touch the DOM, so it is testable; only bind() uses the DOM.
 
 export type TouchDir = 'up' | 'down' | 'left' | 'right';
 export type TouchAction = 'bomb' | 'detonate' | 'cycle' | 'pause' | 'transform' | 'ability' | 'ability2' | 'defense';
 
 const DIRS: TouchDir[] = ['up', 'down', 'left', 'right'];
-/** Todos os nomes que um botão de toque (data-touch) pode ter: os testes de contrato conferem o index.html com isto. */
+/** All the names a touch button (data-touch) can have: the contract tests check index.html against this. */
 export const TOUCH_NAMES: readonly string[] = [...DIRS, 'bomb', 'detonate', 'cycle', 'pause', 'transform', 'ability', 'ability2', 'defense'];
 
 export class TouchInput {
@@ -21,14 +21,14 @@ export class TouchInput {
       const dir = name as TouchDir;
       this.held[dir] = true;
       this.justDirs.add(dir);
-      this.pendingRelease.delete(dir); // tocou de novo: cancela a soltura adiada
+      this.pendingRelease.delete(dir); // touched again: cancels the delayed release
     } else {
       this.justActions.add(name as TouchAction);
     }
   }
 
-  // Se o dedo sobe antes de o jogo ler o toque (um frame), a soltura é adiada até o fim
-  // do frame (clearJust), para que o toque rápido ainda valha um passo.
+  // If the finger lifts before the game reads the touch (one frame), the release is delayed until the end
+  // of the frame (clearJust), so a quick tap still counts as one step.
   release(name: TouchDir | TouchAction): void {
     if (!(DIRS as string[]).includes(name)) return;
     const dir = name as TouchDir;
@@ -41,7 +41,7 @@ export class TouchInput {
     this.pendingRelease.clear();
   }
 
-  // "Acabou de apertar": verdadeiro uma única vez por toque.
+  // "Just pressed": true only once per touch.
   consumeDir(d: TouchDir): boolean {
     return this.justDirs.delete(d);
   }
@@ -50,7 +50,7 @@ export class TouchInput {
     return this.justActions.delete(a);
   }
 
-  // Chamado ao fim de cada frame de entrada.
+  // Called at the end of each input frame.
   clearJust(): void {
     this.justDirs.clear();
     this.justActions.clear();
@@ -62,14 +62,14 @@ export class TouchInput {
     return DIRS.some(d => this.held[d]);
   }
 
-  // Houve algum toque desde a última consulta? (usado para acordar a personagem)
+  // Has there been any touch since the last check? (used to wake the character)
   consumeActivity(): boolean {
     const a = this.activity;
     this.activity = false;
     return a;
   }
 
-  // Liga botões marcados com data-touch="up|down|left|right|bomb|detonate|cycle|pause|transform|ability".
+  // Binds buttons marked with data-touch="up|down|left|right|bomb|detonate|cycle|pause|transform|ability".
   bind(root: ParentNode): void {
     root.querySelectorAll<HTMLElement>('[data-touch]').forEach(el => {
       const name = el.dataset.touch as TouchDir | TouchAction;

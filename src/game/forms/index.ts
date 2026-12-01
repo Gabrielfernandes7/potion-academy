@@ -1,4 +1,4 @@
-// Porta de entrada das transformações (puro).
+// Entry point of the transformations (pure).
 import type { ElementId } from '../../config';
 import { PROFILES } from '../entities/profiles';
 import type { DamageProfile } from '../entities/damage';
@@ -15,19 +15,19 @@ export * from './defense';
 export * from './RooForm';
 export { FORMS, FORM_IDS, formForElement } from './registry';
 
-/** O perfil de dano da Roo na forma e no degrau dados (sem forma, o normal). */
+/** Roo's damage profile in the given form and stage (without a form, the normal one). */
 export function profileOf(form: FormId | null, stage: FormStage): DamageProfile {
   return form ? FORMS[form].profile(stage) : PROFILES.roo;
 }
 
-/** Multiplicador das poções do elemento da forma, por degrau: 1,5 no auge, caindo 0,125 por degrau. */
+/** Multiplier of the form's element potions, by stage: 1.5 at peak, dropping 0.125 per stage. */
 export function boostFactor(form: FormId | null, element: ElementId, stage: FormStage): number {
   if (!form) return 1;
   const def = FORMS[form];
   return element === def.element ? 1 + (def.boost * stage) / 4 : 1;
 }
 
-/** Dano de uma poção da Roo num alvo: só as do elemento da forma ganham o bônus; nunca menos que o dano base. */
+/** Damage of a Roo potion on a target: only those of the form's element get the bonus; never less than the base damage. */
 export function boostedDamage(form: FormId | null, baseDamage: number, element: ElementId, stage: FormStage): number {
   if (baseDamage <= 0) return baseDamage;
   const f = boostFactor(form, element, stage);

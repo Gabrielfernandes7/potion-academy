@@ -1,6 +1,6 @@
-// Issue #17: a perseguição do sapo dá tensão sem dobrar a pressão, e a fase 1 (o tutorial) fica sem ela.
-// Mede pelo bot (tests/helpers/playthroughBot.ts) e pela simulação de inimigos (tests/helpers/threatSim.ts), 30 sementes
-// por fase. O bot não foge: os números são a pressão do plano, não o que um jogador cuidadoso sofre.
+// Issue #17: the frog chase brings tension without doubling the pressure, and stage 1 (the tutorial) goes without it.
+// Measured with the bot (tests/helpers/playthroughBot.ts) and the enemy simulation (tests/helpers/threatSim.ts), 30 seeds
+// per stage. The bot does not flee: the numbers are the pressure of the plan, not what a careful player suffers.
 import { describe, expect, it } from 'vitest';
 import { STAGES } from '../src/game/stages';
 import { stageThreat, type StageThreat } from './helpers/threatSim';
@@ -14,8 +14,8 @@ const threatOf = (n: number, def: (typeof STAGES)[number]): StageThreat => {
   return cache.get(n) as StageThreat;
 };
 
-describe('tensão: perseguição do sapo (issue #17)', () => {
-  it('a fase 1 (O CHAMADO, o tutorial) não tem perseguição: com ou sem ela, a pressão é a mesma', () => {
+describe('tension: frog chase (issue #17)', () => {
+  it('stage 1 (O CHAMADO, the tutorial) has no chase: with or without it, the pressure is the same', () => {
     const first = COMMON[0];
     expect(first.def.name).toBe('O CHAMADO');
     const t = threatOf(first.n, first.def);
@@ -24,13 +24,13 @@ describe('tensão: perseguição do sapo (issue #17)', () => {
   });
 
   for (const { def, n } of COMMON.slice(1)) {
-    it(`fase ${n} (${def.name}): a perseguição soma no máximo 3 toques em média (não dobra a pressão)`, () => {
+    it(`stage ${n} (${def.name}): the chase adds at most 3 touches on average (it does not double the pressure)`, () => {
       const t = threatOf(n, def);
       expect(t.hitsOn - t.hitsOff).toBeLessThanOrEqual(3);
     });
   }
 
-  it('a perseguição muda algo de verdade em pelo menos 3 fases (senão a regra não tem efeito)', () => {
+  it('the chase really changes something in at least 3 stages (otherwise the rule has no effect)', () => {
     const changed = COMMON.filter(({ def, n }) => {
       const t = threatOf(n, def);
       return t.hitsOn > t.hitsOff;
@@ -38,14 +38,14 @@ describe('tensão: perseguição do sapo (issue #17)', () => {
     expect(changed.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('o dano médio com perseguição fica abaixo da vida da Roo (24) em toda fase comum', () => {
+  it('the average damage with chase stays below Roo life (24) on every common stage', () => {
     for (const { def, n } of COMMON) {
       const t = threatOf(n, def);
       expect(t.damageOn, def.name).toBeLessThan(24);
     }
   });
 
-  it('o bot continua terminando dentro do tempo da fase (a perseguição não muda o plano)', () => {
+  it('the bot still finishes within the stage time (the chase does not change the plan)', () => {
     for (const { def, n } of COMMON) {
       const t = threatOf(n, def);
       expect(t.timeWorstTwoMs, def.name).toBeLessThanOrEqual(def.time);

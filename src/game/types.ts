@@ -16,7 +16,7 @@ export interface Player {
   moving: boolean;
   hp: number;
   invulnerable: number;
-  upgrades: Upgrades; // alcance e frascos por poção
+  upgrades: Upgrades; // range and flasks per potion
   speedUp: number;
 }
 
@@ -26,10 +26,10 @@ export interface Bomb {
   type: BombId;
   element: ElementId;
   sprite: Phaser.GameObjects.Image;
-  halo: Phaser.GameObjects.Image; // brilho do elemento atrás do frasco
-  sparkMs: number; // tempo até a próxima faísca do pavio (soltas pelo reservatório de partículas, não por um emissor próprio)
-  fuseMs: number; // fusível total (Infinity nas poções remotas)
-  age: number; // ms desde que foi colocada
+  halo: Phaser.GameObjects.Image; // element glow behind the flask
+  sparkMs: number; // time until the next fuse spark (emitted by the particle pool, not by its own emitter)
+  fuseMs: number; // total fuse (Infinity on remote potions)
+  age: number; // ms since it was placed
   timer: number;
   detonated: boolean;
 }
@@ -38,8 +38,8 @@ export interface Pickup {
   gridX: number;
   gridY: number;
   type: PickupType;
-  prize?: PickupType; // item que o baú guarda (sorteado ao nascer)
-  potion?: BombId; // power-up de alcance/frasco: a poção que ele fortalece (sorteada ao nascer)
+  prize?: PickupType; // item the chest holds (rolled at spawn)
+  potion?: BombId; // range/flask power-up: the potion it strengthens (rolled at spawn)
   sprite: Phaser.GameObjects.Image;
   halo?: Phaser.GameObjects.Image;
 }
@@ -51,28 +51,28 @@ export interface Enemy {
   sprite: Phaser.GameObjects.Image;
   moveTimer: number;
   alive: boolean;
-  // animação do passo: moveT vai de 0 a ENEMY_STEP_MS; depois o sprite só balança (phase)
+  // step animation: moveT goes from 0 to ENEMY_STEP_MS; after that the sprite only sways (phase)
   moveT: number;
   fromX: number;
   fromY: number;
-  hopY: boolean; // o passo é na vertical: o pulo é maior
+  hopY: boolean; // the step is vertical: the hop is bigger
   phase: number;
-  lashMs: number; // flor do mal: tempo até o próximo chicote de espinhos
-  dir: { x: number; y: number }; // patrulha: o sentido do passo
-  steps: number; // patrulha: passos dados desde a última pausa
-  actMs: number; // toupeira/coruja: tempo até a próxima ação (afundar, mergulhar)
-  state: 'walk' | 'burrowed' | 'aim'; // toupeira: debaixo da terra; coruja: marcando a casa
-  target: { x: number; y: number } | null; // casa onde brota ou onde mergulha
-  loot: { type: PickupType; prize?: PickupType; potion?: BombId } | null; // ratinho: o item que roubou
-  used: boolean; // salamandra: já aqueceu a Roo nesta fase
-  chases: boolean; // a regra da fase manda perseguir (EnemyRule.chase); sem isso, o sapo anda ao acaso
-  noticed: boolean; // sapo: está perseguindo a Roo (o "!" avisa quando começa)
-  trapMs: number; // preso numa bolha de sabão da Roo Água: não anda, não machuca e não chicoteia até estourar
-  fxCooldown: number; // evita repetir o aviso "IMUNE" e o dano a cada quadro enquanto a explosão dura
+  lashMs: number; // evil flower: time until the next thorn lash
+  dir: { x: number; y: number }; // patrol: the direction of the step
+  steps: number; // patrol: steps taken since the last pause
+  actMs: number; // mole/owl: time until the next action (sink, dive)
+  state: 'walk' | 'burrowed' | 'aim'; // mole: underground; owl: marking the tile
+  target: { x: number; y: number } | null; // tile where it sprouts or dives
+  loot: { type: PickupType; prize?: PickupType; potion?: BombId } | null; // rat: the item it stole
+  used: boolean; // salamander: already warmed Roo on this stage
+  chases: boolean; // the stage rule asks for chasing (EnemyRule.chase); without it, the frog wanders at random
+  noticed: boolean; // frog: is chasing Roo (the "!" warns when it starts)
+  trapMs: number; // trapped in a Water Roo soap bubble: does not walk, hurt or lash until it pops
+  fxCooldown: number; // avoids repeating the "IMUNE" notice and the damage every frame while the explosion lasts
   hp: number;
   maxHp: number;
-  bar: Phaser.GameObjects.Graphics; // barra de vida (aparece depois do primeiro golpe)
-  badge: Phaser.GameObjects.Image | null; // selo da fraqueza sobre o inimigo (game/entities/badge.ts); null para os inofensivos
+  bar: Phaser.GameObjects.Graphics; // life bar (appears after the first hit)
+  badge: Phaser.GameObjects.Image | null; // weakness badge over the enemy (game/entities/badge.ts); null for harmless ones
 }
 
 export interface Explosion {
@@ -81,8 +81,8 @@ export interface Explosion {
   timer: number;
   key: string;
   hitPlayer: boolean;
-  element: ElementId; // de qual poção veio: define o efeito de quem é atingido
-  fromRoo?: boolean; // poção ou Labareda da Roo: só estas ganham o bônus de fogo da transformação
+  element: ElementId; // which potion it came from: defines the effect on whoever is hit
+  fromRoo?: boolean; // Roo's potion or Blaze: only these get the transformation's fire bonus
 }
 
 export interface PowerupCounts {
@@ -92,7 +92,7 @@ export interface PowerupCounts {
   time_up: number;
 }
 
-// O que a jogadora leva da fase 1 para a fase 2.
+// What the player carries from stage 1 to stage 2.
 export interface Carry {
   hp: number;
   upgrades: Upgrades;
@@ -100,12 +100,12 @@ export interface Carry {
   bombType: import('../config').BombId;
 }
 
-// Dados passados ao reiniciar a MainScene (sem dados = começa na fase 1).
+// Data passed when restarting MainScene (no data = starts on stage 1).
 export interface StageData {
   stage?: number;
   carry?: Carry;
-  arena?: BossId; // treino na Arena contra este chefe (stage = ARENA_STAGE; nada vale para a campanha)
-  form?: FormId; // na Arena: a transformação fixa em que a Roo luta (sem fim; só para treinar)
-  seed?: number; // semente dos sorteios da fase (game/rng.ts); sem ela, `?seed=` na URL ou uma nova
-  duel?: BossId; // com `arena`: duelo de chefes (arena contra duel, sem a Roo; game/duel.ts)
+  arena?: BossId; // Arena training against this boss (stage = ARENA_STAGE; nothing counts for the campaign)
+  form?: FormId; // in the Arena: the locked transformation Roo fights in (endless; training only)
+  seed?: number; // seed for the stage's rolls (game/rng.ts); without it, `?seed=` in the URL or a new one
+  duel?: BossId; // with `arena`: boss duel (arena against duel, without Roo; game/duel.ts)
 }

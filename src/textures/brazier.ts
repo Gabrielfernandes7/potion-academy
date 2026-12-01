@@ -1,5 +1,5 @@
-// Braseiro das fases de braseiros (game/objective.ts): uma bacia de bronze sobre um pé de pedra, com carvão. Apagado,
-// o carvão é escuro; aceso (brazier_on e brazier_on_1, que tremem), tem chama e um brilho no chão. 40 px.
+// Brazier of the braziers stages (game/objective.ts): a bronze bowl on a stone foot, with coal. Unlit,
+// the coal is dark; lit (brazier_on and brazier_on_1, which flicker), it has a flame and a glow on the floor. 40 px.
 import type Phaser from 'phaser';
 import type { MakeFn } from './make';
 
@@ -10,15 +10,15 @@ function brazier(g: Gfx, T: number, lit: 0 | 1 | 2): void {
   const OUT = 0x2a1a10;
   if (lit) { g.fillStyle(0xffa94d, 0.16); g.fillCircle(c, c + 2, 19); g.fillStyle(0xffd27a, 0.2); g.fillCircle(c, c + 2, 13); }
   g.fillStyle(0x000000, 0.28); g.fillEllipse(c, T - 4, 26, 6);
-  // pé de pedra
+  // stone foot
   g.fillStyle(OUT); g.fillRect(c - 9, T - 9, 18, 6); g.fillRect(c - 4, 24, 8, 10);
   g.fillStyle(0x8a8a94); g.fillRect(c - 8, T - 8, 16, 4); g.fillStyle(0x6a6a76); g.fillRect(c - 3, 25, 6, 9);
-  // bacia de bronze
+  // bronze bowl
   g.fillStyle(OUT); g.fillEllipse(c, 21, 28, 13);
   g.fillStyle(0xb58a2f); g.fillEllipse(c, 21, 26, 11);
   g.fillStyle(0xe6c15a); g.fillRect(c - 11, 19, 6, 2);
   g.fillStyle(0x7a5a1c); g.fillEllipse(c + 5, 24, 14, 4);
-  // carvão
+  // coal
   g.fillStyle(lit ? 0xd6452f : 0x2b2b2f); g.fillEllipse(c, 18, 20, 6);
   g.fillStyle(lit ? 0xffa94d : 0x45454c); g.fillCircle(c - 4, 18, 1.6); g.fillCircle(c + 3, 17.5, 1.4);
   if (lit) {

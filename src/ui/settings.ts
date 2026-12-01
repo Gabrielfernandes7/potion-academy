@@ -1,4 +1,4 @@
-// Janela AJUSTES: volume da música e dos efeitos e troca das teclas das ações.
+// AJUSTES window: music and effects volume and remapping of the action keys.
 import { byId, isShown, setShown } from './dom';
 import { KEY_ACTIONS, getKeymap, keyLabel, rebind, resetKeymap, setKeymap, isReservedKey, type KeyAction } from '../input/keymap';
 
@@ -82,7 +82,7 @@ export function bindSettings(hooks: SettingsHooks): void {
   slider('vol-music', hooks.setMusicVolume);
   slider('vol-sfx', hooks.setSfxVolume);
   byId('keymap-reset').onclick = () => { resetKeymap(); waiting = null; msg = 'Teclas padrão.'; renderKeys(); };
-  // captura antes dos outros ouvintes (ajuda, jogo): a tecla apertada é a nova tecla, não uma ação
+  // captures before the other listeners (help, game): the pressed key is the new key, not an action
   window.addEventListener('keydown', e => {
     if (!isSettingsOpen()) return;
     if (waiting) {

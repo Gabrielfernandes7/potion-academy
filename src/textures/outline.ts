@@ -1,16 +1,16 @@
-// Contorno escuro de 1 px em volta de uma textura já gerada (legibilidade sobre chão claro, como o jardim).
+// Dark 1 px outline around an already generated texture (readability on light floors, like the garden).
 import Phaser from 'phaser';
 
 export const OUTLINE_COLOR = '#1c1410';
 
-// Offsets dos 8 vizinhos: copiar a imagem nessas posições, pintada de escuro, desenha o contorno.
+// Offsets of the 8 neighbours: copying the image at these positions, painted dark, draws the outline.
 export const OUTLINE_OFFSETS: ReadonlyArray<readonly [number, number]> = [
   [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1],
 ];
 
 /**
- * `minAlpha` (0..1): só pixels com pelo menos essa opacidade entram no contorno. Com 0 (padrão) qualquer pixel
- * visível conta; use um valor maior quando a textura tem sombra ou brilho translúcido que não deve ganhar borda.
+ * `minAlpha` (0..1): only pixels with at least this opacity go into the outline. With 0 (default) any visible
+ * pixel counts; use a higher value when the texture has a translucent shadow or glow that should not get a border.
  */
 export function outlineTexture(scene: Phaser.Scene, key: string, minAlpha = 0): void {
   const tex = scene.textures.get(key);
@@ -18,7 +18,7 @@ export function outlineTexture(scene: Phaser.Scene, key: string, minAlpha = 0): 
   if (!src || !('getContext' in src)) return;
   const w = src.width;
   const h = src.height;
-  // camada escura: a silhueta pintada de escuro
+  // dark layer: the silhouette painted dark
   const dark = document.createElement('canvas');
   dark.width = w;
   dark.height = h;
@@ -27,7 +27,7 @@ export function outlineTexture(scene: Phaser.Scene, key: string, minAlpha = 0): 
   if (!dctx || !sctx) return;
   dctx.drawImage(src, 0, 0);
   if (minAlpha > 0) {
-    // limiar: apaga os pixels translúcidos da camada escura (a sombra e o brilho não ganham contorno)
+    // threshold: erases the translucent pixels of the dark layer (the shadow and the glow get no outline)
     const data = dctx.getImageData(0, 0, w, h);
     const cut = minAlpha * 255;
     for (let i = 3; i < data.data.length; i += 4) if (data.data[i] < cut) data.data[i] = 0;
@@ -36,7 +36,7 @@ export function outlineTexture(scene: Phaser.Scene, key: string, minAlpha = 0): 
   dctx.globalCompositeOperation = 'source-in';
   dctx.fillStyle = OUTLINE_COLOR;
   dctx.fillRect(0, 0, w, h);
-  // original por cima de 8 cópias escuras deslocadas
+  // original on top of 8 shifted dark copies
   const original = document.createElement('canvas');
   original.width = w;
   original.height = h;
@@ -44,5 +44,5 @@ export function outlineTexture(scene: Phaser.Scene, key: string, minAlpha = 0): 
   sctx.clearRect(0, 0, w, h);
   for (const [dx, dy] of OUTLINE_OFFSETS) sctx.drawImage(dark, dx, dy);
   sctx.drawImage(original, 0, 0);
-  tex.source[0].update(); // reenvia o canvas alterado à GPU
+  tex.source[0].update(); // re-uploads the changed canvas to the GPU
 }

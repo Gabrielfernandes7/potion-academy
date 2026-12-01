@@ -1,5 +1,5 @@
-// Gera os GIFs da Roo bebê na bolha (docs/img/roo-bolha-fetal.gif e roo-bolha-observando.gif, com cópia em public/img/)
-// a partir de src/textures/rooBubble.ts. Uso: npm i --no-save @napi-rs/canvas && node scripts/bubble-gif.mjs   (precisa do ffmpeg)
+// Generates the GIFs of baby Roo in the bubble (docs/img/roo-bolha-fetal.gif and roo-bolha-observando.gif, with a copy in public/img/)
+// from src/textures/rooBubble.ts. Usage: npm i --no-save @napi-rs/canvas && node scripts/bubble-gif.mjs   (needs ffmpeg)
 import { build } from 'esbuild';
 import { createCanvas } from '@napi-rs/canvas';
 import { mkdirSync, writeFileSync, rmSync, copyFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ for (const [pose, name] of [['fetal', 'roo-bolha-fetal'], ['observe', 'roo-bolha
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (let k = 0; k < BUBBLE_FRAMES; k++) {
-    // fundo preto: na página o GIF entra com mix-blend-mode: screen, então o preto some
+    // black background: on the page the GIF goes in with mix-blend-mode: screen, so the black disappears
     const small = createCanvas(BUBBLE_SIZE, BUBBLE_SIZE);
     const sc = small.getContext('2d');
     sc.fillStyle = '#000';

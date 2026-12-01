@@ -12,25 +12,25 @@ import { CONFIG } from '../src/config';
 
 const P: Progress = { gems: 0, gemsNeeded: 3, lit: 0, surviveMs: 0, huntAlive: 0, huntTotal: 0 };
 
-describe('objetivos das fases', () => {
-  it('sem objetivo, a fase é de gemas', () => {
+describe('stage objectives', () => {
+  it('without an objective, the stage is a gems one', () => {
     expect(objectiveOf({})).toEqual({ type: 'gems' });
   });
 
-  it('gemas: completa com as 3', () => {
+  it('gems: complete with the 3', () => {
     const o: Objective = { type: 'gems' };
     expect(isComplete(o, { ...P, gems: 2 })).toBe(false);
     expect(isComplete(o, { ...P, gems: 3 })).toBe(true);
   });
 
-  it('braseiros: completa com todos acesos', () => {
+  it('braziers: complete with all lit', () => {
     const o: Objective = { type: 'braziers', count: 3 };
     expect(isComplete(o, { ...P, lit: 2 })).toBe(false);
     expect(isComplete(o, { ...P, lit: 3 })).toBe(true);
     expect(goalView(o, { ...P, lit: 5 })).toEqual({ kind: 'braziers', done: 3, total: 3 });
   });
 
-  it('sobreviver: completa com o tempo e a HUD conta em segundos', () => {
+  it('survive: complete with the time and the HUD counts in seconds', () => {
     const o: Objective = { type: 'survive', ms: 60000, waveMs: 12000, waves: ['clock'] };
     expect(isComplete(o, { ...P, surviveMs: 59999 })).toBe(false);
     expect(isComplete(o, { ...P, surviveMs: 60000 })).toBe(true);
@@ -38,7 +38,7 @@ describe('objetivos das fases', () => {
     expect(goalView(o, { ...P, surviveMs: 999999 }).done).toBe(60);
   });
 
-  it('caçar: completa quando não resta nenhum, e nunca antes de haver quem caçar', () => {
+  it('hunt: complete when none is left, and never before there is someone to hunt', () => {
     const o: Objective = { type: 'hunt', kind: 'ghost' };
     expect(isComplete(o, { ...P, huntTotal: 2, huntAlive: 1 })).toBe(false);
     expect(isComplete(o, { ...P, huntTotal: 2, huntAlive: 0 })).toBe(true);
@@ -46,7 +46,7 @@ describe('objetivos das fases', () => {
     expect(goalView(o, { ...P, huntTotal: 3, huntAlive: 1 })).toEqual({ kind: 'hunt', done: 2, total: 3 });
   });
 
-  it('as ondas chegam uma a cada intervalo, revezando os tipos, e param no fim do tempo', () => {
+  it('the waves arrive one per interval, alternating kinds, and stop at the end of the time', () => {
     const o: Objective = { type: 'survive', ms: 60000, waveMs: 15000, waves: ['frog', 'rat'] };
     expect(wavesDue(o, 14999, 0)).toBe(0);
     expect(wavesDue(o, 15000, 0)).toBe(1);
@@ -56,7 +56,7 @@ describe('objetivos das fases', () => {
     expect(wavesDue({ type: 'gems' }, 99999, 0)).toBe(0);
   });
 
-  it('a dica do cartão diz o objetivo, menos nas fases de gemas', () => {
+  it('the card tip states the objective, except on gems stages', () => {
     expect(introTip({ tip: 'dica' })).toBe('dica');
     expect(introTip({ objective: { type: 'braziers', count: 3 } })).toContain('OBJETIVO: acenda os 3 braseiros');
     expect(introTip({ objective: { type: 'hunt', kind: 'lantern' }, tip: 'x' })).toMatch(/^OBJETIVO: .* x$/);
@@ -66,11 +66,11 @@ describe('objetivos das fases', () => {
   });
 });
 
-describe('braseiros: onde ficam', () => {
+describe('braziers: where they go', () => {
   const door = { x: CONFIG.cols - 2, y: CONFIG.rows - 2 };
   const build = (seed: number) => buildTiles(CONFIG.cols, CONFIG.rows, 0.55, (x, y) => isSpawnSafe(x, y, CONFIG.cols, CONFIG.rows), mulberry32(seed)).tiles;
 
-  it('em muitas sementes: o número pedido, em corredores, longe do começo e da porta e uns dos outros', () => {
+  it('over many seeds: the requested number, in corridors, far from the start, the door and each other', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const cells = pickBrazierCells(build(seed), 3, door, mulberry32(seed + 9));
       expect(cells, `semente ${seed}`).toHaveLength(3);
@@ -83,7 +83,7 @@ describe('braseiros: onde ficam', () => {
     }
   });
 
-  it('o braseiro absorve a explosão: ela o alcança e para nele', () => {
+  it('the brazier absorbs the explosion: it reaches the brazier and stops there', () => {
     const tiles = build(3);
     tiles[5][5] = 0; tiles[5][6] = 0; tiles[5][7] = BRAZIER; tiles[5][8] = 0;
     const seen = [...walkBlast(5, 5, 3, false, (x, y) => tiles[y]?.[x] ?? null)].map(t => `${t.x},${t.y}`);
@@ -92,15 +92,15 @@ describe('braseiros: onde ficam', () => {
   });
 });
 
-describe('as fases usam os objetivos', () => {
+describe('the stages use the objectives', () => {
   const common = STAGES.filter(s => s.door && !s.boss);
 
-  it('há um pouco de cada: 9 de gemas, 2 de braseiros, 2 de sobreviver, 2 de caçar', () => {
+  it('there is a bit of each: 9 gems, 2 braziers, 2 survive, 2 hunt', () => {
     const count = (t: string) => common.filter(s => objectiveOf(s).type === t).length;
     expect([count('gems'), count('braziers'), count('survive'), count('hunt')]).toEqual([9, 2, 2, 2]);
   });
 
-  it('cada objetivo tem o que precisa para ser cumprido', () => {
+  it('each objective has what it needs to be completed', () => {
     for (const s of common) {
       const o = objectiveOf(s);
       if (o.type === 'hunt') {

@@ -1,7 +1,7 @@
-// A fonte de sorteios do jogo (mapa, itens, inimigos e ataques dos chefes). Sem semente, é o Math.random de sempre;
-// com semente (`?seed=123` na URL, ou startRun(123)), a mesma semente gera o mesmo mapa e os mesmos sorteios na mesma
-// ordem, o que reproduz um bug ou uma situação de equilíbrio. Efeitos só visuais e sons NÃO usam esta fonte (não gastam
-// a sequência), para que a semente continue valendo ao mudar um brilho.
+// The game's source of rolls (map, items, enemies and boss attacks). Without a seed, it is the usual Math.random;
+// with a seed (`?seed=123` in the URL, or startRun(123)), the same seed generates the same map and the same rolls in the same
+// order, which reproduces a bug or a balance situation. Purely visual effects and sounds do NOT use this source (they do not spend
+// the sequence), so the seed keeps working when a glow changes.
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -16,12 +16,12 @@ export function mulberry32(seed: number): () => number {
 let source: () => number = Math.random;
 let current: number | null = null;
 
-/** Um número em [0, 1), da fonte da partida. */
+/** A number in [0, 1), from the match's source. */
 export function random(): number {
   return source();
 }
 
-/** Começa uma partida com semente (ou sem, e então sorteia uma nova para poder repetir depois). Devolve a semente. */
+/** Starts a match with a seed (or without, and then rolls a new one so it can be repeated later). Returns the seed. */
 export function startRun(seed?: number | null): number {
   const s = Number.isFinite(seed as number) ? (seed as number) >>> 0 : Math.floor(Math.random() * 0xffffffff);
   current = s;
@@ -29,7 +29,7 @@ export function startRun(seed?: number | null): number {
   return s;
 }
 
-/** Volta ao Math.random (testes, páginas de apoio). */
+/** Goes back to Math.random (tests, support pages). */
 export function clearSeed(): void {
   source = Math.random;
   current = null;
@@ -39,7 +39,7 @@ export function currentSeed(): number | null {
   return current;
 }
 
-/** A semente pedida na URL (`?seed=123`), ou null. */
+/** The seed requested in the URL (`?seed=123`), or null. */
 export function seedFromUrl(search: string): number | null {
   const v = new URLSearchParams(search).get('seed');
   if (v === null || !/^\d{1,10}$/.test(v)) return null;

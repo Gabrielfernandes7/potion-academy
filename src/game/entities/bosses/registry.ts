@@ -1,5 +1,5 @@
-// A fábrica de chefes (ligada ao Phaser): id -> controlador. Os metadados estão em defs.ts. O `Record<BossId, ...>`
-// obriga uma linha por chefe. Para um chefe novo, veja docs/16-guia-de-extensao.md.
+// The boss factory (tied to Phaser): id -> controller. The metadata lives in defs.ts. The `Record<BossId, ...>`
+// requires one line per boss. For a new boss, see docs/16-guia-de-extensao.md.
 import type { MainScene } from '../../../scenes/MainScene';
 import type { BossId } from '../../stages/types';
 import type { BossBase } from './BossBase';

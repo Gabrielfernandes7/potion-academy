@@ -1,4 +1,4 @@
-// Falas curtas do Leão Verde (legenda sobre ele; como as dos outros chefes, não pausam o jogo).
+// Short lines of the Green Lion (caption over it; like the other bosses', they do not pause the game).
 export type LionLine = 'pounce' | 'dissolve' | 'roar' | 'hurt' | 'furious' | 'defeat';
 
 export const LION_LINES: Record<LionLine, readonly string[]> = {

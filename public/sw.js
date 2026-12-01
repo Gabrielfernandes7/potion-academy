@@ -1,11 +1,11 @@
-// Service worker do Potion Academy: deixa o jogo abrir sem conexão depois da primeira visita.
-// - /assets/* (arquivos com hash no nome, nunca mudam): primeiro o cache, senão a rede (e guarda).
-// - o resto (a página, imagens, ícones): primeiro a rede (para pegar versões novas) e, se estiver sem conexão, o cache.
-// - a página manda a lista do que carregou ('warm') quando o service worker passa a controlá-la, para o que foi baixado
-//   antes dele existir também ficar guardado.
-// Para forçar a limpeza de tudo em todos os aparelhos, aumente CACHE.
+// Potion Academy service worker: lets the game open offline after the first visit.
+// - /assets/* (files with a hash in the name, they never change): cache first, otherwise the network (and store it).
+// - the rest (the page, images, icons): network first (to get new versions) and, when offline, the cache.
+// - the page sends the list of what it loaded ('warm') when the service worker takes control of it, so what was downloaded
+//   before it existed also gets stored.
+// To force everything to be cleared on every device, increase CACHE.
 const CACHE = 'potion-academy-v1';
-// ignoreVary: o servidor responde com `Vary: Origin`, e um pedido de módulo (com Origin) não casaria com o que foi guardado sem ele
+// ignoreVary: the server answers with `Vary: Origin`, and a module request (with Origin) would not match what was stored without it
 const MATCH = { ignoreVary: true };
 
 self.addEventListener('install', () => self.skipWaiting());

@@ -1,5 +1,5 @@
-// Recomeço ao perder (puro, testável): a campanha volta à fase em que a Roo perdeu; a Arena recomeça a luta
-// (o duelo de chefes, o mesmo duelo; e a mesma transformação fixa, se houve).
+// Restart on losing (pure, testable): the campaign goes back to the stage where Roo lost; the Arena restarts the fight
+// (the boss duel, the same duel; and the same locked transformation, if there was one).
 import type { FormId } from './forms/types';
 import type { BossId } from './stages/types';
 import type { StageData } from './types';

@@ -1,9 +1,9 @@
-// Os grupos do catálogo de sprites (/sprites.html): a que família cada textura pertence, pelo prefixo do nome.
-// Puro (sem Phaser): o catálogo e os testes de contrato usam o mesmo `test`. Uma textura que cai em 'other'
-// provavelmente está com o nome errado (os testes de contrato avisam).
+// The sprite catalog groups (/sprites.html): which family each texture belongs to, by the name prefix.
+// Pure (no Phaser): the catalog and the contract tests use the same `test`. A texture that falls into 'other'
+// probably has the wrong name (the contract tests warn).
 import { BOSS_DEFS, BOSS_IDS } from '../game/entities/bosses/defs';
 
-// Cada grupo vira uma pasta em docs/img/sprites/<id>.png (ver docs/09-sprites.md).
+// Each group becomes a sheet in docs/img/sprites/<id>.png (see docs/09-sprites.md).
 export interface SpriteGroup { id: string; title: string; note: string; test: (key: string) => boolean }
 
 export const SPRITE_GROUPS: SpriteGroup[] = [
@@ -18,7 +18,7 @@ export const SPRITE_GROUPS: SpriteGroup[] = [
   { id: 'other', title: 'Outros', note: 'Sprites sem grupo definido.', test: () => true },
 ];
 
-/** O grupo de uma textura pelo nome (o primeiro que serve; 'other' é o último). */
+/** The group of a texture by name (the first that matches; 'other' is the last). */
 export function groupOf(key: string): SpriteGroup {
   return SPRITE_GROUPS.find(g => g.test(key)) ?? SPRITE_GROUPS[SPRITE_GROUPS.length - 1];
 }

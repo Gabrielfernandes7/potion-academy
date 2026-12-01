@@ -1,6 +1,6 @@
-// Exportar e importar o progresso (arquivo JSON). Puro quanto ao navegador: o DOM fica em ui/saveTransfer.ts.
-// O arquivo guarda o progresso (poções, fases, formas, Arena), não as preferências de áudio. Importar JUNTA o que
-// está no arquivo ao progresso atual (união): nada que o jogador já tenha é apagado.
+// Export and import progress (JSON file). Pure with respect to the browser: the DOM lives in ui/saveTransfer.ts.
+// The file stores progress (potions, stages, forms, Arena), not the audio preferences. Importing MERGES what
+// is in the file into the current progress (union): nothing the player already has is erased.
 import { BOMB_ORDER } from './config';
 import { STAGE_SCHEMA, migrateCompleted } from './game/stages/migration';
 import { SAVE_VERSION, cleanStageList, cleanStrings, mergeSave, snapshotSave, type SaveData } from './storage';
@@ -8,7 +8,7 @@ import type { BombId } from './config';
 
 export const SAVE_FILE_NAME = 'potion-academy-progresso.json';
 const GAME_ID = 'potion-academy';
-/** Versão do formato do ARQUIVO (não confundir com SAVE_VERSION, a do que fica no navegador). */
+/** Version of the FILE format (not to be confused with SAVE_VERSION, the one kept in the browser). */
 export const FILE_FORMAT = 1;
 const MAX_FILE_CHARS = 200_000;
 
@@ -28,7 +28,7 @@ export function exportSave(now: Date = new Date()): string {
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-/** Lê e valida o texto de um arquivo de progresso. Descarta o que não for válido; nunca grava nada. */
+/** Reads and validates the text of a progress file. Discards whatever is invalid; never writes anything. */
 export function parseSave(text: string): ParsedSave {
   if (text.length > MAX_FILE_CHARS) return { ok: false, error: 'O arquivo é grande demais para ser um progresso do jogo.' };
   let raw: unknown;
@@ -51,14 +51,14 @@ export function parseSave(text: string): ParsedSave {
     ok: true,
     data: {
       owned,
-      stages: migrateCompleted(cleanStageList(d.stages), schema), // arquivo de um jogo com outra numeração de fases
+      stages: migrateCompleted(cleanStageList(d.stages), schema), // file from a game with another stage numbering
       forms: cleanStrings(d.forms),
       arena: cleanStrings(d.arena),
     },
   };
 }
 
-/** Valida o arquivo e, se estiver certo, junta o progresso ao atual. */
+/** Validates the file and, if it is correct, merges the progress into the current one. */
 export function importSave(text: string): ImportResult {
   const parsed = parseSave(text);
   if (!parsed.ok) return parsed;

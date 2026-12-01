@@ -1,15 +1,15 @@
-// Roo Terra (puro): o perfil, o peso e o Muro de sal. Transforma com T, segurando a poção de terra.
-//   Degraus 4 e 3: IMUNE à terra (as flores do mal não a chicoteiam), mas fraca ao ar. Degraus 2 e 1: esfriando,
-//   resiste à terra e sem fraqueza. Degrau 0: a Roo normal. Poções de terra +50% no auge.
-// O peso: transformada, a Roo anda 20% mais devagar. É o preço de ficar firme.
-// Muro de sal (X): levanta três casas de sal à frente (uma ao centro, uma de cada lado) por até 4 s (menos nos
-//   degraus baixos). Inimigos comuns não passam, a Roo também não, e ninguém coloca poção em cima. O fantasma
-//   atravessa (como atravessa qualquer parede). Não nasce na porta, nem onde há poção, inimigo ou a própria Roo.
-//   Custa 2 s da forma, espera 4 s.
-// Raiz (C): a Roo afunda no chão e nasce em outro lugar, como a Mandrágora: a jogadora ESCOLHE a casa (mira com as
-//   setas, dentro de 4 passos; C confirma, X cancela), a Roo viaja por baixo da terra (passa sob
-//   paredes, caixotes, poções e inimigos) por 0,7 s, invulnerável, e brota lá. Ao brotar, a terra racha nas casas ao redor e fere o que estiver nelas. Custa 2 s da forma,
-//   espera 5 s. Só brota em chão livre (sem poção, inimigo, chefe, muro de sal nem a porta fechada).
+// Earth Roo (pure): the profile, weight and the Salt Wall. Transforms with T, holding the earth potion.
+//   Stages 4 and 3: IMMUNE to earth (evil flowers do not lash Roo), but weak to air. Stages 2 and 1: cooling down,
+//   resists earth and no weakness. Stage 0: normal Roo. Earth potions +50% at peak.
+// Weight: transformed, Roo walks 20% slower. It is the price of standing firm.
+// Salt Wall (X): raises three salt tiles ahead (one in the center, one on each side) for up to 4 s (less in the
+//   low stages). Common enemies cannot pass, neither can Roo, and nobody places a potion on it. The ghost
+//   passes through (as through any wall). Does not appear on the door, nor where there is a potion, an enemy or Roo.
+//   Costs 2 s of the form, 4 s cooldown.
+// Root (C): Roo sinks into the ground and sprouts elsewhere, like the Mandrake: the player CHOOSES the tile (aims with the
+//   arrows, within 4 steps; C confirms, X cancels), Roo travels underground (passing under
+//   walls, crates, potions and enemies) for 0.7 s, invulnerable, and sprouts there. On sprouting, the earth cracks on the surrounding tiles and hurts whatever is on them. Costs 2 s of the form,
+//   5 s cooldown. Only sprouts on free floor (no potion, enemy, boss, salt wall or closed door).
 import { PROFILES } from '../entities/profiles';
 import type { DamageProfile } from '../entities/damage';
 import { DEFENSE_EARTH } from './defense';
@@ -20,20 +20,20 @@ const COOLING: DamageProfile = { element: 'earth', maxHp: PROFILES.roo.maxHp, we
 
 export const EARTH_FORM: FormDef = {
   id: 'earth',
-  nome: 'Roo Terra',
+  name: 'Roo Terra',
   element: 'earth',
   profile: (stage: FormStage): DamageProfile => (stage >= 3 ? FULL : stage >= 1 ? COOLING : PROFILES.roo),
   boost: 0.5,
   defense: DEFENSE_EARTH,
-  ability: { id: 'salt', nome: 'Muro de sal', short: 'MURO', costMs: 2000, cooldownMs: 4000, range: 1 },
-  ability2: { id: 'root', nome: 'Raiz', short: 'RAIZ', costMs: 2000, cooldownMs: 5000, range: 4 },
+  ability: { id: 'salt', name: 'Muro de sal', short: 'MURO', costMs: 2000, cooldownMs: 4000, range: 1 },
+  ability2: { id: 'root', name: 'Raiz', short: 'RAIZ', costMs: 2000, cooldownMs: 5000, range: 4 },
 };
 
-export const ROOT_MS = 700; // tempo debaixo da terra (a Roo não pode ser machucada nem se mexe)
+export const ROOT_MS = 700; // time underground (Roo cannot be hurt or move)
 
 /**
- * Onde a Roo brota: a casa livre mais distante da linha à frente (até `range` casas). O caminho é por baixo da
- * terra, então só a casa de chegada importa. Devolve null se nenhuma servir.
+ * Where Roo sprouts: the farthest free tile on the line ahead (up to `range` tiles). The path is under the
+ * ground, so only the arrival tile matters. Returns null if none works.
  */
 export function rootTarget(
   from: { x: number; y: number }, dir: { x: number; y: number }, range: number,
@@ -48,7 +48,7 @@ export function rootTarget(
   return null;
 }
 
-/** Todas as casas onde a Roo pode brotar: a até `range` passos (Manhattan) dela, e livres. */
+/** All tiles where Roo can sprout: up to `range` steps (Manhattan) from Roo, and free. */
 export function rootCandidates(
   from: { x: number; y: number }, range: number, landable: (x: number, y: number) => boolean,
 ): Array<{ x: number; y: number }> {
@@ -62,7 +62,7 @@ export function rootCandidates(
   return out;
 }
 
-/** Move o cursor de mira um passo; não sai do alcance (Manhattan) da Roo nem da grade. */
+/** Moves the aim cursor one step; does not leave Roo's reach (Manhattan) or the grid. */
 export function aimMove(
   cursor: { x: number; y: number }, step: { x: number; y: number }, from: { x: number; y: number }, range: number,
   inGrid: (x: number, y: number) => boolean,
@@ -73,7 +73,7 @@ export function aimMove(
   return { x, y };
 }
 
-/** As casas que racham quando a Roo brota: as quatro vizinhas livres (a dela não entra). */
+/** The tiles that crack when Roo sprouts: the four free neighbours (Roo's own tile is not included). */
 export function rootBurstTiles(at: { x: number; y: number }, isOpen: (x: number, y: number) => boolean): Array<{ x: number; y: number }> {
   return [[0, -1], [0, 1], [-1, 0], [1, 0]]
     .map(([dx, dy]) => ({ x: at.x + dx, y: at.y + dy }))
@@ -81,19 +81,19 @@ export function rootBurstTiles(at: { x: number; y: number }, isOpen: (x: number,
 }
 
 
-/** O peso da terra: quanto o passo demora a mais (1,2 = 20% mais lento). Sem forma, 1. */
+/** Earth's weight: how much longer the step takes (1.2 = 20% slower). Without a form, 1. */
 export function earthWalkFactor(stage: FormStage): number {
   return stage > 0 ? 1.2 : 1;
 }
 
-/** Quanto o muro de sal dura, por degrau (4 s no auge; 0 = sem muro). */
+/** How long the salt wall lasts, by stage (4 s at peak; 0 = no wall). */
 export function saltWallMs(stage: FormStage): number {
   return stage <= 0 ? 0 : 1000 + 750 * stage;
 }
 
 /**
- * As casas do muro: a casa à frente de `from` e as duas ao lado dela (uma parede de 3 casas, de lado a lado do
- * corredor). Só entram as livres; se a do centro não for livre, não há muro.
+ * The wall's tiles: the tile ahead of `from` and the two beside it (a 3-tile wall, from side to side of the
+ * corridor). Only free ones are included; if the center one is not free, there is no wall.
  */
 export function saltWallTiles(
   from: { x: number; y: number }, dir: { x: number; y: number },
@@ -112,20 +112,20 @@ export function saltWallTiles(
 
 const NONE: Array<{ x: number; y: number; left: number }> = []; // lista vazia compartilhada
 
-/** Os muros de sal no chão: casas com validade. Puro: quem chama dá o relógio. */
+/** The salt walls on the floor: tiles with an expiry. Pure: the caller provides the clock. */
 export class SaltWallField {
   private tiles = new Map<string, number>();
 
   private key = (x: number, y: number): string => `${x},${y}`;
 
-  /** Levanta o muro nas casas, com a duração do degrau. Sem efeito se o degrau não dá muro. */
+  /** Raises the wall on the tiles, with the stage's duration. No effect if the stage gives no wall. */
   raise(tiles: ReadonlyArray<{ x: number; y: number }>, now: number, stage: FormStage): void {
     const ms = saltWallMs(stage);
     if (ms <= 0) return;
     for (const t of tiles) this.tiles.set(this.key(t.x, t.y), now + ms);
   }
 
-  /** Derruba o muro das casas dadas (a defesa de sal se desfaz). */
+  /** Brings down the wall on the given tiles (the salt defense is undone). */
   remove(tiles: ReadonlyArray<{ x: number; y: number }>): void {
     for (const t of tiles) this.tiles.delete(this.key(t.x, t.y));
   }
@@ -139,7 +139,7 @@ export class SaltWallField {
     return until !== undefined && until > now;
   }
 
-  /** Remove os vencidos e lista os de pé. */
+  /** Removes the expired ones and lists those still standing. */
   active(now: number): Array<{ x: number; y: number; left: number }> {
     if (this.tiles.size === 0) return NONE;
     const out: Array<{ x: number; y: number; left: number }> = [];

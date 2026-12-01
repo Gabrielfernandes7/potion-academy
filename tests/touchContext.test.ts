@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { touchButtonsShown } from '../src/input/touchContext';
 
 describe('touchButtonsShown (#18)', () => {
-  it('no começo, só o essencial: sem DETONAR, HABILIDADE nem TROCAR FRASCO', () => {
+  it('at the start, only the essentials: no DETONAR, HABILIDADE or TROCAR FRASCO', () => {
     expect(touchButtonsShown({ formActive: false, hasRemote: false, ownedPotions: 1 })).toEqual({
       detonate: false,
       ability: false,
@@ -10,15 +10,15 @@ describe('touchButtonsShown (#18)', () => {
     });
   });
 
-  it('DETONAR entra com a poção de Ar', () => {
+  it('DETONAR comes in with the Air potion', () => {
     expect(touchButtonsShown({ formActive: false, hasRemote: true, ownedPotions: 4 }).detonate).toBe(true);
   });
 
-  it('TROCAR FRASCO entra com a segunda poção', () => {
+  it('TROCAR FRASCO comes in with the second potion', () => {
     expect(touchButtonsShown({ formActive: false, hasRemote: false, ownedPotions: 2 }).cycle).toBe(true);
   });
 
-  it('HABILIDADE só aparece transformada', () => {
+  it('HABILIDADE only appears when transformed', () => {
     expect(touchButtonsShown({ formActive: true, hasRemote: false, ownedPotions: 1 }).ability).toBe(true);
   });
 });

@@ -1,22 +1,22 @@
 import { describe, it, expect } from 'vitest';
 import { GARDEN_PALETTE as P, contrastRatio } from '../src/textures/gardenPalette';
 
-// Mínimo de 3:1 (WCAG, para elementos gráficos): o que o jogador precisa distinguir de relance.
+// Minimum of 3:1 (WCAG, for graphical elements): what the player needs to tell apart at a glance.
 const MIN = 3;
 
-describe('contraste do jardim', () => {
-  it('sebe se destaca do chão', () => {
+describe('garden contrast', () => {
+  it('the hedge stands out from the floor', () => {
     expect(contrastRatio(P.hedgeBase, P.floorBase)).toBeGreaterThanOrEqual(MIN);
     expect(contrastRatio(P.hedgeMid, P.floorBase)).toBeGreaterThanOrEqual(MIN);
   });
 
-  it('flor do mal se destaca do chão, nas duas pétalas', () => {
+  it('the evil flower stands out from the floor, on both petals', () => {
     expect(contrastRatio(P.petalA, P.floorBase)).toBeGreaterThanOrEqual(MIN);
     expect(contrastRatio(P.petalB, P.floorBase)).toBeGreaterThanOrEqual(MIN);
     expect(contrastRatio(P.petalA, P.floorBaseAlt)).toBeGreaterThanOrEqual(MIN);
   });
 
-  it('contorno escuro da flor garante leitura sobre qualquer cor de pétala', () => {
+  it('the flower dark outline guarantees readability over any petal color', () => {
     expect(contrastRatio(P.petalOutline, P.floorBase)).toBeGreaterThanOrEqual(MIN);
   });
 });

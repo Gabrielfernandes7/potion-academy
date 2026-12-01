@@ -1,12 +1,12 @@
-// Teclas das ações do jogo, que a jogadora pode trocar (regra pura; só load/save usam o localStorage).
-// As setas, ENTER (pausa), R (reiniciar), 1 a 4 (frascos) e ESC ficam fixas.
+// Keys for the game actions, which the player can remap (pure rule; only load/save use localStorage).
+// The arrows, ENTER (pause), R (restart), 1 to 4 (flasks) and ESC stay fixed.
 import { Storage } from '../storage';
 
 export type KeyAction = 'bomb' | 'transform' | 'ability' | 'ability2' | 'defense' | 'detonate';
 
 export interface KeyActionDef { id: KeyAction; label: string; code: number }
 
-// keyCode do navegador (é o mesmo que o Phaser usa em Phaser.Input.Keyboard.KeyCodes)
+// the browser's keyCode (the same one Phaser uses in Phaser.Input.Keyboard.KeyCodes)
 export const KEY_ACTIONS: readonly KeyActionDef[] = [
   { id: 'bomb', label: 'Colocar poção', code: 32 },
   { id: 'transform', label: 'Transformar', code: 84 },
@@ -27,7 +27,7 @@ export function isReservedKey(code: number): boolean {
   return RESERVED.has(code);
 }
 
-/** Nome curto da tecla para mostrar na tela. */
+/** Short key name to show on screen. */
 export function keyLabel(code: number): string {
   if (code === 32) return 'Espaço';
   if (code >= 65 && code <= 90) return String.fromCharCode(code);
@@ -38,8 +38,8 @@ export function keyLabel(code: number): string {
 }
 
 /**
- * Troca a tecla de uma ação. Tecla reservada não vale (devolve o mapa igual); se outra ação já usava a tecla,
- * as duas trocam de lugar (nunca ficam duas ações na mesma tecla).
+ * Changes an action's key. A reserved key does not count (returns the same map); if another action already used the key,
+ * the two swap places (two actions never share a key).
  */
 export function rebind(map: KeyMap, action: KeyAction, code: number): KeyMap {
   if (isReservedKey(code) || !Number.isInteger(code) || code <= 0) return map;
@@ -50,7 +50,7 @@ export function rebind(map: KeyMap, action: KeyAction, code: number): KeyMap {
   return next;
 }
 
-/** Lê um mapa salvo, ignorando o que for inválido ou repetido. */
+/** Reads a saved map, ignoring anything invalid or repeated. */
 export function sanitizeKeymap(saved: unknown): KeyMap {
   const out = { ...DEFAULT_KEYMAP };
   if (!saved || typeof saved !== 'object') return out;
@@ -59,7 +59,7 @@ export function sanitizeKeymap(saved: unknown): KeyMap {
     const v = (saved as Record<string, unknown>)[a.id];
     if (typeof v === 'number' && Number.isInteger(v) && v > 0 && !isReservedKey(v) && !used.has(v)) out[a.id] = v;
   }
-  // se o salvo deixou duas ações na mesma tecla, volta tudo ao padrão
+  // if the save left two actions on the same key, everything goes back to the default
   const codes = Object.values(out);
   return new Set(codes).size === codes.length ? out : { ...DEFAULT_KEYMAP };
 }

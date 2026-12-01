@@ -1,11 +1,11 @@
-// Ouroboros, a serpente do ciclo no alto do Observatório: habilidades e falas. O resto (vida, fases, tempos, avisos,
-// dano e derrota) vem de BossBase. As regras puras estão em rules.ts e são testadas.
+// Ouroboros, the serpent of the cycle at the top of the Observatory: abilities and lines. The rest (life, phases, timers, warnings,
+// damage and defeat) comes from BossBase. The pure rules live in rules.ts and are tested.
 //
-// A fraqueza gira (fogo, terra, água, ar) e um brilho em volta dele mostra o elemento da vez. Ele veste esse elemento:
-// os golpes dele são desse elemento. Habilidades (cada uma mostra um aviso no chão antes de acontecer):
-//   ring  : dois anéis que se abrem a partir dele, um depois do outro. Só o anel machuca: dá para ficar dentro ou fora.
-//   bite  : uma mordida em linha, que passa pela casa em que você está.
-//   cycle : (só furioso) o ciclo vira de uma vez e quase o campo todo é atingido; as casas verdes são seguras.
+// The weakness rotates (fire, earth, water, air) and a glow around it shows the current element. It wears that element:
+// its strikes are of that element. Abilities (each shows a floor warning before it happens):
+//   ring  : two rings that open from it, one after the other. Only the ring hurts: you can stay inside or outside.
+//   bite  : a bite in a line, passing through the tile you are on.
+//   cycle : (furious only) the cycle turns at once and almost the whole field is hit; the green tiles are safe.
 import { CONFIG, ELEMENTS, ElementId } from '../../../../config';
 import type { MainScene } from '../../../../scenes/MainScene';
 import { BossBase } from '../BossBase';
@@ -37,14 +37,14 @@ export class OuroborosController extends BossBase {
       furiousTint: TEAL,
       furiousFlash: [40, 120, 110],
     });
-    // o brilho do elemento da vez, atrás do corpo
+    // the glow of the current element, behind the body
     this.glow = scene.add.image(this.sprite.x, this.sprite.y - 10, 'menu_puff')
       .setBlendMode(Phaser.BlendModes.ADD).setScale(1.9).setDepth(8).setAlpha(0.5);
     this.refreshGlow();
     scene.tweens.add({ targets: this.glow, alpha: 0.25, scale: 1.65, duration: 700, yoyo: true, repeat: -1 });
   }
 
-  /** O elemento que o fere agora (e que ele veste). */
+  /** The element that hurts it now (and that it wears). */
   get weak(): ElementId {
     return weakAt(this.cycleIndex);
   }
@@ -70,7 +70,7 @@ export class OuroborosController extends BossBase {
   }
 
   protected onResisted(element: ElementId, damage: number): void {
-    // o oposto no ciclo: ele o devora e se cura um pouco (escolher o elemento errado tem custo)
+    // the opposite in the cycle: it devours it and heals a little (choosing the wrong element has a cost)
     void element; void damage;
     this.scene.floatingText(this.gridX, this.gridY - 1, 'DEVORADO', '#b0bec5');
     this.heal(OUROBOROS_DEVOUR_HEAL);
@@ -91,7 +91,7 @@ export class OuroborosController extends BossBase {
     super.update(delta);
   }
 
-  // A roda gira: a fraqueza passa para o elemento seguinte, com um aviso claro.
+  // The wheel turns: the weakness moves to the next element, with a clear notice.
   private turn(): void {
     this.cycleIndex++;
     this.cycleLeftMs = cycleMs(this.phase);
@@ -115,7 +115,7 @@ export class OuroborosController extends BossBase {
     }
   }
 
-  // Dois anéis que se abrem a partir da casa dele, um depois do outro (raio 2 e raio 4). O elemento é o da vez.
+  // Two rings that open from its tile, one after the other (radius 2 and radius 4). The element is the current one.
   private castRing(): void {
     this.setPose('cast');
     this.scene.play('powerup');
@@ -131,7 +131,7 @@ export class OuroborosController extends BossBase {
     this.after(gap + ms, () => this.endCast());
   }
 
-  // Uma mordida em linha (ou, furioso, em cruz) que passa pela casa em que a Roo está.
+  // A bite in a line (or, furious, in a cross) passing through the tile Roo is on.
   private castBite(): void {
     this.setPose('cast');
     this.scene.play('powerup');
@@ -144,7 +144,7 @@ export class OuroborosController extends BossBase {
     this.after(ms - 100, () => this.endCast());
   }
 
-  // O Ciclo: o elemento vira de uma vez e quase todo o campo é atingido; as casas verdes são seguras.
+  // The Cycle: the element turns at once and almost the whole field is hit; the green tiles are safe.
   private castCycle(): void {
     this.setPose('cast');
     this.scene.play('powerup');

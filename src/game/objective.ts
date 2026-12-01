@@ -1,9 +1,9 @@
-// O objetivo de uma fase comum (puro, sem Phaser): o que abre a porta. Antes toda fase era "3 gemas e porta"; agora há
-// quatro jeitos, todos reaproveitando regras que o jogo já tem (explosões, fogo, inimigos e o relógio):
-//   gems     : quebrar caixotes e pegar as 3 gemas escondidas (o padrão)
-//   braziers : acender os braseiros com uma explosão de FOGO (água, terra e ar não acendem)
-//   survive  : resistir o tempo da fase enquanto chegam ondas de inimigos
-//   hunt     : derrotar todos os inimigos de um tipo (cada um tem a sua fraqueza: veja o selo sobre ele)
+// The objective of a common stage (pure, no Phaser): what opens the door. Before, every stage was "3 gems and a door"; now there are
+// four ways, all reusing rules the game already has (explosions, fire, enemies and the clock):
+//   gems     : break crates and pick up the 3 hidden gems (the default)
+//   braziers : light the braziers with a FIRE explosion (water, earth and air do not light them)
+//   survive  : hold out for the stage time while waves of enemies arrive
+//   hunt     : defeat every enemy of one kind (each has its own weakness: see the badge over it)
 import type { Cell, Tiles } from './grid';
 import { isWallCell } from './grid';
 import type { EnemyKind } from './entities/enemies/defs';
@@ -21,11 +21,11 @@ export function objectiveOf(def: { objective?: Objective }): Objective {
   return def.objective ?? GEMS_OBJECTIVE;
 }
 
-// O plural de cada inimigo que uma fase pode mandar caçar (o nome do perfil está no singular).
+// The plural of each enemy a stage can send you to hunt (the profile name is singular).
 const PLURAL: Partial<Record<EnemyKind, string>> = { lantern: 'lanternas vivas', clock: 'relógios de cobre', sentinel: 'sentinelas de cera', owl: 'corujas' };
 const plural = (k: EnemyKind): string => PLURAL[k] ?? `${ENEMY_TYPES[k].name.toLowerCase()}s`;
 
-/** A frase do objetivo, em português (a dica do cartão de entrada da fase). */
+/** The objective sentence, in Portuguese (the tip on the stage intro card). */
 export function goalText(o: Objective): string {
   switch (o.type) {
     case 'gems': return 'pegue as 3 gemas e chegue à porta';
@@ -35,7 +35,7 @@ export function goalText(o: Objective): string {
   }
 }
 
-/** A dica do cartão de entrada: o objetivo (só quando não é o de sempre) e a dica da fase. */
+/** The intro card tip: the objective (only when it is not the usual one) and the stage tip. */
 export function introTip(def: { objective?: Objective; tip?: string }): string | undefined {
   const o = objectiveOf(def);
   if (o.type === 'gems') return def.tip;
@@ -43,7 +43,7 @@ export function introTip(def: { objective?: Objective; tip?: string }): string |
   return def.tip ? `${goal} ${def.tip}` : goal;
 }
 
-/** O que a HUD mostra do objetivo: o tipo e quanto já foi feito de quanto (em segundos, no sobreviver). */
+/** What the HUD shows of the objective: the kind and how much has been done out of how much (in seconds, for survive). */
 export interface GoalView {
   kind: Objective['type'];
   done: number;
@@ -77,21 +77,21 @@ export function isComplete(o: Objective, p: Progress): boolean {
   }
 }
 
-/** Quantas ondas novas já deviam ter chegado (uma a cada `waveMs`, sem passar do fim do tempo) e ainda não vieram. */
+/** How many new waves should have arrived already (one every `waveMs`, not past the end of the time) and have not come yet. */
 export function wavesDue(o: Objective, surviveMs: number, spawned: number): number {
   if (o.type !== 'survive') return 0;
   const total = Math.floor(Math.min(surviveMs, o.ms) / o.waveMs);
   return Math.max(0, total - spawned);
 }
 
-/** O tipo de inimigo da onda de número `n` (começando em 0): os tipos se revezam. */
+/** The enemy kind of wave number `n` (starting at 0): the kinds take turns. */
 export function waveKind(o: Objective, n: number): EnemyKind | null {
   return o.type === 'survive' && o.waves.length ? o.waves[n % o.waves.length] : null;
 }
 
 /**
- * Onde ficam os braseiros: casas de coordenadas ímpares (os corredores, sempre alcançados por uma explosão em linha),
- * longe do começo da Roo e da porta, e afastadas entre si. `roll` torna o sorteio repetível com semente.
+ * Where the braziers go: tiles with odd coordinates (the corridors, always reached by an explosion in a line),
+ * far from Roo's start and the door, and spread apart. `roll` makes the draw repeatable with a seed.
  */
 export function pickBrazierCells(tiles: Tiles, count: number, door: Cell, roll: () => number): Cell[] {
   const rows = tiles.length;

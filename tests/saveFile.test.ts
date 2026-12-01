@@ -18,7 +18,7 @@ async function load() {
 describe('exportar e importar o progresso', () => {
   beforeEach(() => { vi.resetModules(); });
 
-  it('exporta o que o jogador tem, em JSON legível', async () => {
+  it('exports what the player has, as readable JSON', async () => {
     installLocalStorage({ bombroo_owned: '["normal","mega"]', bombroo_stages_completed: '[1,2]', bombroo_stages_schema: '5', bombroo_arena_wins: '["lion"]' });
     const { file } = await load();
     const out = JSON.parse(file.exportSave(new Date('2026-11-18T10:00:00Z')));
@@ -29,7 +29,7 @@ describe('exportar e importar o progresso', () => {
     expect(out.dados.arena).toEqual(['lion']);
   });
 
-  it('exportar e importar em outro navegador devolve o mesmo progresso', async () => {
+  it('exporting and importing in another browser gives back the same progress', async () => {
     installLocalStorage({ bombroo_owned: '["normal","mega","remote"]', bombroo_stages_completed: '[1,2,5]', bombroo_stages_schema: '5', bombroo_forms: '["water"]', bombroo_arena_wins: '["lion","chimera"]' });
     const first = await load();
     const text = first.file.exportSave();
@@ -44,34 +44,34 @@ describe('exportar e importar o progresso', () => {
     expect(second.storage.isStageCompleted(5)).toBe(true);
   });
 
-  it('importar junta ao progresso atual e não apaga nada', async () => {
+  it('importing merges into the current progress and erases nothing', async () => {
     installLocalStorage({ bombroo_owned: '["normal","mega"]', bombroo_stages_completed: '[1,2,3]', bombroo_stages_schema: '5' });
     const { storage, file } = await load();
     const text = JSON.stringify({ jogo: 'potion-academy', formato: 1, dados: { owned: ['normal'], stages: [4, 1], stagesSchema: 5, forms: [], arena: ['lion'] } });
     const res = file.importSave(text);
-    expect(res).toEqual({ ok: true, added: 2 }); // a fase 4 e o chefe da Arena
+    expect(res).toEqual({ ok: true, added: 2 }); // stage 4 and the Arena boss
     expect(storage.hasBombType('mega')).toBe(true);
     expect([1, 2, 3, 4].map(n => storage.isStageCompleted(n))).toEqual([true, true, true, true]);
     expect(storage.arenaWins()).toEqual(['lion']);
   });
 
-  it('renumera o progresso de um arquivo com numeração antiga das fases', async () => {
+  it('renumbers the progress of a file with an old stage numbering', async () => {
     installLocalStorage();
     const { storage, file } = await load();
     const text = JSON.stringify({ jogo: 'potion-academy', formato: 1, dados: { owned: ['normal'], stages: [1, 2, 3], stagesSchema: 1 } });
     expect(file.importSave(text).ok).toBe(true);
-    expect(storage.isStageCompleted(5)).toBe(true); // a antiga 3 agora é a 5
+    expect(storage.isStageCompleted(5)).toBe(true); // the old 3 is now 5
     expect(storage.isStageCompleted(3)).toBe(false);
   });
 
-  it('descarta valores inválidos e mantém a poção de fogo', async () => {
+  it('discards invalid values and keeps the fire potion', async () => {
     installLocalStorage();
     const { file } = await load();
     const parsed = file.parseSave(JSON.stringify({ jogo: 'potion-academy', formato: 1, dados: { owned: ['xyz', 7, 'mega'], stages: [1, 'a', -2, 1], stagesSchema: 5, forms: 'x', arena: [3] } }));
     expect(parsed).toEqual({ ok: true, data: { owned: ['mega', 'normal'], stages: [1], forms: [], arena: [] } });
   });
 
-  it('recusa com mensagem clara o que não for um progresso válido', async () => {
+  it('refuses with a clear message anything that is not valid progress', async () => {
     installLocalStorage();
     const { file } = await load();
     const err = (t: string): string => { const r = file.parseSave(t); return r.ok ? '' : r.error; };
@@ -84,7 +84,7 @@ describe('exportar e importar o progresso', () => {
     expect(err('x'.repeat(300_000))).toMatch(/grande demais/);
   });
 
-  it('um arquivo recusado não muda o progresso', async () => {
+  it('a refused file does not change the progress', async () => {
     installLocalStorage({ bombroo_owned: '["normal"]' });
     const { storage, file } = await load();
     expect(file.importSave('lixo').ok).toBe(false);

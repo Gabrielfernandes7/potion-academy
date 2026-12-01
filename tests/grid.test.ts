@@ -8,7 +8,7 @@ const COLS = 15;
 const ROWS = 13;
 
 describe('muralha', () => {
-  it('a borda e as casas de coordenadas pares (ambas pares) são muralha', () => {
+  it('the border and the tiles with even coordinates (both even) are walls', () => {
     expect(isWallCell(0, 5, COLS, ROWS)).toBe(true);
     expect(isWallCell(COLS - 1, 5, COLS, ROWS)).toBe(true);
     expect(isWallCell(4, 0, COLS, ROWS)).toBe(true);
@@ -16,22 +16,22 @@ describe('muralha', () => {
     expect(isWallCell(2, 4, COLS, ROWS)).toBe(true);
   });
 
-  it('casas com uma coordenada ímpar no interior não são muralha', () => {
+  it('interior tiles with an odd coordinate are not walls', () => {
     expect(isWallCell(3, 3, COLS, ROWS)).toBe(false);
     expect(isWallCell(2, 3, COLS, ROWS)).toBe(false);
     expect(isWallCell(3, 2, COLS, ROWS)).toBe(false);
   });
 });
 
-describe('área de nascimento', () => {
-  it('a Roo nasce com a rota de fuga livre no canto superior esquerdo', () => {
+describe('spawn area', () => {
+  it('Roo spawns with the escape route free in the top left corner', () => {
     expect(isSpawnSafe(1, 1, COLS, ROWS)).toBe(true);
     expect(isSpawnSafe(3, 1, COLS, ROWS)).toBe(true);
     expect(isSpawnSafe(1, 3, COLS, ROWS)).toBe(true);
     expect(isSpawnSafe(4, 1, COLS, ROWS)).toBe(false);
   });
 
-  it('chefe embaixo: as casas ao redor do canto de baixo à direita ficam livres', () => {
+  it('boss at the bottom: the tiles around the bottom right corner stay free', () => {
     const r = ROWS - 2;
     const c = COLS - 2;
     expect(isSpawnSafe(c, r, COLS, ROWS, 'bottom')).toBe(true);
@@ -40,7 +40,7 @@ describe('área de nascimento', () => {
     expect(isSpawnSafe(c - 3, r, COLS, ROWS, 'bottom')).toBe(false);
   });
 
-  it('chefe em cima: a área livre fica na linha 1, no canto de cima à direita', () => {
+  it('boss at the top: the free area is on row 1, in the top right corner', () => {
     const c = COLS - 2;
     expect(isSpawnSafe(c, 1, COLS, ROWS, 'top')).toBe(true);
     expect(isSpawnSafe(c, 3, COLS, ROWS, 'top')).toBe(true);
@@ -49,23 +49,23 @@ describe('área de nascimento', () => {
 });
 
 describe('buildTiles', () => {
-  it('sem caixotes (chance 0), a grade é só muralha e chão', () => {
+  it('without crates (chance 0), the grid is only walls and floor', () => {
     const { tiles, blockKeys } = buildTiles(COLS, ROWS, 0, () => false, () => 0.5);
     expect(blockKeys).toEqual([]);
     expect(tiles[0][0]).toBe(WALL);
     expect(tiles[3][3]).toBe(EMPTY);
   });
 
-  it('com chance 1, todo chão fora da área segura vira caixote', () => {
+  it('with chance 1, every floor tile outside the safe area becomes a crate', () => {
     const safe = (x: number, y: number): boolean => isSpawnSafe(x, y, COLS, ROWS);
     const { tiles, blockKeys } = buildTiles(COLS, ROWS, 1, safe, () => 0);
     expect(tiles[3][3]).toBe(BLOCK);
-    expect(tiles[1][1]).toBe(EMPTY); // área segura do nascimento
+    expect(tiles[1][1]).toBe(EMPTY); // spawn safe area
     expect(blockKeys).toContain(cellKey(3, 3));
     expect(blockKeys).not.toContain(cellKey(1, 1));
   });
 
-  it('a chave de cada caixote bate com a posição na grade', () => {
+  it('each crate key matches its position on the grid', () => {
     const { tiles, blockKeys } = buildTiles(COLS, ROWS, 0.5, () => false, () => 0.1);
     for (const key of blockKeys) {
       const [x, y] = key.split(',').map(Number);
@@ -73,7 +73,7 @@ describe('buildTiles', () => {
     }
   });
 
-  it('o sorteio é consumido uma vez por casa que não é muralha (ordem fixa)', () => {
+  it('the roll is consumed once per tile that is not a wall (fixed order)', () => {
     let calls = 0;
     buildTiles(COLS, ROWS, 0.5, () => false, () => { calls++; return 0.9; });
     const walls = (() => {
@@ -86,15 +86,15 @@ describe('buildTiles', () => {
 });
 
 describe('porta e consultas', () => {
-  it('a porta fica no canto de baixo à direita, dentro da muralha', () => {
+  it('the door is in the bottom right corner, inside the wall', () => {
     expect(doorCell(COLS, ROWS, true)).toEqual({ x: COLS - 2, y: ROWS - 2 });
   });
 
-  it('sem porta (chefe), as coordenadas são -1, que nunca coincidem com uma casa', () => {
+  it('without a door (boss), the coordinates are -1, which never match a tile', () => {
     expect(doorCell(COLS, ROWS, false)).toEqual({ x: -1, y: -1 });
   });
 
-  it('tileAt devolve null fora da grade e o tipo dentro', () => {
+  it('tileAt returns null outside the grid and the type inside', () => {
     const { tiles } = buildTiles(COLS, ROWS, 0, () => false, () => 0.5);
     expect(tileAt(tiles, COLS, ROWS, -1, 0)).toBeNull();
     expect(tileAt(tiles, COLS, ROWS, COLS, 0)).toBeNull();
@@ -105,11 +105,11 @@ describe('porta e consultas', () => {
 describe('isPassable', () => {
   const free = { tile: EMPTY, bomb: false, doorClosed: false, rootedEnemy: false };
 
-  it('chão livre é passável', () => {
+  it('free floor is passable', () => {
     expect(isPassable(free)).toBe(true);
   });
 
-  it('muralha, caixote, fora da grade, bomba, porta fechada e inimigo preso bloqueiam', () => {
+  it('wall, crate, outside the grid, bomb, closed door and rooted enemy block', () => {
     expect(isPassable({ ...free, tile: WALL })).toBe(false);
     expect(isPassable({ ...free, tile: BLOCK })).toBe(false);
     expect(isPassable({ ...free, tile: null })).toBe(false);
@@ -119,15 +119,15 @@ describe('isPassable', () => {
   });
 });
 
-describe('clampCenter (avisos dentro da grade)', () => {
-  it('não mexe no que já cabe', () => {
+describe('clampCenter (warnings inside the grid)', () => {
+  it('does not move what already fits', () => {
     expect(clampCenter(300, 100, 600)).toBe(300);
   });
-  it('empurra para dentro na borda esquerda e na direita', () => {
-    expect(clampCenter(20, 120, 600)).toBe(63); // metade da largura + margem
+  it('pushes inward at the left and right edges', () => {
+    expect(clampCenter(20, 120, 600)).toBe(63); // half the width + margin
     expect(clampCenter(590, 120, 600)).toBe(537);
   });
-  it('um texto mais largo que o espaço fica centrado', () => {
+  it('a text wider than the space stays centered', () => {
     expect(clampCenter(10, 700, 600)).toBe(300);
   });
 });

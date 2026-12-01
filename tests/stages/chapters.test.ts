@@ -7,24 +7,24 @@ const stub = (name: string, kind: StageSpec['kind'] = 'crypt'): StageSpec => ({
   enemies: [], theme: 'stone', track: 'ecos', chest: [{ chance: 1, prize: 'heart' }],
 });
 
-describe('capítulos', () => {
+describe('chapters', () => {
   const specs: ChapterSpec[] = [
     { id: 'a', name: 'A', place: 'pa', grouped: false, stages: [stub('1'), stub('2')] },
     { id: 'b', name: 'B', place: 'pb', grouped: true, stages: [stub('3'), stub('4'), stub('5', 'boss')] },
   ];
 
-  it('a numeração segue a ordem dos capítulos e o intervalo first..last é calculado', () => {
+  it('the numbering follows the chapter order and the first..last range is computed', () => {
     expect(buildChapters(specs)).toEqual([{ id: 'b', name: 'B', place: 'pb', first: 3, last: 5 }]);
   });
 
-  it('capítulo agrupado marca "i/N" e "chefe"; o solto não marca nada', () => {
+  it('a grouped chapter marks "i/N" and "chefe"; a loose one marks nothing', () => {
     const st = buildStages(specs);
     expect(st.map(s => s.part)).toEqual([undefined, undefined, '1/3', '2/3', 'chefe']);
     expect(st[0].chapter).toBeUndefined();
     expect(st[2].chapter).toBe('B');
   });
 
-  it('o jogo real: os capítulos agrupados cobrem fases consecutivas, sem sobrepor, e as fases batem', () => {
+  it('the real game: grouped chapters cover consecutive stages, without overlap, and the stages match', () => {
     expect(STAGES).toHaveLength(CHAPTER_LIST.reduce((n, c) => n + c.stages.length, 0));
     expect(LAST_STAGE).toBe(STAGES.length);
     for (const c of CHAPTERS) {
@@ -34,7 +34,7 @@ describe('capítulos', () => {
     for (let i = 1; i < CHAPTERS.length; i++) expect(CHAPTERS[i].first).toBeGreaterThan(CHAPTERS[i - 1].last);
   });
 
-  it('ids de capítulo são únicos e cada fase de chefe tem um chefe', () => {
+  it('chapter ids are unique and each boss stage has a boss', () => {
     expect(new Set(CHAPTER_LIST.map(c => c.id)).size).toBe(CHAPTER_LIST.length);
     for (const s of STAGES) if (s.kind === 'boss') expect(s.boss).toBeDefined();
   });

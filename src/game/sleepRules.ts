@@ -1,14 +1,14 @@
-// Regra pura do sono da Roo (sem Phaser, testável). Ver game/SleepSystem.ts.
+// Pure rule of Roo's sleep (no Phaser, testable). See game/SleepSystem.ts.
 export interface SleepState {
-  idleMs: number; // tempo parada, sem nenhuma entrada
+  idleMs: number; // time standing still, without any input
   sleeping: boolean;
-  zzzMs: number; // tempo desde o último "z"
+  zzzMs: number; // time since the last "z"
 }
 
 export type SleepEvent = 'wake' | 'sleep' | 'zzz' | null;
 
-// Avança o estado em `delta` ms (altera `s`) e diz o que a cena precisa fazer:
-// acordar, adormecer ou soltar um "z". `active`: a Roo anda ou há tecla/toque.
+// Advances the state by `delta` ms (mutates `s`) and says what the scene needs to do:
+// wake up, fall asleep or let out a "z". `active`: Roo is walking or there is a key/touch.
 export function stepSleep(
   s: SleepState, delta: number, active: boolean, sleepAfterMs: number, zzzIntervalMs: number,
 ): SleepEvent {
@@ -25,7 +25,7 @@ export function stepSleep(
   if (!s.sleeping) {
     if (s.idleMs >= sleepAfterMs) {
       s.sleeping = true;
-      s.zzzMs = zzzIntervalMs; // o primeiro 'z' sai na hora
+      s.zzzMs = zzzIntervalMs; // the first 'z' comes out right away
       return 'sleep';
     }
     return null;

@@ -1,17 +1,17 @@
-// O que as páginas de apoio (catálogo de sprites, manuscrito, ideias de sprites, livro da história) repetiam:
-// subir um Phaser escondido só para gerar as texturas do jogo e lê-las como imagens.
-//   bootPage(Cena)      : cria o Phaser.Game escondido (CANVAS 1x1, pixel art, sem áudio) com a cena da página.
-//   prepareTextures(this): gera as texturas do jogo, e, se pedido, as das formas da Roo e o filtro de tinta dos ícones.
-// Uma página nova: um .html na raiz, um .ts aqui, uma linha em vite.config.ts (ver docs/16-guia-de-extensao.md).
+// What the support pages (sprite catalog, manuscript, sprite ideas, story book) used to repeat:
+// booting a hidden Phaser just to generate the game textures and read them as images.
+//   bootPage(Scene)      : creates the hidden Phaser.Game (CANVAS 1x1, pixel art, no audio) with the page's scene.
+//   prepareTextures(this): generates the game textures and, if asked, those of Roo's forms and the icons' ink filter.
+// A new page: an .html at the root, a .ts here, a line in vite.config.ts (see docs/16-guia-de-extensao.md).
 import Phaser from 'phaser';
 import { generateTextures } from '../textures';
 import { addRooFormTextures, type FormTextureOptions } from '../textures/rooFormTextures';
 import { ROUGH_FILTER } from '../ui/elementIcons';
 
 export interface PrepareOptions {
-  forms?: FormTextureOptions; // gera também as texturas das formas da Roo (só as pedidas)
-  roughFilter?: boolean; // põe o filtro de tinta (#rough) dos ícones SVG no documento
-  bubble?: boolean; // gera as poses da Roo bebê na bolha (o Livro de Roo e o catálogo de sprites)
+  forms?: FormTextureOptions; // also generates the textures of Roo's forms (only the requested ones)
+  roughFilter?: boolean; // puts the SVG icons' ink filter (#rough) into the document
+  bubble?: boolean; // generates the poses of baby Roo in the bubble (the Book of Roo and the sprite catalog)
 }
 
 export function prepareTextures(scene: Phaser.Scene, o: PrepareOptions = {}): void {
@@ -26,5 +26,5 @@ export function bootPage(scene: Phaser.Types.Scenes.SceneType, parent = 'stage')
   });
 }
 
-/** Só as texturas que as páginas de personagem mostram: o auge de cada forma, de frente, no primeiro quadro. */
+/** Only the textures the character pages show: the peak of each form, facing front, first frame. */
 export const FORM_PREVIEW: FormTextureOptions = { stages: [4], dirs: ['down'], frames: [0] };

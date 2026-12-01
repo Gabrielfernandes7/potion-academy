@@ -1,15 +1,15 @@
-// Cena do nascimento da Roo (livro da história, capítulo "A bolha"): pixel art em 240x135, ampliada sem suavização.
-// A Roo é a do próprio jogo: as texturas vêm de generateTextures. Carregada só quando a pessoa aperta "Ver a cena".
+// Roo's birth scene (story book, chapter "A bolha"): pixel art at 240x135, scaled up without smoothing.
+// Roo is the one from the game itself: the textures come from generateTextures. Loaded only when the reader presses "Ver a cena".
 import Phaser from 'phaser';
 import { generateTextures } from '../textures';
 
 const W = 240;
 const H = 135;
 const TOTAL = 21; // segundos
-const POUCH = { x: 206, y: 76 }; // abertura da bolsa da capa
-const TIP = { x: 82, y: 70 }; // ponta do tubo de vidro
+const POUCH = { x: 206, y: 76 }; // opening of the cape's pouch
+const TIP = { x: 82, y: 70 }; // tip of the glass tube
 
-// Legendas: [a partir de quantos segundos, texto]
+// Captions: [from how many seconds, text]
 const CAPTIONS: ReadonlyArray<readonly [number, string]> = [
   [0, 'Madrugada de inverno. O último pó de Prima Materia e o sabão de lixívia.'],
   [3, 'O mestre sopra pelo tubo de vidro.'],
@@ -23,7 +23,7 @@ const CAPTIONS: ReadonlyArray<readonly [number, string]> = [
 type Sprites = Record<string, HTMLCanvasElement>;
 let spritesPromise: Promise<Sprites> | null = null;
 
-// Gera as texturas do jogo num Phaser escondido e copia só as da Roo.
+// Generates the game textures in a hidden Phaser and copies only Roo's.
 function loadSprites(): Promise<Sprites> {
   spritesPromise ??= new Promise<Sprites>((resolve, reject) => {
     const host = document.createElement('div');
@@ -71,10 +71,10 @@ function disk(c: Ctx, color: string, cx: number, cy: number, r: number): void {
 
 function drawRoom(c: Ctx, t: number): void {
   px(c, '#1c1a24', 0, 0, W, 100); // parede
-  px(c, '#2a2233', 0, 100, W, H - 100); // chão
+  px(c, '#2a2233', 0, 100, W, H - 100); // floor
   for (let x = 0; x < W; x += 24) px(c, '#1c1a24', x, 100, 1, H - 100);
   px(c, '#1c1a24', 0, 118, W, 1);
-  // janela com lua e estrelas
+  // window with moon and stars
   px(c, '#5b4d36', 148, 12, 44, 44);
   px(c, '#14243b', 151, 15, 38, 38);
   disk(c, '#e8dcc0', 172, 30, 6);
@@ -82,13 +82,13 @@ function drawRoom(c: Ctx, t: number): void {
   for (const [sx, sy] of [[156, 20], [182, 22], [160, 44], [184, 46], [168, 48]]) px(c, '#e8dcc0', sx, sy);
   px(c, '#5b4d36', 170, 15, 2, 38);
   px(c, '#5b4d36', 151, 33, 38, 2);
-  // prateleira com frascos
+  // shelf with flasks
   px(c, '#5b4d36', 8, 62, 104, 3);
   const bottles = ['#d9533a', '#4a90d9', '#81c784', '#d9a441', '#a770d9', '#4a90d9', '#d9533a', '#81c784', '#d9a441'];
   bottles.forEach((col, i) => { px(c, col, 14 + i * 11, 52, 6, 10); px(c, '#e8dcc0', 16 + i * 11, 49, 2, 3); });
   // gancho
   px(c, '#bfae8a', 204, 36, 4, 4);
-  // lanterna na mesa (a chama pisca)
+  // lantern on the table (the flame flickers)
   px(c, '#5b4d36', 94, 80, 8, 10);
   px(c, '#d9a441', 95, 81, 6, 8);
   const flick = Math.floor(t * 6) % 3;
@@ -101,34 +101,34 @@ function drawTable(c: Ctx): void {
   px(c, '#3d332b', 14, 93, 100, 2);
   px(c, '#3d332b', 20, 95, 5, 23);
   px(c, '#3d332b', 104, 95, 5, 23);
-  // prato com a mistura
+  // dish with the mixture
   px(c, '#bfae8a', 64, 84, 20, 4);
   px(c, '#2a5a6a', 66, 84, 16, 2);
 }
 
-function drawMestre(c: Ctx, t: number): void {
-  const lean = t > 2.6 && t < 6.2 ? 2 : 0; // inclina-se ao soprar
+function drawMaster(c: Ctx, t: number): void {
+  const lean = t > 2.6 && t < 6.2 ? 2 : 0; // leans in while blowing
   const breathe = Math.floor(t * 1.5) % 2;
   // manto
   px(c, '#3a3350', 28, 58 - breathe, 28, 46);
   px(c, '#2a2438', 28, 58 - breathe, 3, 46);
   px(c, '#d9a441', 40, 62, 2, 38);
-  // cabeça, barba e chapéu
+  // head, beard and hat
   const hx = 34 + lean;
   px(c, '#e8c9a0', hx, 44, 14, 13);
   px(c, '#e8dcc0', hx - 1, 53, 16, 9);
   px(c, '#e8dcc0', hx + 2, 62, 10, 3);
   px(c, '#1a1a1a', hx + 9, 49, 2, 2);
   px(c, '#2b3a67', hx - 3, 42, 20, 3);
-  for (let i = 0; i < 7; i++) px(c, '#2b3a67', hx + 6 - i, 35 + i, 2 + i * 2, 1); // ponta no alto, abrindo até a aba
+  for (let i = 0; i < 7; i++) px(c, '#2b3a67', hx + 6 - i, 35 + i, 2 + i * 2, 1); // tip at the top, widening down to the brim
   px(c, '#d9a441', hx + 1, 42, 12, 1);
-  // braço e tubo de vidro até a ponta
+  // arm and glass tube up to the tip
   px(c, '#3a3350', 54, 66, 8, 5);
   px(c, '#e8c9a0', 62, 69, 3, 3);
   for (let x = 64; x <= TIP.x; x++) px(c, '#bfe3ff', x, 70 + Math.round((x - 64) * (TIP.y - 70) / (TIP.x - 64)) - 1, 1, 1);
 }
 
-// Bolha: borda iridescente que gira de cor, miolo quase transparente e um brilho.
+// Bubble: an iridescent rim that shifts color, an almost transparent core and a highlight.
 function drawBubble(c: Ctx, cx: number, cy: number, r: number, t: number): void {
   for (let y = -r; y <= r; y++) {
     for (let x = -r; x <= r; x++) {
@@ -146,7 +146,7 @@ function drawBubble(c: Ctx, cx: number, cy: number, r: number, t: number): void 
 }
 
 function drawPop(c: Ctx, cx: number, cy: number, u: number): void {
-  // faíscas de pixel saindo para fora e um anel que abre
+  // pixel sparks flying outward and an opening ring
   const ring = 11 + u * 12;
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * Math.PI * 2;
@@ -166,8 +166,8 @@ function drawCape(c: Ctx): void {
   px(c, '#2e0a5c', 186, 40, 4, 58);
   px(c, '#2e0a5c', 220, 40, 6, 58);
   px(c, '#7e3fd0', 194, 44, 24, 3);
-  px(c, '#d9a441', 186, 40, 40, 2); // barra dourada no alto
-  px(c, '#2e0a5c', 196, POUCH.y, 20, 4); // boca da bolsa, escura por dentro
+  px(c, '#d9a441', 186, 40, 40, 2); // golden bar at the top
+  px(c, '#2e0a5c', 196, POUCH.y, 20, 4); // mouth of the pouch, dark inside
 }
 
 function drawPouchLip(c: Ctx): void {
@@ -176,7 +176,7 @@ function drawPouchLip(c: Ctx): void {
   px(c, '#2e0a5c', 194, POUCH.y + 17, 24, 1);
 }
 
-// Qual legenda vale em t
+// Which caption applies at t
 function captionAt(t: number): string {
   let text = CAPTIONS[0][1];
   for (const [from, s] of CAPTIONS) if (t >= from) text = s;
@@ -186,21 +186,21 @@ function captionAt(t: number): string {
 function bubbleAt(t: number): { x: number; y: number; r: number } | null {
   if (t < 3 || t >= 14.5) return null;
   if (t < 6) return { x: TIP.x + 1, y: TIP.y, r: 1 + 13 * ease((t - 3) / 3) };
-  const u = clamp01((t - 6) / 7); // viagem de 6 s a 13 s
+  const u = clamp01((t - 6) / 7); // journey from 6 s to 13 s
   const x = lerp(TIP.x + 1, POUCH.x, ease(u));
   const y = lerp(TIP.y, POUCH.y - 12, ease(u)) + Math.sin(u * Math.PI * 3) * 10 * (1 - u * 0.6);
-  const settle = clamp01((t - 13) / 1.5); // 13 s a 14,5 s: desce para a bolsa
+  const settle = clamp01((t - 13) / 1.5); // 13 s to 14.5 s: goes down into the pouch
   return { x, y: y + settle * 8, r: 14 - settle * 2 };
 }
 
 function render(c: Ctx, t: number, roo: Sprites): void {
   c.imageSmoothingEnabled = false;
   drawRoom(c, t);
-  drawMestre(c, t);
+  drawMaster(c, t);
   drawTable(c);
   drawCape(c);
 
-  // Roo sai da bolsa (só a cabeça e as orelhas aparecem: o resto fica dentro)
+  // Roo comes out of the pouch (only the head and ears show: the rest stays inside)
   if (t >= 15.2) {
     const rise = ease((t - 15.2) / 1.4);
     const awake = t >= 18.2;
@@ -217,7 +217,7 @@ function render(c: Ctx, t: number, roo: Sprites): void {
   if (t >= 14.5 && t < 15.4) drawPop(c, POUCH.x, POUCH.y - 2, (t - 14.5) / 0.9);
 }
 
-// Toca a cena uma vez. Resolve quando termina (ou na hora, se a pessoa reduz movimento: mostra o último quadro).
+// Plays the scene once. Resolves when it ends (or right away, if the reader reduces motion: shows the last frame).
 export async function playBirthScene(canvas: HTMLCanvasElement, caption: HTMLElement): Promise<void> {
   const roo = await loadSprites();
   canvas.width = W;

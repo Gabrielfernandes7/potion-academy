@@ -1,9 +1,9 @@
-// Carta de frei Anselmo: aparece antes da primeira fase de uma partida nova (overlay em DOM).
+// Friar Anselmo's letter: appears before the first stage of a new match (DOM overlay).
 import { byId, setShown } from './dom';
 import { onAdvanceKey, setPortrait } from './dialogue';
 
-// Devolve uma promessa que resolve quando a jogadora fecha a carta (botão ou Enter/Espaço).
-// `portrait`: retrato de frei Anselmo (data URL), mostrado acima do texto.
+// Returns a promise that resolves when the player closes the letter (button or Enter/Space).
+// `portrait`: friar Anselmo's portrait (data URL), shown above the text.
 export function showLetter(portrait?: string | null): Promise<void> {
   return new Promise(resolve => {
     const btn = byId('letter-btn');

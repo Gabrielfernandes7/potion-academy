@@ -1,12 +1,12 @@
-// Leão Verde, guardião da Biblioteca Proibida: habilidades e falas. O resto (vida, fases, tempos, avisos,
-// dano e derrota) vem de BossBase. As regras puras estão em rules.ts e são testadas.
+// Green Lion, guardian of the Forbidden Library: abilities and lines. The rest (life, phases, timers, warnings,
+// damage and defeat) comes from BossBase. The pure rules live in rules.ts and are tested.
 //
-// É o solvente universal: dissolve tudo, até as poções da Roo. A terra é imune; o ar o fere muito.
-// Habilidades (cada uma mostra um aviso no chão antes de acontecer; ver docs/03-mundo.md):
-//   pounce  : some e salta sobre a casa em que você está, com um abalo em cruz. Depois fica EXPOSTO.
-//   dissolve: um ácido verde corre pela linha da sua casa (furioso, também pela coluna) e dissolve
-//             qualquer poção sua que estiver no caminho.
-//   roar    : (só furioso) um rugido que atinge quase tudo; as casas verdes são seguras.
+// It is the universal solvent: it dissolves everything, even Roo's potions. Earth is immune; air hurts it a lot.
+// Abilities (each shows a floor warning before it happens; see docs/03-mundo.md):
+//   pounce  : vanishes and leaps onto the tile you are on, with a cross-shaped tremor. Afterwards it is EXPOSED.
+//   dissolve: a green acid runs along your tile's row (furious, also along the column) and dissolves
+//             any of your potions in the way.
+//   roar    : (furious only) a roar that hits almost everything; the green tiles are safe.
 import { CONFIG, ElementId } from '../../../../config';
 import type { MainScene } from '../../../../scenes/MainScene';
 import { BossBase, center } from '../BossBase';
@@ -39,7 +39,7 @@ export class LionController extends BossBase {
 
   protected damageFor(element: ElementId): number {
     const base = LION_DAMAGE[element];
-    // exposto (depois do Bote): dano extra, mas só onde a poção já machuca (imune continua imune)
+    // exposed (after the Pounce): extra damage, but only where the potion already hurts (immune stays immune)
     return base > 0 && this.exposedMs > 0 ? base + LION_EXPOSED_BONUS : base;
   }
 
@@ -56,7 +56,7 @@ export class LionController extends BossBase {
   }
 
   protected onResisted(element: ElementId, damage: number): void {
-    // a terra é o sal que ele já dissolveu: não o toca
+    // earth is the salt it has already dissolved: it does not touch it
     this.scene.floatingText(this.gridX, this.gridY, element === 'earth' ? 'DISSOLVE' : damage < 0 ? `+${-damage}` : 'RESISTE', '#b0bec5');
   }
 
@@ -102,7 +102,7 @@ export class LionController extends BossBase {
       this.explode(tiles, 'earth');
       this.hidden = false;
       this.state = 'idle';
-      // exposto: leva dano extra e demora a agir de novo
+      // exposed: takes extra damage and takes a while to act again
       this.exposedMs = LION_EXPOSED_MS;
       this.sprite.setTint(0xffe9a0);
       this.scene.floatingText(this.gridX, this.gridY - 1, 'EXPOSTO!', '#ffd54f');
@@ -120,7 +120,7 @@ export class LionController extends BossBase {
     this.telegraph(tiles, 'earth', target, ms);
     this.after(ms, () => {
       if (this.state === 'defeated') return;
-      // o ácido dissolve as poções da Roo no caminho (sem explodir)
+      // the acid dissolves Roo's potions on the way (without exploding)
       for (const bomb of [...this.scene.bombSystem.bombs]) {
         if (tiles.some(t => t.x === bomb.gridX && t.y === bomb.gridY)) this.scene.bombSystem.neutralizeBomb(bomb, 'DISSOLVIDA');
       }

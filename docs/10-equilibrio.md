@@ -48,8 +48,8 @@ Antes, a de Água tinha alcance 4 e as de Terra e Ar alcance 3, então a de Águ
 | `bossCooldownMs` | 3400 | intervalo entre ataques |
 | `bossFuriousCooldownMs` | 2300 | precisa ser menor que o normal e maior que o aviso |
 | `bossHitInvuln` | 1400 | tempo de proteção depois de um golpe |
-| `time` do duelo da Torre (`chapters/torre.ts`) | 120 s | tempo do duelo |
-| `blockChance` do duelo (`chapters/torre.ts`) | 0.35 | menos caixotes = menos esconderijos |
+| `time` do duelo da Torre (`chapters/tower.ts`) | 120 s | tempo do duelo |
+| `blockChance` do duelo (`chapters/tower.ts`) | 0.35 | menos caixotes = menos esconderijos |
 
 ## Fases e inimigos
 

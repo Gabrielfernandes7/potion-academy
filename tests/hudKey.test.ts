@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { timerView } from '../src/game/hudState';
 
-// a chave da HUD usa a visão do cronômetro: milissegundos diferentes com o mesmo número na tela não redesenham
-describe('chave da HUD e cronômetro', () => {
-  it('dois instantes no mesmo segundo têm a mesma visão', () => {
+// the HUD key uses the timer view: different milliseconds with the same number on screen do not redraw
+describe('HUD key and timer', () => {
+  it('two instants in the same second have the same view', () => {
     expect(timerView(12_100)).toEqual(timerView(12_900));
   });
-  it('a virada de segundo muda a visão', () => {
+  it('the turn of a second changes the view', () => {
     expect(timerView(12_001)).not.toEqual(timerView(12_000));
   });
-  it('estouro de tempo (zero e negativo) continua distinguível do aviso', () => {
+  it('time overflow (zero and negative) stays distinguishable from the warning', () => {
     expect(timerView(0).overtime).toBe(true);
     expect(timerView(5_000).overtime).toBe(false);
   });

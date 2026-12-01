@@ -1,4 +1,4 @@
-// Liga a regra de touchButtonsShown aos botões do DOM (a cada atualização da HUD; só mexe no DOM se mudou).
+// Binds the touchButtonsShown rule to the DOM buttons (on every HUD update; only touches the DOM if something changed).
 import { BOMB_ORDER } from '../config';
 import { touchButtonsShown } from '../input/touchContext';
 import { isOwnedBomb } from '../game/loadout';

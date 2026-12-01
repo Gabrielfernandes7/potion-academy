@@ -1,10 +1,10 @@
-// Quais botões de toque aparecem agora (puro, testável). Quem está começando vê só o essencial:
-// andar, POÇÃO, TRANSFORMAR e PAUSA. Os outros entram quando servem (issue #18).
+// Which touch buttons appear now (pure, testable). Beginners see only the essentials:
+// walk, POÇÃO, TRANSFORMAR and PAUSA. The others come in when they are useful (issue #18).
 
 export interface TouchContext {
-  formActive: boolean; // a Roo está transformada
-  hasRemote: boolean; // já aprendeu a poção de Ar (a única que se explode à mão)
-  ownedPotions: number; // quantas poções já tem
+  formActive: boolean; // Roo is transformed
+  hasRemote: boolean; // has already learned the Air potion (the only one detonated by hand)
+  ownedPotions: number; // how many potions Roo already has
 }
 
 export interface TouchButtonsShown {
@@ -15,8 +15,8 @@ export interface TouchButtonsShown {
 
 export function touchButtonsShown(c: TouchContext): TouchButtonsShown {
   return {
-    detonate: c.hasRemote, // DETONAR só faz algo com a poção de Ar
-    ability: c.formActive, // a habilidade só existe transformada (a 2ª e a defesa já seguiam isso)
-    cycle: c.ownedPotions > 1, // com uma poção só, não há o que trocar
+    detonate: c.hasRemote, // DETONAR only does something with the Air potion
+    ability: c.formActive, // the ability only exists when transformed (the 2nd one and the defense already followed this)
+    cycle: c.ownedPotions > 1, // with only one potion, there is nothing to cycle
   };
 }

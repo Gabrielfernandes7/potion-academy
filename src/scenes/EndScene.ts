@@ -1,5 +1,5 @@
-// Cena final: a Roo de volta ao Caldeirão, sozinha, com o frasco vazio. Roda por cima da MainScene
-// (pausada). Ao terminar, devolve o controle à MainScene, que mostra a tela "Jornada cumprida".
+// Final scene: Roo back at the Cauldron, alone, with the empty flask. Runs on top of MainScene
+// (paused). When it ends, it hands control back to MainScene, which shows the "Jornada cumprida" screen.
 import Phaser from 'phaser';
 import { CANVAS } from '../config';
 import { CAULDRON_LINES } from '../game/story';
@@ -23,13 +23,13 @@ export class EndScene extends Phaser.Scene {
     const theme = readTheme();
     this.cameras.main.fadeIn(1200, 8, 14, 12);
 
-    // parede e chão do laboratório, bem escuros
+    // laboratory wall and floor, very dark
     const bg = this.add.graphics();
     bg.fillStyle(0x151a1c, 1).fillRect(0, 0, W, FLOOR_Y);
     bg.fillStyle(0x0e1613, 1).fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
     bg.fillStyle(0x000000, 0.35).fillEllipse(W * 0.42, FLOOR_Y + 72, 180, 22);
 
-    // caldeirão apagado, com um fio de brasa embaixo
+    // cauldron gone out, with a thread of embers underneath
     const cx = W * 0.62;
     bg.fillStyle(0x23252b, 1).fillEllipse(cx, FLOOR_Y + 30, 150, 100);
     bg.fillStyle(0x2e3037, 1).fillEllipse(cx, FLOOR_Y - 10, 150, 34);
@@ -46,14 +46,14 @@ export class EndScene extends Phaser.Scene {
       alpha: { start: 0.14, end: 0 }, frequency: 420, tint: 0xcfd8dc,
     });
 
-    // Roo parada de frente, com o frasco vazio ao lado
+    // Roo standing facing front, with the empty flask beside
     this.add.image(W * 0.42, FLOOR_Y + 66, 'roo_down_1').setOrigin(0.5, 1).setScale(3);
     const flask = this.add.image(W * 0.42 + 70, FLOOR_Y + 40, 'hud_flask_empty').setScale(3);
     const glow = this.add.image(flask.x, flask.y, 'menu_puff').setScale(1.6).setTint(0xffe9a8)
       .setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.25);
     this.tweens.add({ targets: glow, alpha: 0.5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    // texto: uma linha por vez
+    // text: one line at a time
     const text = this.add.text(W / 2, 70, '', {
       fontFamily: theme.fontBody, fontSize: '17px', color: '#f1e9d8', align: 'center',
       wordWrap: { width: W - 90 },
@@ -65,7 +65,7 @@ export class EndScene extends Phaser.Scene {
     let i = 0;
     const show = (): void => {
       text.setText(CAULDRON_LINES[i]);
-      if (i === CAULDRON_LINES.length - 1) this.riseBubble(cx, FLOOR_Y - 12); // o último quadro: uma bolha sobe do caldeirão
+      if (i === CAULDRON_LINES.length - 1) this.riseBubble(cx, FLOOR_Y - 12); // the last frame: a bubble rises from the cauldron
       this.tweens.add({
         targets: text, alpha: 1, duration: 900,
         onComplete: () => {
@@ -98,8 +98,8 @@ export class EndScene extends Phaser.Scene {
     });
   }
 
-  // A bolha iridescente que sobe do caldeirão no último quadro, sem explicação: a mesma de onde a Roo nasceu. Anéis de
-  // cores diferentes (rosa, amarelo, ciano, violeta, verde), balanço leve, e some sem estourar, devagar.
+  // The iridescent bubble that rises from the cauldron in the last frame, unexplained: the same one Roo was born from. Rings of
+  // different colors (pink, yellow, cyan, violet, green), a gentle sway, and it fades without popping, slowly.
   private riseBubble(x: number, y: number): void {
     const g = this.add.graphics().setDepth(5);
     const colors = [0xffa8e0, 0xfff1a0, 0x9ff0ff, 0xc9b0ff, 0xa8ffd0];

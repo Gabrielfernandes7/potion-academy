@@ -1,27 +1,27 @@
-// Contrato do HTML: o código procura elementos por id; se o id sumir ou for digitado errado, a tela quebra em silêncio.
-// Este teste lê o código-fonte e confere cada id citado contra o index.html (e as páginas de apoio contra o delas).
+// HTML contract: the code looks up elements by id; if the id disappears or is mistyped, the screen breaks silently.
+// This test reads the source code and checks each cited id against index.html (and the support pages against theirs).
 import { describe, expect, it } from 'vitest';
 import indexHtml from '../../index.html?raw';
-import manuscritoHtml from '../../manuscrito.html?raw';
+import manuscritoHtml from '../../manuscript.html?raw';
 import spritesHtml from '../../sprites.html?raw';
-import livroHtml from '../../livro.html?raw';
-import manuscritoTs from '../../src/pages/manuscrito.ts?raw';
-import livroTs from '../../src/pages/livro.ts?raw';
+import livroHtml from '../../book.html?raw';
+import manuscritoTs from '../../src/pages/manuscript.ts?raw';
+import livroTs from '../../src/pages/book.ts?raw';
 import spritesTs from '../../src/pages/sprites.ts?raw';
 import { SPRITE_GROUPS, groupOf } from '../../src/textures/groups';
-import { MANUSCRITO } from '../../src/game/manuscrito';
+import { MANUSCRIPT } from '../../src/game/manuscript';
 
 const ids = (html: string): Set<string> => new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
 
-// o código-fonte da interface do jogo, como texto (import.meta.glob é do Vite: sem dependência do Node)
+// the game UI source code, as text (import.meta.glob is Vite's: no Node dependency)
 const gameUi = import.meta.glob<string>(['/src/ui/**/*.ts', '/src/scenes/**/*.ts', '/src/main.ts', '/src/game/launcher.ts'], { query: '?raw', import: 'default', eager: true });
 const rootHtml = import.meta.glob<string>('/*.html', { query: '?raw', import: 'default', eager: true });
 const allTs = Object.keys(import.meta.glob('/src/**/*.ts'));
 
-describe('contrato do HTML', () => {
+describe('HTML contract', () => {
   const index = ids(indexHtml);
 
-  it('todo id usado em byId/setShown/isShown na interface do jogo existe no index.html', () => {
+  it('every id used in byId/setShown/isShown in the game UI exists in index.html', () => {
     const missing: string[] = [];
     for (const [file, src] of Object.entries(gameUi)) {
       for (const m of src.matchAll(/(?:byId|setShown|isShown)\(\s*'([a-z][\w-]*)'/g)) {
@@ -32,8 +32,8 @@ describe('contrato do HTML', () => {
     expect(Object.keys(gameUi).length, 'o glob achou os arquivos').toBeGreaterThan(8);
   });
 
-  it('as páginas de apoio encontram os ids delas', () => {
-    const pages: Array<[string, string, string]> = [['manuscrito.html', manuscritoHtml, manuscritoTs], ['sprites.html', spritesHtml, spritesTs], ['livro.html', livroHtml, livroTs]];
+  it('the support pages find their ids', () => {
+    const pages: Array<[string, string, string]> = [['manuscript.html', manuscritoHtml, manuscritoTs], ['sprites.html', spritesHtml, spritesTs], ['book.html', livroHtml, livroTs]];
     for (const [name, html, ts] of pages) {
       const have = ids(html);
       for (const m of ts.matchAll(/getElementById\(\s*'([\w-]+)'/g)) {
@@ -42,8 +42,8 @@ describe('contrato do HTML', () => {
     }
   });
 
-  it('cada página .html da raiz aponta para um script que existe', () => {
-    // as páginas de erro (404, 500) são estáticas, sem jogo: não entram aqui
+  it('each .html page at the root points to a script that exists', () => {
+    // the error pages (404, 500) are static, without the game: they are not included here
     const entries = Object.entries(rootHtml).filter(([f]) => !/\/(404|500)\.html$/.test(f));
     expect(entries.length).toBeGreaterThanOrEqual(5);
     for (const [file, html] of entries) {
@@ -54,13 +54,13 @@ describe('contrato do HTML', () => {
   });
 });
 
-describe('contrato dos sprites', () => {
-  it('toda textura citada no Manuscrito cai num grupo conhecido do catálogo (não em "Outros")', () => {
-    for (const e of MANUSCRITO) {
+describe('sprite contract', () => {
+  it('every texture cited in the Manuscript falls into a known catalog group (not "Outros")', () => {
+    for (const e of MANUSCRIPT) {
       for (const k of e.sprite.frames) expect(groupOf(k).id, `${e.id}: a textura ${k} caiu em "Outros": nome errado?`).not.toBe('other');
     }
   });
-  it('os grupos do catálogo têm id único e o último é o "Outros"', () => {
+  it('the catalog groups have unique ids and the last one is "Outros"', () => {
     expect(new Set(SPRITE_GROUPS.map(g => g.id)).size).toBe(SPRITE_GROUPS.length);
     expect(SPRITE_GROUPS[SPRITE_GROUPS.length - 1].id).toBe('other');
   });

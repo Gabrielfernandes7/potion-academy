@@ -1,12 +1,12 @@
-// Efeitos curtos do campo de batalha: poeira dos passos, lascas de bloco, clarão de golpe, sumiço do inimigo e brilho de
-// item. Tudo sai do reservatório de partículas (fxPool, um emissor por tipo de efeito) e de tweens curtos; nada cria um
-// emissor por efeito (docs/21-desempenho.md). As cores e os números são dados puros, testados em tests/battleFx.test.ts.
+// Short battlefield effects: step dust, block chips, hit flash, enemy vanishing and item
+// glow. Everything comes from the particle pool (fxPool, one emitter per effect type) and short tweens; nothing creates an
+// emitter per effect (docs/21-desempenho.md). Colors and numbers are pure data, tested in tests/battleFx.test.ts.
 import type Phaser from 'phaser';
 import type { ElementId } from '../../config';
 import type { BlockStyle } from '../stages/blockStyles';
 import { fxPool } from './particlePool';
 
-/** Cores das lascas que voam quando cada bloco quebra (madeira, sal, pedra, cera, papel...). */
+/** Colors of the chips that fly when each block breaks (wood, salt, stone, wax, paper...). */
 export const BLOCK_DEBRIS: Record<BlockStyle, number[]> = {
   wood: [0x8d6e63, 0x6d4c41, 0xa1887f],
   salt: [0xf5f5f5, 0xe0e0e0, 0xcfd8dc],
@@ -23,7 +23,7 @@ export const BLOCK_DEBRIS: Record<BlockStyle, number[]> = {
   books: [0x6d4c41, 0xa1462f, 0xf3e5ab],
 };
 
-/** Cor da fumaça em que o inimigo some, por elemento do golpe final. */
+/** Color of the smoke the enemy vanishes into, by element of the final hit. */
 export const POOF_TINT: Record<ElementId, number[]> = {
   fire: [0x5d4037, 0xff8a65, 0x3e2723],
   water: [0xe1f5fe, 0x81d4fa, 0xffffff],
@@ -31,14 +31,14 @@ export const POOF_TINT: Record<ElementId, number[]> = {
   air: [0xffffff, 0xe0d8ff, 0xd1c4e9],
 };
 
-/** Quanto dura o clarão branco de um golpe (ms): um quadro e pouco, o "acerto" que o olho lê. */
+/** How long the white flash of a hit lasts (ms): a frame or so, the "hit" the eye reads. */
 export const HIT_FLASH_MS = 70;
-/** Quanto dura o sumiço do inimigo (ms): achata, sobe um pouco e some. */
+/** How long the enemy's vanishing lasts (ms): flattens, rises a little and disappears. */
 export const POOF_MS = 220;
 
 type Tintable = Phaser.GameObjects.Image;
 
-/** Pinta o sprite de branco por um instante e devolve a cor que ele tinha (chefes expostos ficam dourados, por exemplo). */
+/** Paints the sprite white for an instant and returns the color it had (exposed bosses turn golden, for example). */
 export function hitFlash(scene: Phaser.Scene, sprite: Tintable, ms = HIT_FLASH_MS): void {
   if (!sprite.active) return;
   const had = sprite.isTinted && !sprite.tintFill ? sprite.tintTopLeft : null;
@@ -50,7 +50,7 @@ export function hitFlash(scene: Phaser.Scene, sprite: Tintable, ms = HIT_FLASH_M
   });
 }
 
-/** O inimigo derrotado: clarão, achata e sobe num sopro de fumaça do elemento, e só então o sprite é destruído. */
+/** The defeated enemy: flash, flattens and rises in a puff of the element's smoke, and only then is the sprite destroyed. */
 export function deathPoof(scene: Phaser.Scene, sprite: Tintable, element: ElementId): void {
   const { x, y } = sprite;
   sprite.setTintFill(0xffffff);
@@ -69,7 +69,7 @@ export function deathPoof(scene: Phaser.Scene, sprite: Tintable, element: Elemen
   }, x, y, 6, 9);
 }
 
-/** O bloco quebra: lascas na cor dele caem com peso e uma nuvem de pó sobe. */
+/** The block breaks: chips in its color fall heavily and a cloud of dust rises. */
 export function blockBreak(scene: Phaser.Scene, px: number, py: number, style: BlockStyle): void {
   const pool = fxPool(scene);
   pool.burst(`debris:${style}`, 'menu_spark', {
@@ -91,7 +91,7 @@ export function blockBreak(scene: Phaser.Scene, px: number, py: number, style: B
   }, px, py + 6, 3, 6);
 }
 
-/** Poeirinha nos pés da Roo a cada dois passos (na direção oposta à do passo). */
+/** A little dust at Roo's feet every two steps (in the direction opposite to the step). */
 export function stepDust(scene: Phaser.Scene, px: number, py: number): void {
   fxPool(scene).burst('step:dust', 'menu_puff', {
     speed: { min: 4, max: 14 },
@@ -103,7 +103,7 @@ export function stepDust(scene: Phaser.Scene, px: number, py: number): void {
   }, px, py, 2, 6);
 }
 
-/** Item pego: estrelinhas na cor do brilho dele sobem em leque. */
+/** Item picked up: little stars in its glow color rise in a fan. */
 export function collectSparkle(scene: Phaser.Scene, px: number, py: number, color: number): void {
   fxPool(scene).burst(`collect:${color}`, 'menu_spark', {
     speed: { min: 30, max: 80 },

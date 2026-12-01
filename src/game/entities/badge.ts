@@ -1,5 +1,5 @@
-// O selo da fraqueza (puro): qual elemento aparece no selinho sobre cada inimigo. É o primeiro da lista de
-// fraquezas do perfil (profiles.ts). Quem não machuca (ratinho, salamandra) não leva selo: não é ameaça.
+// The weakness badge (pure): which element appears on the little badge over each enemy. It is the first in the
+// profile's weakness list (profiles.ts). Whoever does no harm (rat, salamander) gets no badge: it is not a threat.
 import type { ElementId } from '../../config';
 import { ENEMY_TYPES, type EnemyKind } from './enemies/defs';
 import { PROFILES } from './profiles';

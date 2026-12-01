@@ -1,17 +1,17 @@
-// Broomstick Roo: cachorro bruxo com chapéu, varinha e manto.
+// Broomstick Roo: a witch dog with a hat, a wand and a cloak.
 //
 // Poses:
-// - 'awake': 4 frames de caminhada por direção (idle usa frames 0 e 1).
-// - 'sleep': 2 frames de respiração com olhos fechados e cabeça caída.
-// - 'stir' : 2 frames de lado, braço estendido e sem varinha (a varinha é desenhada pela cena
-//            do menu, que a move sobre o caldeirão).
-// - 'maestro': a pose 'stir' de casaca e cabelo de Beethoven (usada na Sala de Música).
-// - 'read'  : de frente (dir 'down'), lendo; quem olha vê a capa do livro, a Roo vê as páginas; 9 quadros, a folha vira do 1 ao 7.
+// - 'awake': 4 walk frames per direction (idle uses frames 0 and 1).
+// - 'sleep': 2 breathing frames with eyes closed and head drooping.
+// - 'stir' : 2 side frames, arm stretched out and no wand (the wand is drawn by the menu
+//            scene, which moves it over the cauldron).
+// - 'maestro': the 'stir' pose in a tailcoat and Beethoven hair (used in the Music Room).
+// - 'read'  : facing front (dir 'down'), reading; the viewer sees the book's cover, Roo sees the pages; 9 frames, the leaf turns from 1 to 7.
 //
-// O lado direito é o desenhado; a versão esquerda é um flipX feito em MainScene.
+// The right side is the one drawn; the left version is a flipX done in MainScene.
 //
-// A textura tem ROO_HEAD_ROOM px a mais em cima do tile: orelhas e chapéu passam de 40 px e antes
-// eram cortados. O sprite usa rooOriginY() para continuar alinhado ao centro do tile.
+// The texture has ROO_HEAD_ROOM extra px above the tile: the ears and hat go past 40 px and used to
+// be clipped. The sprite uses rooOriginY() to stay aligned to the tile center.
 import Phaser from 'phaser';
 import { ROO_HEAD_ROOM, rooTextureHeight } from './rooGeometry';
 
@@ -30,8 +30,8 @@ const FUR = 0xff9a3a;
 
 type Gfx = Phaser.GameObjects.Graphics;
 
-// Barra de baixo do manto com "dentes" que alternam de altura e ondulam com o passo.
-// `center` faz a ondulação crescer para as bordas (manto simétrico, de costas).
+// Lower hem of the cloak with "teeth" that alternate in height and ripple with the step.
+// `center` makes the ripple grow toward the edges (symmetric cloak, from behind).
 function hemPoints(xs: number[], baseY: number, flutter: number, center?: number): Pt[] {
   return xs.map((x, i) => {
     const scallop = i % 2 === 0 ? 0 : 2.2;
@@ -57,7 +57,7 @@ function strokeLine(g: Gfx, pts: Pt[], color: number, width: number, alpha = 1):
   g.strokePath();
 }
 
-// Fivela dourada com um brilho, no ponto de encaixe do manto.
+// Golden buckle with a glint, where the cloak fastens.
 function drawClasp(g: Gfx, x: number, y: number): void {
   g.fillStyle(GOLD_TRIM);
   g.fillCircle(x, y, 2);
@@ -83,21 +83,21 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
   g.clear();
   const sleep = pose === 'sleep';
   const maestro = pose === 'maestro';
-  const reading = pose === 'read'; // parada, com um livro aberto diante do rosto (frames viram a página)
-  const stir = pose === 'stir' || maestro; // maestro é a pose "mexer" de casaca e cabelo de Beethoven
-  const still = sleep || stir || reading; // sem balanço de passo
+  const reading = pose === 'read'; // standing still, with an open book in front of the face (the frames turn the page)
+  const stir = pose === 'stir' || maestro; // maestro is the "stir" pose in a tailcoat and Beethoven hair
+  const still = sleep || stir || reading; // no step sway
   const f = frame % 4;
-  const B = T + ROO_HEAD_ROOM; // base do quadro (chão)
+  const B = T + ROO_HEAD_ROOM; // frame base (ground)
 
   const walkBob = still ? 0 : [0, 1.2, 0, -1.2][f];
-  const droop = sleep ? 1.5 : 0; // cabeça cai um pouco
+  const droop = sleep ? 1.5 : 0; // the head drops a little
   const breath = reading ? (frame >= 3 && frame <= 6 ? 1 : 0) : sleep ? (f % 2 === 1 ? 1.4 : 0) : stir ? (f % 2 === 1 ? 1 : 0) : ((f === 1 || f === 3) ? 1 : 0);
   const earTwitch = still ? 0 : (f === 1 ? -1.5 : (f === 3 ? 1 : 0));
   const legPhase = (f === 0 || f === 1) ? 1 : -1;
   const legL = still ? 0 : legPhase * (f % 2 === 0 ? 3.2 : 1.8);
   const legR = still ? 0 : -legPhase * (f % 2 === 0 ? 3.2 : 1.8);
   const wandWave = still ? 0 : Math.sin(f * Math.PI / 2) * 2;
-  // o manto ondula com o passo; parado, fica assentado
+  // the cloak ripples with the step; standing still, it settles
   const flutter = still ? 0 : [0, 1, 0, -1][f];
   const cx = T / 2;
   const cy = T / 2 + 1 + walkBob + droop + ROO_HEAD_ROOM;
@@ -106,7 +106,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
   g.fillStyle(0x000000, 0.2);
   g.fillEllipse(cx, B - 2, 16, 3.5);
 
-  // olho fechado: arco para baixo
+  // closed eye: a downward arc
   const closedEye = (ex: number, ey: number, r: number): void => {
     g.lineStyle(1.2, 0x1a1a1a);
     g.beginPath();
@@ -114,18 +114,18 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.strokePath();
   };
 
-  // orelha caída de cachorro: nasce no alto da cabeça, sobe um pouco e tomba para fora e para baixo. (Antes eram duas
-  // orelhas altas e retas, que liam como coelho; a Roo é um cachorro.) A ponta escura balança com o passo.
+  // floppy dog ear: starts at the top of the head, rises a little and falls outward and down. (They used to be two
+  // tall, straight ears that read as a rabbit; Roo is a dog.) The dark tip sways with the step.
   const drawEar = (ex: number, ey: number, flip: boolean): void => {
     const s = flip ? -1 : 1;
     const sway = earTwitch * 0.35;
     g.fillStyle(0xe07820);
-    g.fillEllipse(ex + s * 0.3, ey - 3.6, 4.6, 5.4); // a raiz, no alto da cabeça
-    g.fillEllipse(ex + s * 2.6, ey + 1.6 + sway, 4.8, 10.4); // o corpo, pendendo ao lado do rosto
+    g.fillEllipse(ex + s * 0.3, ey - 3.6, 4.6, 5.4); // the root, at the top of the head
+    g.fillEllipse(ex + s * 2.6, ey + 1.6 + sway, 4.8, 10.4); // the body, hanging beside the face
     g.fillStyle(0xffd8a0);
-    g.fillEllipse(ex + s * 2.2, ey + 1.2 + sway, 2, 6.4); // o rosado por dentro
+    g.fillEllipse(ex + s * 2.2, ey + 1.2 + sway, 2, 6.4); // the pink inside
     g.fillStyle(0xb85a14);
-    g.fillEllipse(ex + s * 2.9, ey + 6.4 + sway, 3.6, 3.4); // a ponta, mais escura
+    g.fillEllipse(ex + s * 2.9, ey + 6.4 + sway, 3.6, 3.4); // the tip, darker
   };
 
   const drawHatBrim = (x: number, y: number, w: number): void => {
@@ -139,9 +139,9 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
   else if (dir === 'up') drawBack();
   else drawFront();
 
-  // de lado (olhando à direita)
+  // side view (facing right)
   function drawSide(): void {
-    // perna de trás
+    // hind leg
     g.fillStyle(0xe89040);
     g.fillEllipse(cx - 3 + legL * 0.2, cy + 9, 6.5, 5.5);
     g.fillStyle(0xd07828);
@@ -152,7 +152,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillRect(cx - 5 + legL * 0.35, B - 3.5, 1.8, 1.8);
     g.fillRect(cx - 2.5 + legL * 0.35, B - 3, 1.8, 1.8);
 
-    // corpo com bolsa
+    // body with pouch
     g.fillStyle(FUR);
     g.fillEllipse(cx + 1, cy + 2 + breath * 0.4, 15, 17);
     g.fillStyle(0xffe4b0);
@@ -160,7 +160,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillStyle(0xf5c888);
     g.fillEllipse(cx + 4, cy + 7 + breath * 0.2, 6, 5);
 
-    // manto: cai dos ombros cobrindo as costas e flui para trás (por cima do corpo)
+    // cloak: falls from the shoulders covering the back and flows behind (over the body)
     const hem = hemPoints([cx + 3, cx - 2, cx - 7, cx - 12], cy + 14, flutter);
     fillPoly(g, [
       [cx - 5, cy - 4], [cx + 3, cy - 3.5], [cx + 4.5, cy + 5], ...hem,
@@ -176,7 +176,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillEllipse(cx - 0.5, cy - 4, 10, 4);
     strokeLine(g, [[cx - 5, cy - 3.2], [cx + 4, cy - 2.8]], GOLD_TRIM, 0.8, 0.9);
 
-    // cauda: sai por baixo do manto
+    // tail: comes out from under the cloak
     g.fillStyle(0xd07020);
     g.fillEllipse(cx - 13, cy + 8, 11, 5);
     g.fillStyle(0xb05818);
@@ -184,7 +184,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillStyle(0xffc070);
     g.fillCircle(cx - 16.5, cy + 6.5, 1.3);
 
-    // perna da frente (por cima do manto)
+    // front leg (over the cloak)
     g.fillStyle(0xe89040);
     g.fillEllipse(cx + 3 + legR * 0.2, cy + 10, 6, 5);
     g.fillStyle(0xd07828);
@@ -192,7 +192,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillStyle(0xa85814);
     g.fillEllipse(cx + 4 + legR * 0.35, B - 3, 8, 3.2);
 
-    // cabeça e focinho
+    // head and snout
     g.fillStyle(0xffa448);
     g.fillEllipse(cx + 2, cy - 10, 12, 12);
     g.fillStyle(0xffe4b0);
@@ -213,7 +213,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillStyle(0xc06018);
     g.fillRect(cx + 2, cy - 13.5, 5, 1.3);
 
-    // chapéu
+    // hat
     g.fillStyle(CAPE_BASE);
     g.fillTriangle(cx + 2, cy - 22, cx - 2, cy - 12, cx + 6, cy - 12);
     drawHatBrim(cx + 2, cy - 11.5, 11);
@@ -223,9 +223,9 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     if (maestro) drawMaestroOutfit();
 
     if (stir) {
-      // pose "mexer": sem braço e sem varinha no sprite; a cena do menu os desenha em movimento
+      // "stir" pose: no arm or wand in the sprite; the menu scene draws them in motion
     } else {
-      // braço da frente + varinha (em repouso a varinha cai)
+      // front arm + wand (at rest the wand hangs down)
       g.fillStyle(FUR);
       g.fillCircle(cx + 8, cy + 3, 4);
       drawWand(g, cx + 12 + wandWave, cy - 2, cx + (sleep ? 15 : 16) + wandWave, cy - (sleep ? 6 : 12));
@@ -234,10 +234,10 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     drawClasp(g, cx + 3.5, cy - 2);
   }
 
-  // livro de leitura (de frente)
-  // A Roo lê: as páginas ficam voltadas para ela e quem olha vê a CAPA (roxa, com ornamentos dourados),
-  // sobre o peito e abaixo do queixo. Só a borda das páginas aparece acima da capa. Quadros 1 a 7: a mão
-  // direita puxa a folha, que passa por cima do livro da direita para a esquerda. Quadros 0 e 8: parado.
+  // reading book (front view)
+  // Roo reads: the pages face Roo and the viewer sees the COVER (purple, with golden ornaments),
+  // over the chest and below the chin. Only the edge of the pages shows above the cover. Frames 1 to 7: the right
+  // hand pulls the leaf, which passes over the book from right to left. Frames 0 and 8: still.
   function drawReadingBook(): void {
     const COVER = 0x6a1b9a;
     const COVER_DARK = 0x4a148c;
@@ -245,15 +245,15 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     const bottom = cy + 9;
     const flipping = frame > 0 && frame < 8;
     const theta = (frame / 8) * Math.PI;
-    const w = flipping ? 9.5 * Math.cos(theta) : 9.5; // posição da ponta da folha em relação à lombada
-    const lift = flipping ? Math.sin(theta) * 5.2 : 0; // a folha se curva para cima ao virar
+    const w = flipping ? 9.5 * Math.cos(theta) : 9.5; // position of the leaf's tip relative to the spine
+    const lift = flipping ? Math.sin(theta) * 5.2 : 0; // the leaf curves upward as it turns
 
-    // borda das páginas, logo acima da capa
+    // edge of the pages, right above the cover
     g.fillStyle(0xfff3d6);
     g.fillRect(cx - 9.5, top - 2.2, 19, 2.4);
     g.fillStyle(0xd9c7a0);
     g.fillRect(cx - 9.5, top - 0.6, 19, 0.7);
-    // folha em voo: aparece só como um arco claro acima da capa
+    // leaf in flight: shows only as a light arc above the cover
     if (flipping) {
       const pts: Array<[number, number]> = [
         [cx, top + 0.5], [cx + w * 0.3, top - 2 - lift], [cx + w * 0.75, top - 1.5 - lift * 0.85],
@@ -263,7 +263,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
       strokeLine(g, pts.slice(0, 4), 0xc9b48a, 1, 1);
     }
 
-    // capa de trás: duas metades unidas pela lombada, com acabamento dourado
+    // back cover: two halves joined by the spine, with golden trim
     g.fillStyle(COVER_DARK);
     g.fillRoundedRect(cx - 11.5, top - 0.5, 23, bottom - top + 2, 1.8);
     g.fillStyle(COVER);
@@ -273,14 +273,14 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.lineStyle(0.8, GOLD_TRIM, 0.95);
     g.strokeRect(cx - 10, top + 1, 9, bottom - top - 1);
     g.strokeRect(cx + 1, top + 1, 9, bottom - top - 1);
-    // losango dourado em cada metade
+    // golden diamond on each half
     g.fillStyle(GOLD);
     for (const ox of [-5.5, 5.5]) {
       g.fillTriangle(cx + ox, cy + 0.2, cx + ox + 2.2, cy + 3, cx + ox, cy + 5.8);
       g.fillTriangle(cx + ox, cy + 0.2, cx + ox - 2.2, cy + 3, cx + ox, cy + 5.8);
     }
 
-    // mãos: a esquerda segura a borda; a direita segura a borda e, ao virar, sobe e acompanha a folha
+    // hands: the left holds the edge; the right holds the edge and, when turning, rises and follows the leaf
     g.fillStyle(FUR);
     g.fillCircle(cx - 11.5, bottom - 1.5, 2.6);
     const hx = flipping ? cx + w + (w >= 0 ? 1.4 : -1.4) : cx + 11.5;
@@ -288,13 +288,13 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillCircle(hx, hy, 2.3);
   }
 
-  // traje de maestro (sobre o lado)
-  // Cabelo grisalho e revolto (Beethoven), gravata branca e casaca preta com botões dourados.
+  // maestro outfit (on the side view)
+  // Gray, unruly hair (Beethoven), a white cravat and a black tailcoat with golden buttons.
   function drawMaestroOutfit(): void {
     const COAT = 0x1d1b22;
     const HAIR = 0xd3cdc4;
     const HAIR_SHADE = 0x9c958c;
-    // casaca: do colarinho até as abas, por cima do manto
+    // tailcoat: from the collar to the tails, over the cloak
     fillPoly(g, [
       [cx - 5, cy - 3], [cx + 4.5, cy - 3], [cx + 5.5, cy + 5], [cx + 1, cy + 7],
       [cx - 2, cy + 14], [cx - 10, cy + 15], [cx - 8, cy + 4],
@@ -305,11 +305,11 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillEllipse(cx + 2.5, cy - 3.8, 5.5, 2.6);
     g.fillStyle(0x1a1a1a);
     g.fillCircle(cx + 2.5, cy - 3.8, 0.8);
-    // botões dourados
+    // golden buttons
     g.fillStyle(GOLD);
     g.fillCircle(cx + 2.5, cy + 1.5, 0.9);
     g.fillCircle(cx + 2.8, cy + 5.5, 0.9);
-    // cabelo: massa grisalha atrás e acima da cabeça, sem tocar os olhos
+    // hair: a gray mass behind and above the head, not touching the eyes
     g.fillStyle(HAIR);
     g.fillEllipse(cx + 0.5, cy - 16, 15, 9);
     g.fillEllipse(cx - 4, cy - 12, 5.5, 8);
@@ -317,13 +317,13 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillStyle(HAIR_SHADE);
     g.fillEllipse(cx - 1, cy - 13.5, 8, 2.5);
     g.fillEllipse(cx + 4, cy - 18.5, 6, 1.6);
-    // a orelha fica por cima do cabelo
+    // the ear sits over the hair
     drawEar(cx - 1, cy - 16, false);
   }
 
-  // de costas
+  // from behind
   function drawBack(): void {
-    // cauda (aparece abaixo da barra do manto)
+    // tail (shows below the cloak's hem)
     g.fillStyle(0xd07020);
     g.fillEllipse(cx, B - 3.5, 7, 4);
 
@@ -342,7 +342,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillStyle(FUR);
     g.fillEllipse(cx, cy + 2 + breath * 0.3, 15, 17);
 
-    // manto cobrindo todas as costas, ombros e braços
+    // cloak covering the whole back, shoulders and arms
     const hem = hemPoints([cx + 13, cx + 8, cx + 2.5, cx - 2.5, cx - 8, cx - 13], cy + 14, flutter, cx);
     fillPoly(g, [[cx - 8, cy - 4.5], [cx + 8, cy - 4.5], [cx + 11, cy + 3], ...hem, [cx - 11, cy + 3]], CAPE_BASE);
     fillPoly(g, [[cx - 3, cy - 4], [cx + 3, cy - 4], [cx + 4, cy + 11], [cx - 4, cy + 11]], CAPE_LIGHT, 0.3);
@@ -356,29 +356,29 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillEllipse(cx, cy - 4.5, 16, 4.5);
     strokeLine(g, [[cx - 7, cy - 4], [cx + 7, cy - 4]], GOLD_TRIM, 0.8, 0.9);
 
-    // cabeça
+    // head
     g.fillStyle(0xffa448);
     g.fillEllipse(cx, cy - 10, 12, 12);
     drawEar(cx - 6.5, cy - 16, true);
     drawEar(cx + 6.5, cy - 16, false);
 
-    // chapéu (de costas)
+    // hat (from behind)
     g.fillStyle(CAPE_BASE);
     g.fillTriangle(cx, cy - 22, cx - 3, cy - 12, cx + 3, cy - 12);
     drawHatBrim(cx, cy - 11.5, 11);
     g.fillStyle(GOLD);
     g.fillCircle(cx, cy - 21, 1.2);
 
-    // mãos saindo do manto; varinha ao lado (não cobre mais a cabeça)
+    // hands coming out of the cloak; wand at the side (no longer covers the head)
     g.fillStyle(FUR);
     g.fillCircle(cx - 11, cy + 6, 3);
     g.fillCircle(cx + 11, cy + 5, 3);
     drawWand(g, cx + 11.5 + wandWave * 0.5, cy + 3, cx + (sleep ? 13.5 : 14) + wandWave * 0.5, cy - (sleep ? 3 : 11));
   }
 
-  // de frente
+  // front view
   function drawFront(): void {
-    // pés grandes de cachorro
+    // big dog feet
     g.fillStyle(0xe89040);
     g.fillEllipse(cx - 5.5 + legL * 0.22, cy + 10, 6.5, 5.5);
     g.fillEllipse(cx + 5.5 + legR * 0.22, cy + 10, 6.5, 5.5);
@@ -394,7 +394,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillRect(cx + 5 + legR * 0.22, B - 3.5, 1.8, 1.8);
     g.fillRect(cx + 7.5 + legR * 0.22, B - 3, 1.8, 1.8);
 
-    // corpo com bolsa
+    // body with pouch
     g.fillStyle(FUR);
     g.fillEllipse(cx, cy + 2 + breath * 0.5, 15, 17);
     g.fillStyle(0xffe4b0);
@@ -402,7 +402,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillStyle(0xf5c888);
     g.fillEllipse(cx, cy + 7 + breath * 0.3, 7, 6);
 
-    // manto: duas abas que cobrem ombros, braços e laterais; abertura na frente mostra a bolsa
+    // cloak: two flaps covering shoulders, arms and sides; an opening in front shows the pouch
     const leftHem = hemPoints([cx - 4.5, cx - 8.5, cx - 13], cy + 14, flutter * 1.2);
     const rightHem = hemPoints([cx + 4.5, cx + 8.5, cx + 13], cy + 14, -flutter * 1.2);
     fillPoly(g, [[cx - 8, cy - 4], [cx - 3.5, cy - 3.5], [cx - 4.5, cy + 6], ...leftHem, [cx - 12.5, cy + 3]], CAPE_BASE);
@@ -419,7 +419,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillEllipse(cx, cy - 4, 17, 5);
     strokeLine(g, [[cx - 7.5, cy - 4.5], [cx + 7.5, cy - 4.5]], GOLD_TRIM, 0.8, 0.9);
 
-    // cabeça
+    // head
     g.fillStyle(0xffa448);
     g.fillEllipse(cx, cy - 10, 12, 12);
     g.fillStyle(0xffe4b0);
@@ -445,7 +445,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
       closedEye(cx - 3.5, cy - 11, 1.8);
       closedEye(cx + 3.5, cy - 11, 1.8);
     } else if (reading) {
-      // olhando para baixo, para o livro: pupilas descidas, pálpebra caída e olhar que segue a folha
+      // looking down at the book: lowered pupils, drooping eyelid and a gaze that follows the leaf
       const gaze = frame > 0 && frame < 8 ? (Math.cos((frame / 8) * Math.PI) >= 0 ? 0.6 : -0.6) : 0;
       g.fillStyle(0x1a1a1a);
       g.fillCircle(cx - 3.5 + gaze, cy - 10.4, 2.2);
@@ -465,7 +465,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
       g.fillCircle(cx + 4.1, cy - 11.6, 1);
     }
 
-    // chapéu (de frente)
+    // hat (front view)
     g.fillStyle(CAPE_BASE);
     g.fillTriangle(cx, cy - 23, cx - 4, cy - 12, cx + 4, cy - 12);
     drawHatBrim(cx, cy - 11.5, 11);
@@ -478,17 +478,17 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
     g.fillCircle(cx + 6.5, cy - 7.5, 2);
 
     if (reading) {
-      drawReadingBook(); // as mãos ficam no livro
+      drawReadingBook(); // the hands stay on the book
       return;
     }
 
-    // mãos saindo do manto; varinha ao lado (não cobre mais o rosto)
+    // hands coming out of the cloak; wand at the side (no longer covers the face)
     g.fillStyle(FUR);
     g.fillCircle(cx - 10.5, cy + 7.5, 3);
     g.fillCircle(cx + 11, cy + 6.5, 3);
     drawWand(g, cx + 11.5 + wandWave * 0.5, cy + 4.5, cx + (sleep ? 14 : 14.5) + wandWave * 0.5, cy - (sleep ? 3 : 11));
     if (!sleep) {
-      // estrelinhas mágicas (só acordada)
+      // little magic stars (awake only)
       g.fillStyle(GOLD);
       g.fillCircle(cx + 17, cy - 8, 0.8);
       g.fillCircle(cx + 12, cy - 15, 0.8);
@@ -498,7 +498,7 @@ function drawRooFrame(g: Gfx, T: number, frame: number, dir: RooDir, pose: RooPo
   }
 }
 
-// Gera as texturas: 12 de caminhada (4 frames x 3 direções), 6 de sono (2 x 3), 2 de "mexer a poção", 2 de maestro e 9 de leitura.
+// Generates the textures: 12 walk (4 frames x 3 directions), 6 sleep (2 x 3), 2 "stir the potion", 2 maestro and 9 reading.
 export function drawRooTextures(g: Gfx, T: number): void {
   const H = rooTextureHeight(T);
   const dirs: RooDir[] = ['down', 'up', 'side'];
@@ -508,7 +508,7 @@ export function drawRooTextures(g: Gfx, T: number): void {
       g.generateTexture(`roo_${dir}_${fi}`, T, H);
     }
   }
-  // leitura: 9 quadros (0 e 8 são páginas paradas; 1 a 7, a página virando)
+  // reading: 9 frames (0 and 8 are still pages; 1 to 7, the page turning)
   for (let fi = 0; fi < 9; fi++) {
     drawRooFrame(g, T, fi, 'down', 'read');
     g.generateTexture(`roo_read_${fi}`, T, H);

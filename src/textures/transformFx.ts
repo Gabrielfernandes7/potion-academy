@@ -1,6 +1,6 @@
-// O círculo alquímico que se abre sob os pés da Roo ao se transformar (uma textura por elemento, 40 px): dois anéis, doze
-// marcas e, nos quatro pontos, o glifo do elemento. Sem cruz: os glifos são triângulos (fogo e ar para cima, água e terra
-// para baixo; ar e terra com a barra) e as marcas são pontos. Chaves: fx_circle_fire|water|earth|air.
+// The alchemical circle that opens under Roo's feet when transforming (one texture per element, 40 px): two rings, twelve
+// marks and, at the four points, the element's glyph. No cross: the glyphs are triangles (fire and air pointing up, water and earth
+// down; air and earth with the bar) and the marks are dots. Keys: fx_circle_fire|water|earth|air.
 import type Phaser from 'phaser';
 import type { ElementId } from '../config';
 import type { MakeFn } from './make';
@@ -20,12 +20,12 @@ function circle(g: Gfx, T: number, el: ElementId): void {
   g.lineStyle(2, 0x1b120a, 0.9); g.strokeCircle(c, c, 18.5);
   g.lineStyle(2, mid, 1); g.strokeCircle(c, c, 18);
   g.lineStyle(1, hi, 0.9); g.strokeCircle(c, c, 13);
-  // doze pontos entre os anéis, como as marcas de um relógio de sol
+  // twelve dots between the rings, like the marks of a sundial
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     g.fillStyle(hi, 1); g.fillRect(Math.round(c + Math.cos(a) * 15.5) - 1, Math.round(c + Math.sin(a) * 15.5) - 1, 2, 2);
   }
-  // o glifo do elemento no centro e um ponto em cada ponta
+  // the element's glyph in the center and a dot at each tip
   const up = el === 'fire' || el === 'air';
   const s = 5;
   g.fillStyle(mid, 1);

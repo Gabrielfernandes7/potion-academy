@@ -1,6 +1,6 @@
-# O Livro de Roo (livro.html)
+# O Livro de Roo (book.html)
 
-A história do jogo contada como um **manuscrito de alquimia copiado à luz de vela**, em 13 aberturas. Abre pelo botão **O LIVRO** do menu (ou em `/livro.html`; `#bolha` leva direto à abertura da bolha). É a versão animada de `history.html` (a prosa) e de `docs/12-historia.md` (o roteiro).
+A história do jogo contada como um **manuscrito de alquimia copiado à luz de vela**, em 13 aberturas. Abre pelo botão **O LIVRO** do menu (ou em `/book.html`; `#bolha` leva direto à abertura da bolha). É a versão animada de `history.html` (a prosa) e de `docs/12-historia.md` (o roteiro).
 
 ## O que a pessoa vê
 
@@ -31,11 +31,11 @@ A história do jogo contada como um **manuscrito de alquimia copiado à luz de v
 
 O pão do mosteiro é o eixo: **Belladona lê a multiplicação dos pães como uma fórmula, e frei Anselmo a lê como um gesto.** Ela tem razão sobre a fome e erra no remédio; ele guardou palavras em cofres e agora quer o contrário, que circulem. A Roo, nascida de uma bolha que ninguém pediu, é a dádiva que desmente a receita.
 
-**A mensagem, dita em pouco e espalhada por todas as partes (sem aula):** o verdadeiro evangelho é dedicar a vida a Jesus e servir os mais pobres, as viúvas e os órfãos, como Belladona passa a fazer. Aparece na carta de Anselmo, nas glosas, nos parágrafos de "A fome", "A jornada", "O Retorno", "A primavera" e "O frasco vazio", na história de cada fase, nas passagens e nos cartões do fim. O livro termina onde começa, em silêncio e em vela, devolvendo a pergunta a quem lê.
+**A mensagem, dita em pouco e espalhada por todas as partes (sem aula):** o verdadeiro serviço é cuidar dos mais pobres, das viúvas e dos órfãos, como Belladona passa a fazer. O nome de Jesus aparece uma única vez no livro (glosa final); não se repete no jogo. Aparece na carta de Anselmo, nas glosas, nos parágrafos de "A fome", "A jornada", "O Retorno", "A primavera" e "O frasco vazio", na história de cada fase, nas passagens e nos cartões do fim. O livro termina onde começa, em silêncio e em vela, devolvendo a pergunta a quem lê.
 
 ## Respeito à fé
 
-O cristianismo entra com reverência, sem pregação e sem ridicularizar nada (regra de `CLAUDE.md`). **O livro e o jogo não citam versículos nem capítulos**: a fé aparece em gestos (partir o pão, acender a vela, abrir o celeiro) e em falas curtas sobre Jesus, os pobres, as viúvas e os órfãos. **Nenhuma figura tem cruz**: a única, minúscula, está na torre do sino do mosteiro, onde a regra a permite. Discos de 1 e 2 px saem quadrados (`disco()` em `livroDraw.ts`), porque o desenho de um disco assim é um "+". Os testes conferem os três pontos (sem versículo, a mensagem presente, sem cruz): `tests/livro.test.ts`.
+O cristianismo entra com reverência, sem pregação e sem ridicularizar nada (regra de `CLAUDE.md`). **O livro e o jogo não citam versículos nem capítulos**: a fé aparece em gestos (partir o pão, acender a vela, abrir o celeiro) e em falas curtas sobre os pobres, as viúvas e os órfãos. **Nenhuma figura tem cruz**: a única, minúscula, está na torre do sino do mosteiro, onde a regra a permite. Discos de 1 e 2 px saem quadrados (`disco()` em `bookDraw.ts`), porque o desenho de um disco assim é um "+". Os testes conferem os três pontos (sem versículo, a mensagem presente, sem cruz): `tests/book.test.ts`.
 
 ## As gravuras antes de cada fase
 
@@ -58,21 +58,21 @@ A Arena de treino abre com a gravura do duelo. Com `prefers-reduced-motion` a gr
 
 | O quê | Arquivo |
 |---|---|
-| texto, glosas, ordem, música de cada abertura (puro, testado) | `src/game/livro.ts` |
-| as 12 cenas animadas | `src/pages/livroScenes.ts` (`CENAS`) |
-| as 4 gravuras novas e o conjunto das 16 (`PLACAS`) | `src/pages/placas.ts` |
+| texto, glosas, ordem, música de cada abertura (puro, testado) | `src/game/book.ts` |
+| as 12 cenas animadas | `src/pages/bookScenes.ts` (`CENAS`) |
+| as 4 gravuras novas e o conjunto das 16 (`PLACAS`) | `src/pages/plates.ts` |
 | qual gravura abre cada fase (puro, testado) | `src/game/stageArt.ts` (`PLACAS_DAS_FASES`, `placaDaFase`) |
 | o cartão de entrada de fase (DOM, laço de 30 quadros por segundo) | `src/ui/stageIntro.ts`; ligado em `StoryDirector.showBanner()` |
-| utilitários de pixel art (vela, chama, bolha, brilho em degraus) | `src/pages/livroDraw.ts` |
-| a página: virada, música, toque, teclado, carregamento dos sprites | `src/pages/livro.ts` |
-| o HTML e o estilo | `livro.html`, `src/styles/livro.css` |
+| utilitários de pixel art (vela, chama, bolha, brilho em degraus) | `src/pages/bookDraw.ts` |
+| a página: virada, música, toque, teclado, carregamento dos sprites | `src/pages/book.ts` |
+| o HTML e o estilo | `book.html`, `src/styles/book.css` |
 
 ## Como acrescentar uma abertura
 
-1. Em `src/game/livro.ts`: um objeto em `LIVRO` (três parágrafos, uma glosa do copista, sem referência bíblica, a legenda, a seção do códice e a faixa) e o id em `CenaId`.
-2. Em `src/pages/livroScenes.ts`: a função da cena (`(c, t, sprites) => void`, pintando o quadro inteiro de 200x150) e uma linha em `CENAS`. Os sprites do jogo que ela usar entram em `SPRITES_DAS_CENAS`.
-3. Em `tests/livro.test.ts`: ajuste a contagem e a lista de folios. O teste roda cada cena com um contexto de mentira e pega erro de conta (NaN) e de digitação.
-4. Rode `npm run check`; depois abra `/livro.html#<id>` e olhe.
+1. Em `src/game/book.ts`: um objeto em `LIVRO` (três parágrafos, uma glosa do copista, sem referência bíblica, a legenda, a seção do códice e a faixa) e o id em `CenaId`.
+2. Em `src/pages/bookScenes.ts`: a função da cena (`(c, t, sprites) => void`, pintando o quadro inteiro de 200x150) e uma linha em `CENAS`. Os sprites do jogo que ela usar entram em `SPRITES_DAS_CENAS`.
+3. Em `tests/book.test.ts`: ajuste a contagem e a lista de folios. O teste roda cada cena com um contexto de mentira e pega erro de conta (NaN) e de digitação.
+4. Rode `npm run check`; depois abra `/book.html#<id>` e olhe.
 
 ## Para revisar
 

@@ -27,7 +27,7 @@ server {
 }
 ```
 
-`try_files ... =404` é o que faz um endereço que não existe devolver a 404 de verdade (e não o jogo). O jogo vive em `/`, e as páginas de apoio são `/manuscrito.html`, `/history.html` e `/sprites.html`.
+`try_files ... =404` é o que faz um endereço que não existe devolver a 404 de verdade (e não o jogo). O jogo vive em `/`, e as páginas de apoio são `/manuscript.html`, `/history.html` e `/sprites.html`.
 
 ## O endereço final
 
@@ -35,7 +35,7 @@ Quando o endereço for conhecido, troque em `index.html` as metatags `og:image` 
 
 ## Verificar
 
-Depois de publicar: abra `/` (o jogo), `/algo-que-nao-existe` (deve mostrar a 404 com status 404), `/manuscrito.html` e `/history.html`.
+Depois de publicar: abra `/` (o jogo), `/algo-que-nao-existe` (deve mostrar a 404 com status 404), `/manuscript.html` e `/history.html`.
 
 ## App instalável e jogo sem conexão (PWA)
 

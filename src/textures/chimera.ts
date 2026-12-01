@@ -1,14 +1,14 @@
-// Quimera de Mercúrio, chefe do Vale: as três partes do mito grego, em prata líquida. Corpo de leão, baixo e
-// comprido, de quatro patas e de lado (cabeça de leão à frente, com juba curta); a cabeça de bode sai do meio
-// das costas, num pescoço alto, com chifres; a cauda é uma serpente que sobe atrás e termina numa cabecinha com
-// língua. O corpo é uma poça que se ergue; pinga e brilha em azul pálido. Mesmo tamanho da Roo (tile + folga no topo).
+// Mercury Chimera, boss of the Valley: the three parts of the Greek myth, in liquid silver. A lion's body, low and
+// long, on four legs and side-on (lion head in front, with a short mane); the goat head rises from the middle
+// of the back, on a tall neck, with horns; the tail is a serpent that rises behind and ends in a little head with a
+// tongue. The body is a puddle that rises; it drips and shines in pale blue. Same size as Roo (tile + room on top).
 //
-// Silhueta: comprida e horizontal, com DUAS pontas que sobem (o bode e a serpente). O Leão Verde, ao contrário,
-// é um leão sentado, compacto e vertical, de juba grande: os dois se distinguem em preto e branco.
+// Silhouette: long and horizontal, with TWO points rising (the goat and the serpent). The Green Lion, on the contrary,
+// is a seated lion, compact and vertical, with a big mane: the two can be told apart in black and white.
 //
-// Poses: 'idle' (2 quadros: a cauda, o pescoço do bode e a poça ondulam), 'cast' (boca aberta, brilho azul, cabeça erguida),
-//        'hurt' (olhos em X), 'talk' (2 quadros: boca abre e fecha),
-//        'defeat' (vencida: já quase só poça, olhos fechados, cabeças baixas).
+// Poses: 'idle' (2 frames: the tail, the goat's neck and the puddle ripple), 'cast' (mouth open, blue glow, head raised),
+//        'hurt' (X eyes), 'talk' (2 frames: mouth opens and closes),
+//        'defeat' (beaten: almost just a puddle, eyes closed, heads down).
 import Phaser from 'phaser';
 import { rooTextureHeight } from './rooGeometry';
 
@@ -49,13 +49,13 @@ function drawChimeraFrame(g: Gfx, T: number, frame: number, pose: ChimeraPose): 
   const B = rooTextureHeight(T);
   const cx = T / 2;
   const wob = defeat ? 0 : f === 0 ? -0.8 : 0.8;
-  const sink = defeat ? 5 : hurt ? 0.8 : 0; // vencida, o corpo desce para a poça
+  const sink = defeat ? 5 : hurt ? 0.8 : 0; // beaten, the body sinks into the puddle
 
   // sombra
   g.fillStyle(0x000000, 0.22);
   g.fillEllipse(cx, B - 2, 32, 4);
 
-  // poça de mercúrio na base, com pingos
+  // mercury puddle at the base, with drips
   g.fillStyle(SILVER_SHADE);
   g.fillEllipse(cx, B - 5, defeat ? 34 : 30, defeat ? 8 : 7);
   g.fillStyle(SILVER);
@@ -68,7 +68,7 @@ function drawChimeraFrame(g: Gfx, T: number, frame: number, pose: ChimeraPose): 
     g.fillTriangle(cx - 16, B - 7, cx - 13, B - 7, cx - 14.5 - wob * 0.3, B - 3.5);
   }
 
-  // cauda de serpente: sai de trás do corpo, sobe curvando e termina numa cabecinha com língua virada para o bode
+  // serpent tail: comes out from behind the body, rises curving and ends in a little head with its tongue turned toward the goat
   if (!defeat) {
     const tail: Pt[] = [
       [cx + 14, B - 13], [cx + 18 + wob * 0.6, B - 17], [cx + 18 + wob, B - 24], [cx + 14 + wob * 1.6, B - 30],
@@ -81,8 +81,8 @@ function drawChimeraFrame(g: Gfx, T: number, frame: number, pose: ChimeraPose): 
     seg(g, [hx - 2, hy - 0.4], [hx - 4.4, hy + 0.4 + wob * 0.2], 0xff5252, 0.8);
   }
 
-  // corpo de leão, baixo e comprido: patas de trás e da frente, tronco e peito
-  const by = B - 13 + sink; // altura do meio do tronco
+  // lion body, low and long: hind and front legs, trunk and chest
+  const by = B - 13 + sink; // height of the middle of the trunk
   g.fillStyle(SILVER_SHADE);
   g.fillEllipse(cx + 10, B - 8.5, 6, 6);
   g.fillEllipse(cx + 15, B - 8, 5, 5);
@@ -93,21 +93,21 @@ function drawChimeraFrame(g: Gfx, T: number, frame: number, pose: ChimeraPose): 
   g.fillEllipse(cx - 2, by - 2, 12, 3.4);
   g.fillStyle(BLUE, 0.35);
   g.fillEllipse(cx + 8, by + 3, 8, 6);
-  // patas da frente (mais perto de quem olha) com garras
+  // front legs (closer to the viewer) with claws
   g.fillStyle(SILVER);
   g.fillEllipse(cx - 9, B - 8, 6, 6.4);
   g.fillEllipse(cx - 3, B - 7.6, 5.6, 6);
   g.fillStyle(SILVER_DARK, 0.7);
   for (const dx of [-10.6, -8.6, -4.4, -2.4]) g.fillRect(cx + dx, B - 5.4, 0.9, 1.4);
 
-  // cabeça de bode: sobe de um pescoço no meio das costas, com chifres que curvam para trás
+  // goat head: rises from a neck in the middle of the back, with horns curving backward
   const gx = cx + 3 + (defeat ? 3 : wob * 0.5);
   const gy = B - 31 + (defeat ? 8 : 0);
-  poly(g, [[cx - 3, by - 5], [cx + 5, by - 5], [gx + 3.4, gy + 6], [gx - 3.4, gy + 6]], SILVER_SHADE); // pescoço grosso
+  poly(g, [[cx - 3, by - 5], [cx + 5, by - 5], [gx + 3.4, gy + 6], [gx - 3.4, gy + 6]], SILVER_SHADE); // thick neck
   poly(g, [[cx - 1, by - 5], [cx + 3, by - 5], [gx + 2, gy + 6], [gx - 2, gy + 6]], SILVER);
   g.fillStyle(SILVER_SHADE); g.fillEllipse(gx, gy, 10, 10.4);
   g.fillStyle(SILVER); g.fillEllipse(gx - 0.4, gy - 0.4, 8.4, 9);
-  // chifres de bode: dois arcos que sobem e curvam para trás (para a direita)
+  // goat horns: two arcs that rise and curve backward (to the right)
   for (const s of [-1, 1]) {
     const base: Pt = [gx + s * 2.2, gy - 4];
     const mid: Pt = [gx + s * 3.2 + 1.5, gy - 9];
@@ -128,7 +128,7 @@ function drawChimeraFrame(g: Gfx, T: number, frame: number, pose: ChimeraPose): 
     g.fillStyle(0xffffff); g.fillCircle(gx - 1.9, gy - 1.1, 0.4);
   }
 
-  // cabeça de leão, à frente (esquerda), com juba curta de pontas de prata
+  // lion head, in front (left), with a short mane of silver points
   const hcx = cx - 10 + (defeat ? 1 : 0);
   const hcy = B - 25 + (casting ? -1 : 0) + (defeat ? 8 : hurt ? 0.8 : 0);
   g.fillStyle(SILVER_SHADE);
@@ -150,7 +150,7 @@ function drawChimeraFrame(g: Gfx, T: number, frame: number, pose: ChimeraPose): 
   g.fillStyle(SILVER_LIGHT, 0.75);
   g.fillEllipse(hcx - 3, hcy - 3.6, 4.4, 2.6);
 
-  // rosto de leão
+  // lion face
   if (hurt) {
     for (const ex of [hcx - 2.9, hcx + 2.9]) {
       seg(g, [ex - 1.4, hcy - 3.2], [ex + 1.4, hcy - 0.8], HOLE, 1.1);
@@ -171,7 +171,7 @@ function drawChimeraFrame(g: Gfx, T: number, frame: number, pose: ChimeraPose): 
     seg(g, [hcx - 5.4, hcy - 4.8], [hcx - 1.6, hcy - 3.6], SILVER_DARK, 1.1);
     seg(g, [hcx + 5.4, hcy - 4.8], [hcx + 1.6, hcy - 3.6], SILVER_DARK, 1.1);
   }
-  // focinho e nariz de leão
+  // lion snout and nose
   g.fillStyle(SILVER_SHADE);
   g.fillEllipse(hcx, hcy + 2.4, 7, 4.4);
   poly(g, [[hcx - 1.6, hcy], [hcx + 1.6, hcy], [hcx, hcy + 1.8]], SILVER_DARK);
@@ -193,7 +193,7 @@ function drawChimeraFrame(g: Gfx, T: number, frame: number, pose: ChimeraPose): 
     seg(g, [hcx - 2.4, hcy + 4.4], [hcx, hcy + 5.2], SILVER_DARK, 1);
     seg(g, [hcx, hcy + 5.2], [hcx + 2.4, hcy + 4.4], SILVER_DARK, 1);
   }
-  // gotas de mercúrio escorrendo do queixo
+  // mercury drops dripping from the chin
   if (!defeat && !casting) {
     g.fillStyle(SILVER_LIGHT);
     g.fillCircle(hcx - 3.6 + wob * 0.2, hcy + 9 + (f === 0 ? 0 : 1), 0.9);

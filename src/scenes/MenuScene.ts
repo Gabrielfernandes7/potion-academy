@@ -1,11 +1,11 @@
-// Cena do menu principal: o laboratório à luz de vela, com a Roo lendo um livro (a página vira de tempos em tempos),
-// uma estante de livros e um alambique funcionando (a chama sob o frasco, as bolhas, o vapor e as gotas que caem no
-// frasco coletor). O título e os botões são DOM (por cima do canvas, ver #menu em index.html).
+// Main menu scene: the laboratory by candlelight, with Roo reading a book (the page turns every so often),
+// a bookcase and a working alembic (the flame under the flask, the bubbles, the steam and the drops falling into the
+// collecting flask). The title and buttons are DOM (on top of the canvas, see #menu in index.html).
 //
-// Feita para ser leve: o cenário parado é desenhado UMA vez numa textura (uma imagem por quadro, não centenas de
-// comandos de Graphics), e o que se mexe são poucos objetos: a Roo troca de quadro num relógio só (a cada 100 ms, o
-// mesmo relógio que redesenha as duas chamas pequenas) e as bolhas, o vapor e a gota rodam em tweens. Sem partículas,
-// sem RenderTexture por quadro e sem trabalho em update().
+// Made to be light: the still scenery is drawn ONCE onto a texture (one image per frame, not hundreds of
+// Graphics commands), and what moves is a few objects: Roo swaps frames on a single clock (every 100 ms, the
+// same clock that redraws the two small flames) and the bubbles, the steam and the drop run on tweens. No particles,
+// no per-frame RenderTexture and no work in update().
 import Phaser from 'phaser';
 import { CANVAS, CONFIG } from '../config';
 import { mulberry32 } from '../game/rng';
@@ -15,28 +15,28 @@ const W = CANVAS.width;
 const H = CANVAS.height;
 type Gfx = Phaser.GameObjects.Graphics;
 
-const WALL_H = 330; // altura da parede; abaixo dela é chão
+const WALL_H = 330; // wall height; below it is floor
 const ROO_X = 300;
-const ROO_SCALE = 3; // escala inteira: todo pixel da Roo tem o mesmo tamanho
+const ROO_SCALE = 3; // integer scale: every Roo pixel has the same size
 const FEET_Y = 411;
-const U = 3; // o "pixel" do cenário: tudo parado é desenhado em múltiplos de 3 px
+const U = 3; // the scenery "pixel": everything still is drawn in multiples of 3 px
 const BG_KEY = 'menu_lab_bg';
-const TORCH_XS = [224, 376]; // as tochas da parede, uma de cada lado da Roo
+const TORCH_XS = [224, 376]; // the wall torches, one on each side of Roo
 const TORCH_Y = 258;
 
-// o alambique, na bancada da direita
+// the alembic, on the right-hand bench
 const BENCH_X = 396;
 const BENCH_TOP = 396;
 const CANDLE_X = 426;
-const FLASK_X = 495; // centro do frasco de fervura
+const FLASK_X = 495; // center of the boiling flask
 const FLASK_Y = 350;
-const BURNER_Y = BENCH_TOP; // a chama fica sobre a bancada, sob o frasco
-const NECK_TOP = 286; // altura do tubo que sobe e atravessa
+const BURNER_Y = BENCH_TOP; // the flame sits on the bench, under the flask
+const NECK_TOP = 286; // height of the tube that rises and crosses over
 const RECV_X = 567; // frasco coletor
 const RECV_TOP = 352;
 
-// A sequência de quadros da leitura (um quadro = 100 ms): página parada, a folha vira (1 a 7), outra página parada e a
-// folha volta. Os quadros 0 e 8 são as duas páginas paradas.
+// The reading frame sequence (one frame = 100 ms): still page, the leaf turns (1 to 7), another still page and the
+// leaf turns back. Frames 0 and 8 are the two still pages.
 const HOLD = 36;
 const READ_SEQUENCE: number[] = [
   ...new Array<number>(HOLD).fill(0), 1, 2, 3, 4, 5, 6, 7,
@@ -59,12 +59,12 @@ export class MenuScene extends Phaser.Scene {
     this.buildBackground();
     this.buildRoo();
     this.buildAmbient();
-    // um relógio só move a leitura e as chamas
+    // a single clock drives the reading and the flames
     this.time.addEvent({ delay: 100, loop: true, callback: this.onTick, callbackScope: this });
     this.onTick();
   }
 
-  // ---------------------------------------------------------------- cenário (desenhado uma vez)
+  // ---------------------------------------------------------------- scenery (drawn once)
 
   private buildBackground(): void {
     this.add.tileSprite(0, 0, W, WALL_H, 'wall').setOrigin(0).setTint(0xb09c88).setDepth(0);
@@ -83,7 +83,7 @@ export class MenuScene extends Phaser.Scene {
       g.fillStyle(color, a);
       g.fillRect(x, y, w, h);
     };
-    // disco e elipse em pixels (uma célula de U px por vez): nada de curva suave, tudo em degraus como a pixel art
+    // pixel disc and ellipse (one U px cell at a time): no smooth curves, everything stepped like pixel art
     const disc = (cx: number, cy: number, rad: number, color: number, a = 1, clip?: (gy: number) => boolean): void => {
       const n = Math.round(rad / U);
       for (let gy = -n; gy <= n; gy++) {
@@ -101,13 +101,13 @@ export class MenuScene extends Phaser.Scene {
         r(cx - half * U, cy + gy * U - U / 2, half * 2 * U, U, color, a);
       }
     };
-    // rodapé
+    // baseboard
     r(0, WALL_H - 6, W, 9, 0x1b1d24);
-    // vinheta em degraus: escurece o topo (título) e a base (botões), sem degradê suave
+    // stepped vignette: darkens the top (title) and the bottom (buttons), with no smooth gradient
     for (let i = 0; i < 6; i++) r(0, i * 30, W, 30, 0x000000, 0.78 - i * 0.13);
     for (let i = 0; i < 6; i++) r(0, H - 150 + i * 25, W, 25, 0x000000, 0.1 + i * 0.14);
 
-    // estante de livros (esquerda)
+    // bookcase (left)
     const rng = mulberry32(11);
     const SX = 18;
     const SW = 168;
@@ -116,14 +116,14 @@ export class MenuScene extends Phaser.Scene {
     const spines = [0x6b2f6b, 0x8a3a30, 0x2f5d6b, 0x3f6b3a, 0x8a6a2a, 0x4a3a7a, 0x7a4a2a, 0x2a4a5a];
     for (let row = 0; row < 3; row++) {
       const top = 228 + row * 58;
-      const base = top + 54; // o tampo da prateleira
+      const base = top + 54; // the shelf top
       let x = SX + 6;
       while (x < SX + SW - 12) {
         const w = U * (2 + Math.floor(rng() * 3));
         const h = 54 - U * Math.floor(rng() * 5) - 6;
         const c = spines[Math.floor(rng() * spines.length)];
         r(x, base - h, w, h, c);
-        r(x, base - h, U, h, 0xffffff, 0.12); // brilho da lombada
+        r(x, base - h, U, h, 0xffffff, 0.12); // spine highlight
         r(x, base - h + U * 2, w, U, 0xd9b45a, 0.55); // faixa dourada
         x += w + (rng() < 0.15 ? U * 2 : 0);
       }
@@ -131,7 +131,7 @@ export class MenuScene extends Phaser.Scene {
       r(SX, base, SW, U, 0x7a5c38);
     }
 
-    // tapete sob a Roo (bordado em degraus) e a sombra dela
+    // rug under Roo (stepped embroidery) and Roo's shadow
     r(ROO_X - 90, FEET_Y - 9, 180, 30, 0x4a1f2a);
     r(ROO_X - 87, FEET_Y - 6, 174, 24, 0x7a2f3a);
     r(ROO_X - 81, FEET_Y - 3, 162, 18, 0x4a1f2a);
@@ -139,18 +139,18 @@ export class MenuScene extends Phaser.Scene {
     r(ROO_X - 90, FEET_Y - 9, 180, 3, 0x9a4a4a, 0.6);
     ell(ROO_X, FEET_Y + 3, 52, 9, 0x000000, 0.32);
 
-    // tochas na parede, uma de cada lado da Roo (a chama anima em onTick)
+    // torches on the wall, one on each side of Roo (the flame animates in onTick)
     for (const tx of TORCH_XS) {
-      r(tx - 12, TORCH_Y + 6, 24, 9, 0x1c1410); // espelho de ferro
+      r(tx - 12, TORCH_Y + 6, 24, 9, 0x1c1410); // iron bracket
       r(tx - 9, TORCH_Y + 9, 18, 3, 0x4a4f5c);
       r(tx - 6, TORCH_Y + 15, 12, 6, 0x2a2b33); // suporte
       r(tx - 6, TORCH_Y - 18, 12, 36, 0x1c1410); // cabo
       r(tx - 3, TORCH_Y - 18, 6, 33, 0x7a5c38);
       r(tx - 3, TORCH_Y - 18, 3, 33, 0x9b7b4f);
-      r(tx - 9, TORCH_Y - 30, 18, 15, 0x1c1410); // a cabeça de pano e piche
+      r(tx - 9, TORCH_Y - 30, 18, 15, 0x1c1410); // the head of cloth and pitch
       r(tx - 6, TORCH_Y - 27, 12, 9, 0x3a2b1a);
       r(tx - 3, TORCH_Y - 27, 6, 3, 0xd6452f); // brasa
-      this.drawFlame(g, tx, TORCH_Y - 30, 1.8, 0, 0xffa94d, 0xfff0b0, 0xe8501f); // chama parada: só a vela se mexe
+      this.drawFlame(g, tx, TORCH_Y - 30, 1.8, 0, 0xffa94d, 0xfff0b0, 0xe8501f); // still flame: only the candle moves
     }
     for (const dx of [-12, 0, 12]) this.drawFlame(g, FLASK_X + dx, BURNER_Y - U * 6, 0.75, 0, 0xffa94d, 0xfff0b0, 0xe8501f); // fogareiro, parado
 
@@ -160,7 +160,7 @@ export class MenuScene extends Phaser.Scene {
     r(BENCH_X + 9, BENCH_TOP + U * 3, U * 3, 44, 0x3a2b1a);
     r(W - 18, BENCH_TOP + U * 3, U * 3, 44, 0x3a2b1a);
 
-    // vela no castiçal
+    // candle in the candlestick
     r(CANDLE_X - 15, BENCH_TOP - U * 2, 30, U * 2, 0xb58a2f);
     r(CANDLE_X - 9, BENCH_TOP - U * 7, U * 3, U * 5, 0xb58a2f);
     r(CANDLE_X - 6, BENCH_TOP - U * 22, 12, U * 15, 0xf1e6c4);
@@ -168,25 +168,25 @@ export class MenuScene extends Phaser.Scene {
     r(CANDLE_X - 6, BENCH_TOP - U * 22, 3, U * 15, 0xfffbe8, 0.7);
     r(CANDLE_X - 1, BENCH_TOP - U * 25, 3, U * 3, 0x1c1410); // pavio
 
-    // alambique: fogareiro de latão
+    // alembic: brass burner
     r(FLASK_X - 24, BURNER_Y - U * 6, 48, U * 6, 0x3a2b1a);
     r(FLASK_X - 21, BURNER_Y - U * 5, 42, U * 4, 0xb58a2f);
     r(FLASK_X - 21, BURNER_Y - U * 5, 42, U, 0xe6c15a);
     // trempe
     r(FLASK_X - 27, BURNER_Y - U * 12, U * 2, U * 6, 0x2a2b33);
     r(FLASK_X + 21, BURNER_Y - U * 12, U * 2, U * 6, 0x2a2b33);
-    // frasco de fervura: vidro, líquido e brilho
+    // boiling flask: glass, liquid and highlight
     disc(FLASK_X, FLASK_Y, 30, 0x1c1410); // contorno
     disc(FLASK_X, FLASK_Y, 27, 0x7fb8ae, 0.45); // vidro
-    disc(FLASK_X, FLASK_Y + 6, 21, 0x2fa56a, 1, gy => gy >= FLASK_Y + 3); // líquido: sombra do fundo
-    disc(FLASK_X - 3, FLASK_Y + 3, 18, 0x6fcf97, 1, gy => gy >= FLASK_Y + 3); // líquido: tom claro
-    r(FLASK_X - 18, FLASK_Y + 1, 36, U, 0xc8f5dd); // linha do líquido
-    r(FLASK_X - 21, FLASK_Y - 15, U * 2, U * 5, 0xffffff, 0.6); // reflexos do vidro
+    disc(FLASK_X, FLASK_Y + 6, 21, 0x2fa56a, 1, gy => gy >= FLASK_Y + 3); // liquid: bottom shadow
+    disc(FLASK_X - 3, FLASK_Y + 3, 18, 0x6fcf97, 1, gy => gy >= FLASK_Y + 3); // liquid: light tone
+    r(FLASK_X - 18, FLASK_Y + 1, 36, U, 0xc8f5dd); // liquid line
+    r(FLASK_X - 21, FLASK_Y - 15, U * 2, U * 5, 0xffffff, 0.6); // glass reflections
     r(FLASK_X - 18, FLASK_Y - 21, U * 2, U, 0xffffff, 0.45);
     r(FLASK_X + 15, FLASK_Y - 9, U, U * 3, 0xffffff, 0.3);
-    r(FLASK_X - 6, FLASK_Y - 30, 12, U * 2, 0xb58a2f); // anel de latão no colo do frasco
+    r(FLASK_X - 6, FLASK_Y - 30, 12, U * 2, 0xb58a2f); // brass ring on the flask's neck
     r(FLASK_X - 6, FLASK_Y - 30, 12, U, 0xe6c15a);
-    // gargalo e tubo que sobe, atravessa e desce (segmentos retos, contorno escuro e vidro por cima)
+    // neck and tube that rises, crosses over and comes down (straight segments, dark outline and glass on top)
     const pipe = (x: number, y: number, w: number, h: number): void => {
       r(x - 3, y - 3, w + 6, h + 6, 0x1c1410);
     };
@@ -201,12 +201,12 @@ export class MenuScene extends Phaser.Scene {
     ];
     segs.forEach(s => pipe(...s));
     segs.forEach(s => glass(...s));
-    // condensador: a parte grossa do tubo, com anéis de latão
+    // condenser: the thick part of the tube, with brass rings
     r(FLASK_X + 36, NECK_TOP - 9, 60, 30, 0x1c1410);
     r(FLASK_X + 39, NECK_TOP - 6, 54, 24, 0x7fb8ae, 0.7);
     r(FLASK_X + 39, NECK_TOP - 6, 54, U, 0xffffff, 0.45);
     for (const dx of [36, 63, 90]) r(FLASK_X + dx, NECK_TOP - 9, U * 2, 30, 0xb58a2f);
-    // frasco coletor (direita): vidro e o líquido que se acumula
+    // collecting flask (right): glass and the liquid that builds up
     r(RECV_X - 24, RECV_TOP + 6, 48, BENCH_TOP - RECV_TOP - 6, 0x1c1410);
     r(RECV_X - 21, RECV_TOP + 9, 42, BENCH_TOP - RECV_TOP - 12, 0x9ad4c8, 0.3);
     r(RECV_X - 21, RECV_TOP + 21, 42, BENCH_TOP - RECV_TOP - 24, 0x4fa3e6);
@@ -215,17 +215,17 @@ export class MenuScene extends Phaser.Scene {
     r(RECV_X - 12, RECV_TOP + 15, U, U * 4, 0xffffff, 0.5);
     r(RECV_X - 9, RECV_TOP - 3, 18, 12, 0x1c1410); // gargalo
     r(RECV_X - 6, RECV_TOP, 12, 9, 0x9ad4c8, 0.45);
-    // haste de ferro com garra segurando o tubo, atrás do alambique
+    // iron rod with a clamp holding the tube, behind the alembic
     r(RECV_X - 36, NECK_TOP - 30, U * 2, BENCH_TOP - NECK_TOP + 30, 0x2a2b33);
     r(RECV_X - 36, NECK_TOP - 30, U, BENCH_TOP - NECK_TOP + 30, 0x4a4f5c);
     r(RECV_X - 36, NECK_TOP - 30, 30, U * 2, 0x2a2b33);
     r(RECV_X - 12, NECK_TOP - 33, U * 2, U * 4, 0x4a4f5c);
-    // graduações no frasco coletor e um rótulo de runas pendurado na bancada
+    // graduations on the collecting flask and a runed label hanging from the bench
     for (let i = 0; i < 4; i++) r(RECV_X + 12, RECV_TOP + 18 + i * 12, i % 2 ? 6 : 9, 2, 0x1c1410, 0.7);
     r(FLASK_X - 6, BENCH_TOP + U * 3, 12, 15, 0xd9c896);
     r(FLASK_X - 6, BENCH_TOP + U * 3, 12, U, 0xf1e6c4);
     r(FLASK_X - 3, BENCH_TOP + U * 5, U, U, 0x6b2f6b); r(FLASK_X, BENCH_TOP + U * 6, U, U, 0x6b2f6b); r(FLASK_X - 3, BENCH_TOP + U * 7, U * 2, U, 0x6b2f6b);
-    // livro fechado e um pilão sobre a bancada, entre a vela e o fogareiro
+    // closed book and a pestle on the bench, between the candle and the burner
     r(CANDLE_X + 21, BENCH_TOP - 12, 27, 12, 0x1c1410);
     r(CANDLE_X + 24, BENCH_TOP - 9, 21, 6, 0x6b2f6b);
     r(CANDLE_X + 24, BENCH_TOP - 9, 21, U, 0x8a4a8a);
@@ -240,22 +240,22 @@ export class MenuScene extends Phaser.Scene {
       .setDepth(8);
   }
 
-  // ---------------------------------------------------------------- vida do ambiente (tweens, poucos objetos)
+  // ---------------------------------------------------------------- ambient life (tweens, few objects)
 
   private buildAmbient(): void {
     this.flames = this.add.graphics().setDepth(5);
 
-    // luz quente da vela: um brilho aditivo que respira
+    // warm candlelight: an additive glow that breathes
     const glow = this.add.image(CANDLE_X, BENCH_TOP - 80, 'menu_puff').setScale(6).setTint(0xffa94d)
       .setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.22).setDepth(2);
     this.tweens.add({ targets: glow, alpha: { from: 0.16, to: 0.3 }, scale: { from: 5.6, to: 6.3 }, duration: 260, yoyo: true, repeat: -1 });
     this.add.image(FLASK_X, BURNER_Y - 10, 'menu_puff').setScale(2.4).setTint(0xff7043).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.28).setDepth(6);
 
-    // tochas e fogareiro: só um brilho fixo (apenas a chama da vela se mexe)
+    // torches and burner: just a fixed glow (only the candle flame moves)
     for (const tx of TORCH_XS) {
       this.add.image(tx, TORCH_Y - 40, 'menu_puff').setScale(5).setTint(0xffa94d).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.18).setDepth(2);
     }
-    // bolhas que sobem no frasco de fervura (três, defasadas)
+    // bubbles rising in the boiling flask (three, staggered)
     for (let i = 0; i < 3; i++) {
       const x = FLASK_X - 10 + i * 10;
       const b = this.add.image(x, FLASK_Y + 20, 'menu_bubble').setScale(0.55 + i * 0.1).setAlpha(0).setDepth(6);
@@ -266,7 +266,7 @@ export class MenuScene extends Phaser.Scene {
       });
     }
 
-    // vapor saindo do gargalo
+    // steam coming out of the neck
     for (let i = 0; i < 2; i++) {
       const p = this.add.image(FLASK_X, NECK_TOP - 6, 'menu_puff').setScale(0.55).setTint(0xdcefe9).setAlpha(0)
         .setBlendMode(Phaser.BlendModes.ADD).setDepth(6);
@@ -277,7 +277,7 @@ export class MenuScene extends Phaser.Scene {
       });
     }
 
-    // a gota que se forma na ponta do tubo e cai no frasco coletor
+    // the drop that forms at the tip of the tube and falls into the collecting flask
     const drop = this.add.image(RECV_X, NECK_TOP + 48, 'menu_spark').setTint(0x7ad0ff).setScale(0.8).setAlpha(0).setDepth(6);
     this.tweens.add({
       targets: drop, y: RECV_TOP + 21, alpha: { from: 1, to: 0.9 }, duration: 520, delay: 700, repeatDelay: 1400, repeat: -1,
@@ -286,7 +286,7 @@ export class MenuScene extends Phaser.Scene {
     });
   }
 
-  // ---------------------------------------------------------------- relógio de 100 ms
+  // ---------------------------------------------------------------- 100 ms clock
 
   private onTick(): void {
     this.tick++;
@@ -295,7 +295,7 @@ export class MenuScene extends Phaser.Scene {
       this.lastFrame = frame;
       this.roo.setTexture(`roo_read_${frame}`);
     }
-    // a única chama que se mexe é a da vela: três formas que se revezam
+    // the only flame that moves is the candle's: three shapes that take turns
     const g = this.flames;
     g.clear();
     const k = this.tick % 3;
@@ -303,7 +303,7 @@ export class MenuScene extends Phaser.Scene {
     this.drawFlame(g, CANDLE_X, BENCH_TOP - U * 25, 1, lean, 0xffa94d, 0xfff0b0, 0xe8501f);
   }
 
-  // Uma chama em degraus (retângulos): base larga, miolo claro e ponta inclinada.
+  // A stepped flame (rectangles): wide base, light core and a slanted tip.
   private drawFlame(g: Gfx, x: number, y: number, s: number, lean: number, mid: number, core: number, edge: number): void {
     const u = U * s;
     g.fillStyle(edge); g.fillRect(x - u * 1.5, y - u * 2, u * 3, u * 2);

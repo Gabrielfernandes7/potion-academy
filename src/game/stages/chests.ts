@@ -1,5 +1,5 @@
-// Tabelas de baú: o baú guarda um item (coração ou power-up). Quanto mais avançada a fase, mais
-// power-ups, mas o coração segue sendo o mais comum. Regra: a soma das chances é 1.
+// Chest tables: the chest holds one item (heart or power-up). The further the stage, the more
+// power-ups, but the heart is still the most common. Rule: the chances add up to 1.
 import type { ChestOdd } from './types';
 
 export const CHEST_COMMON: ReadonlyArray<ChestOdd> = [

@@ -1,5 +1,5 @@
-// O bloco destrutível de cada fase: um estilo por fase (as texturas estão em textures/blocks.ts, terrain.ts
-// e garden.ts). Dado puro, sem Phaser.
+// Each stage's destructible block: one style per stage (the textures live in textures/blocks.ts, terrain.ts
+// and garden.ts). Pure data, no Phaser.
 import type { StageSpec } from './types';
 
 export type BlockStyle =
@@ -16,7 +16,7 @@ export const BLOCK_NAME: Record<BlockStyle, string> = {
   hay: 'Fardo de feno', cairn: 'Pilha de pedras', brick: 'Bloco de tijolos', garden: 'Canteiro de flores', books: 'Pilha de livros acorrentados',
 };
 
-/** O estilo do bloco da fase: o escolhido nela ou, sem escolha, madeira (castelo) ou canteiro (jardim). */
+/** The stage's block style: the one chosen for it or, without a choice, wood (castle) or flowerbed (garden). */
 export function blockStyleOf(def: Pick<StageSpec, 'block' | 'theme'>): BlockStyle {
   return def.block ?? (def.theme === 'garden' ? 'garden' : 'wood');
 }

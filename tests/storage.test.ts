@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// localStorage fake: o módulo storage.ts lê/grava no carregamento, então
-// precisamos preparar o storage antes de importar.
+// fake localStorage: the storage.ts module reads/writes on load, so
+// we need to prepare the storage before importing.
 function installLocalStorage(initial: Record<string, string> = {}): void {
   const data = new Map<string, string>(Object.entries(initial));
   vi.stubGlobal('localStorage', {
@@ -11,28 +11,28 @@ function installLocalStorage(initial: Record<string, string> = {}): void {
   });
 }
 
-describe('storage (chaves de persistência)', () => {
+describe('storage (persistence keys)', () => {
   beforeEach(() => {
     vi.resetModules();
   });
 
-  it('começa só com a poção de fogo', async () => {
+  it('starts with only the fire potion', async () => {
     installLocalStorage();
     const s = await import('../src/storage');
     expect(s.hasBombType('normal')).toBe(true);
     expect(s.hasBombType('mega')).toBe(false);
   });
 
-  it('aprender uma poção a torna da Roo, e não duplica', async () => {
+  it('learning a potion makes it Roo own, without duplicates', async () => {
     installLocalStorage();
     const s = await import('../src/storage');
     s.grantBombType('mega');
     expect(s.hasBombType('mega')).toBe(true);
-    s.grantBombType('mega'); // de novo não duplica
+    s.grantBombType('mega'); // again does not duplicate
     expect(JSON.parse(localStorage.getItem('bombroo_owned')!).filter((x: string) => x === 'mega')).toHaveLength(1);
   });
 
-  it('concluir a fase em que a poção é aprendida a concede (learning.ts)', async () => {
+  it('completing the stage where the potion is learned grants it (learning.ts)', async () => {
     installLocalStorage();
     const s = await import('../src/storage');
     expect(s.hasBombType('mega')).toBe(false);
@@ -40,27 +40,27 @@ describe('storage (chaves de persistência)', () => {
     expect(s.hasBombType('mega')).toBe(true);
   });
 
-  it('lê o progresso salvo com as chaves originais', async () => {
+  it('reads the saved progress with the original keys', async () => {
     installLocalStorage({ bombroo_owned: '["normal","remote"]' });
     const s = await import('../src/storage');
     expect(s.hasBombType('remote')).toBe(true);
   });
 });
 
-describe('storage: migração do progresso das fases', () => {
+describe('storage: stage progress migration', () => {
   beforeEach(() => { vi.resetModules(); });
 
-  it('renumera o progresso antigo uma vez e grava a versão', async () => {
+  it('renumbers the old progress once and writes the version', async () => {
     installLocalStorage({ bombroo_stages_completed: JSON.stringify([1, 2, 3]) });
     const s = await import('../src/storage');
     expect(s.isStageCompleted(1)).toBe(true);
-    expect(s.isStageCompleted(3)).toBe(false); // a Névoa (nova) ainda não foi vencida
-    expect(s.isStageCompleted(4)).toBe(false); // nem o Poço (chefe do Vale)
-    expect(s.isStageCompleted(5)).toBe(true);  // a antiga 3 (Escadaria) agora é a 5
+    expect(s.isStageCompleted(3)).toBe(false); // the Fog (new) has not been won yet
+    expect(s.isStageCompleted(4)).toBe(false); // nor the Well (Valley boss)
+    expect(s.isStageCompleted(5)).toBe(true);  // the old 3 (Staircase) is now 5
     expect(JSON.parse(localStorage.getItem('bombroo_stages_schema')!)).toBe(5);
   });
 
-  it('com a versão atual não renumera de novo', async () => {
+  it('at the current version it does not renumber again', async () => {
     installLocalStorage({ bombroo_stages_completed: JSON.stringify([1, 2, 3]), bombroo_stages_schema: '5' });
     const s = await import('../src/storage');
     expect(s.isStageCompleted(3)).toBe(true);
@@ -68,10 +68,10 @@ describe('storage: migração do progresso das fases', () => {
   });
 });
 
-describe('storage: vitórias na Arena', () => {
+describe('storage: Arena wins', () => {
   beforeEach(() => { vi.resetModules(); });
 
-  it('começa sem vitórias, guarda cada chefe uma vez e lê de volta', async () => {
+  it('starts without wins, stores each boss once and reads it back', async () => {
     installLocalStorage();
     const s = await import('../src/storage');
     expect(s.arenaWins()).toEqual([]);
@@ -81,17 +81,17 @@ describe('storage: vitórias na Arena', () => {
     expect(s.arenaWins()).toEqual(['lion', 'chimera']);
     expect(JSON.parse(localStorage.getItem('bombroo_arena_wins')!)).toEqual(['lion', 'chimera']);
   });
-  it('um valor estranho salvo não quebra a leitura, e o progresso antigo não muda', async () => {
+  it('an odd saved value does not break reading, and the old progress does not change', async () => {
     installLocalStorage({ bombroo_arena_wins: '"lixo"' });
     const s = await import('../src/storage');
     expect(s.arenaWins()).toEqual([]);
   });
 });
 
-describe('storage (dados inválidos)', () => {
+describe('storage (invalid data)', () => {
   beforeEach(() => { vi.resetModules(); });
 
-  it('descarta poções desconhecidas, tipos errados e duplicatas', async () => {
+  it('discards unknown potions, wrong types and duplicates', async () => {
     installLocalStorage({ bombroo_owned: JSON.stringify(['mega', 'mega', 'xyz', 7, null]) });
     const s = await import('../src/storage');
     expect(s.hasBombType('normal')).toBe(true);
@@ -99,7 +99,7 @@ describe('storage (dados inválidos)', () => {
     expect(s.hasBombType('xyz' as never)).toBe(false);
   });
 
-  it('JSON quebrado ou do tipo errado não derruba o jogo', async () => {
+  it('broken JSON or the wrong type does not crash the game', async () => {
     installLocalStorage({ bombroo_owned: '{nao e json', bombroo_stages_completed: '"oi"', bombroo_forms: '42', bombroo_arena_wins: '{"a":1}' });
     const s = await import('../src/storage');
     expect(s.hasBombType('normal')).toBe(true);
@@ -108,38 +108,38 @@ describe('storage (dados inválidos)', () => {
     expect(s.knowsForm('fire')).toBe(true);
   });
 
-  it('fases salvas: só inteiros positivos, sem repetir', async () => {
+  it('saved stages: only positive integers, without repeats', async () => {
     const { cleanStageList, cleanStrings } = await import('../src/storage');
     expect(cleanStageList([1, 1, 2.5, -3, '4', 5, 99999])).toEqual([1, 5]);
     expect(cleanStrings(['a', 'b', 'a', 3], ['a'])).toEqual(['a']);
   });
 });
 
-describe('storage: versão do save e importação sem efeitos colaterais', () => {
+describe('storage: save version and side-effect-free import', () => {
   beforeEach(() => { vi.resetModules(); });
 
-  it('importar o módulo não lê nem grava nada', async () => {
+  it('importing the module reads and writes nothing', async () => {
     installLocalStorage();
     await import('../src/storage');
     expect(localStorage.getItem('bombroo_save_version')).toBeNull();
     expect(localStorage.getItem('bombroo_stages_schema')).toBeNull();
   });
 
-  it('o primeiro uso carimba a versão do save', async () => {
+  it('the first use stamps the save version', async () => {
     installLocalStorage();
     const s = await import('../src/storage');
     s.hasBombType('normal');
     expect(JSON.parse(localStorage.getItem('bombroo_save_version')!)).toBe(s.SAVE_VERSION);
   });
 
-  it('um save de versão mais nova não é rebaixado', async () => {
+  it('a save from a newer version is not downgraded', async () => {
     installLocalStorage({ bombroo_save_version: '99', bombroo_owned: '["normal","mega"]' });
     const s = await import('../src/storage');
     expect(s.hasBombType('mega')).toBe(true);
     expect(JSON.parse(localStorage.getItem('bombroo_save_version')!)).toBe(99);
   });
 
-  it('resetSaveCache faz ler o localStorage de novo', async () => {
+  it('resetSaveCache makes it read localStorage again', async () => {
     installLocalStorage();
     const s = await import('../src/storage');
     expect(s.hasBombType('mega')).toBe(false);

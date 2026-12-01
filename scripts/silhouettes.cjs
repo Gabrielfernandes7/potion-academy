@@ -1,10 +1,10 @@
-// Legibilidade dos personagens a 40 px (issue #34): abre o catálogo de sprites num navegador e confere duas coisas.
-//   1. SILHUETA: dois chefes (ou dois inimigos) não podem ter a mesma forma. Compara a máscara de opacidade de cada par
-//      (interseção sobre união, IoU) no mesmo quadro de 40 px; acima do limite, os dois se confundem.
-//   2. CONTORNO: sobre cada chão do jogo, a borda de cada criatura precisa de contraste (razão WCAG) com ele; se a
-//      borda some no chão, a criatura some junto (o caso do fantasma pálido sobre o chão claro).
-// Roda com `npm run silhouettes` (o servidor de dev sobe sozinho; URL e CHROME/PW como no smoke). Sai com 1 se falhar.
-// Com `--sheet`, grava a folha de silhuetas em escala de cinza em silhuetas.png (para olhar a olho nu).
+// Character readability at 40 px (issue #34): opens the sprite catalog in a browser and checks two things.
+//   1. SILHOUETTE: two bosses (or two enemies) cannot have the same shape. Compares the opacity mask of each pair
+//      (intersection over union, IoU) in the same 40 px frame; above the limit, the two get confused.
+//   2. OUTLINE: on each game floor, the border of each creature needs contrast (WCAG ratio) with it; if the
+//      border disappears on the floor, the creature disappears with it (the case of the pale ghost on the light floor).
+// Runs with `npm run silhouettes` (the dev server starts on its own; URL and CHROME/PW as in smoke). Exits with 1 on failure.
+// With `--sheet`, writes the grayscale silhouette sheet to silhuetas.png (to look at with the naked eye).
 const { spawn } = require('node:child_process');
 const { chromium } = require(process.env.PW || 'playwright');
 
@@ -21,14 +21,14 @@ async function ensureServer() {
   throw new Error('o servidor de dev não subiu');
 }
 
-// Limites (ajustados depois de medir o jogo; veja docs/09-sprites.md)
-// A silhueta é uma guarda contra regressão, não uma prova: a sobreposição (IoU) de duas máscaras no mesmo quadro
-// é grosseira (silhuetas redondas, como a gosma e a toupeira, se sobrepõem muito e se distinguem pela cor). Medido
-// em 2026-11-18: pior par de chefes 0.74, pior de inimigos 0.82. Acima do AVISO só avisa; acima do LIMITE falha.
+// Limits (tuned after measuring the game; see docs/09-sprites.md)
+// The silhouette is a guard against regressions, not a proof: the overlap (IoU) of two masks in the same frame
+// is coarse (round silhouettes, like the slime and the mole, overlap a lot and are told apart by color). Measured
+// on 2026-11-18: worst boss pair 0.74, worst enemy pair 0.82. Above the WARNING it only warns; above the LIMIT it fails.
 const WARN_IOU = 0.72;
 const MAX_IOU = { chefes: 0.8, inimigos: 0.85 };
-const MIN_EDGE_RATIO = 1.6; // razão de contraste mínima entre a borda e o chão
-const MIN_EDGE_SHARE = 0.3; // pelo menos esta parte da borda precisa passar
+const MIN_EDGE_RATIO = 1.6; // minimum contrast ratio between the border and the floor
+const MIN_EDGE_SHARE = 0.3; // at least this share of the border must pass
 
 const BOSSES = ['witch_idle_0', 'mandrake_idle_0', 'chimera_idle_0', 'lion_idle_0', 'ouro_idle_0'];
 const FLOORS = ['floor1', 'floor2', 'g_floor1', 'g_floor2'];
@@ -56,7 +56,7 @@ const FLOORS = ['floor1', 'floor2', 'g_floor1', 'g_floor2'];
     const ratio = (a, b) => { const [hi, lo] = a > b ? [a, b] : [b, a]; return (hi + 0.05) / (lo + 0.05); };
     const mask = p => { const m = new Uint8Array(p.w * p.h); for (let i = 0; i < m.length; i++) m[i] = p.d[i * 4 + 3] >= 128 ? 1 : 0; return m; };
     const iou = (a, b) => { let i = 0, u = 0; for (let k = 0; k < a.length; k++) { if (a[k] && b[k]) i++; if (a[k] || b[k]) u++; } return u ? i / u : 0; };
-    // o chão: média da cor opaca da textura
+    // the floor: average opaque color of the texture
     const floorLum = {};
     for (const key of FLOORS) {
       const p = pixels(key); if (!p) continue;
@@ -74,7 +74,7 @@ const FLOORS = ['floor1', 'floor2', 'g_floor1', 'g_floor2'];
         if (cache[ok[i]].m.length === cache[ok[j]].m.length) out.pairs.push({ group: name, a: ok[i], b: ok[j], iou: iou(cache[ok[i]].m, cache[ok[j]].m) });
       }
     }
-    // borda: pixel opaco com algum vizinho transparente (ou na margem do quadro)
+    // border: an opaque pixel with some transparent neighbour (or on the frame edge)
     for (const k of [...BOSSES, ...enemies]) {
       const c = cache[k]; if (!c) continue;
       const { w, h, d } = c.p;
@@ -89,7 +89,7 @@ const FLOORS = ['floor1', 'floor2', 'g_floor1', 'g_floor2'];
       out.edges.push({ key: k, share });
     }
     if (sheet) {
-      // folha em escala de cinza: cada silhueta em preto sobre branco, 40 px (ampliada 3x para olhar)
+      // grayscale sheet: each silhouette in black on white, 40 px (scaled 3x to look at)
       const keys = [...BOSSES, ...enemies].filter(k => cache[k]);
       const cell = 50 * 3, cols = 8, rows = Math.ceil(keys.length / cols);
       const cv = document.createElement('canvas'); cv.width = cols * cell; cv.height = rows * (cell + 14);

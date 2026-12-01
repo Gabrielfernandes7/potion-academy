@@ -1,6 +1,6 @@
 # Ideias para Potion Academy (só o que falta)
 
-> A direção da história (fome, Belladona com razão, Roo nascida de uma bolha, o evangelho vivido como serviço aos pobres, às viúvas e aos órfãos) já foi decidida: veja `12-historia.md`, `/history.html` e `/livro.html`.
+> A direção da história (fome, Belladona com razão, Roo nascida de uma bolha, o evangelho vivido como serviço aos pobres, às viúvas e aos órfãos) já foi decidida: veja `12-historia.md`, `/history.html` e `/book.html`.
 >
 > Documento de trabalho. Nada aqui é regra ainda: cada escolha, ao ser aprovada, vai para `06-decisoes.md`. **Podado em 2026-11-15:** saíram as ideias que já estão no jogo (lista abaixo), para este arquivo mostrar só o que resta.
 

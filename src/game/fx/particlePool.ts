@@ -1,6 +1,6 @@
-// Partículas compartilhadas. Criar um emissor por efeito (um por casa atingida de uma explosão, um por golpe, um por
-// poeira) enchia o quadro de objetos novos, temporizadores e coleta de lixo: era o que travava nas explosões, sobretudo
-// no celular. Aqui há um emissor por tipo de efeito, criado na primeira vez e reaproveitado: cada efeito é só um
+// Shared particles. Creating an emitter per effect (one per tile hit by an explosion, one per hit, one per
+// dust puff) filled the frame with new objects, timers and garbage collection: that is what stuttered during explosions, especially
+// on phones. Here there is one emitter per effect type, created the first time and reused: each effect is just an
 // `explode(contagem, x, y)` nele.
 import Phaser from 'phaser';
 
@@ -13,7 +13,7 @@ export class ParticlePool {
 
   constructor(private readonly scene: Phaser.Scene) {}
 
-  /** Solta `count` partículas em (x, y). `key` identifica o efeito: a configuração só vale na primeira vez. */
+  /** Emits `count` particles at (x, y). `key` identifies the effect: the configuration only applies the first time. */
   burst(key: string, texture: string, config: EmitterConfig, x: number, y: number, count: number, depth = 10): void {
     let e = this.emitters.get(key);
     if (!e || !e.scene) {
@@ -23,13 +23,13 @@ export class ParticlePool {
     e.explode(count, x, y);
   }
 
-  /** Quantos emissores existem agora (para os testes e para olhar vazamentos). */
+  /** How many emitters exist now (for the tests and to watch for leaks). */
   get size(): number {
     return this.emitters.size;
   }
 }
 
-/** O conjunto de partículas da cena (criado na primeira vez e descartado quando a cena encerra). */
+/** The scene's particle set (created the first time and discarded when the scene shuts down). */
 export function fxPool(scene: Phaser.Scene): ParticlePool {
   let pool = pools.get(scene);
   if (!pool) {

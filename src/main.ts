@@ -1,5 +1,5 @@
-// Ponto de entrada: liga os botões de DOM ao jogo.
-import './canvasGuard'; // primeiro de todos: sem leitura de pixels, o Phaser cai ao carregar (ver canvasGuard.ts)
+// Entry point: binds the DOM buttons to the game.
+import './canvasGuard'; // first of all: without pixel reads, Phaser crashes on load (see canvasGuard.ts)
 import '@fontsource/cinzel/600.css';
 import '@fontsource/cinzel/700.css';
 import '@fontsource/nunito/400.css';
@@ -26,7 +26,7 @@ function setupLayout(): void {
   const root = document.documentElement;
   root.style.setProperty('--canvas-w', String(CANVAS.width));
   root.style.setProperty('--canvas-h', String(CANVAS.height));
-  // controles de toque em telas de toque (ou com ?touch na URL, para testar no desktop)
+  // touch controls on touch screens (or with ?touch in the URL, to test on desktop)
   const forced = new URLSearchParams(location.search).has('touch');
   if (forced || window.matchMedia('(pointer: coarse)').matches) {
     document.body.classList.add('touch-on');
@@ -34,7 +34,7 @@ function setupLayout(): void {
   touch.bind(document);
 }
 
-// Estado da escolha de áudio da jogadora (preferências), separado do que está tocando agora.
+// State of the player's audio choice (preferences), separate from what is playing right now.
 const prefs = loadAudioPrefs();
 audio.setMusicVolume(prefs.musicVolume);
 audio.setSfxVolume(prefs.sfxVolume);
@@ -54,8 +54,8 @@ function setSfxButton(on: boolean): void {
   setChip('sfx-btn', 'EFEITOS', on);
 }
 
-// Liga ou desliga a música. Ligar fora de uma partida só marca a preferência:
-// a faixa começa quando a partida começar.
+// Turns music on or off. Turning it on outside a match only records the preference:
+// the track starts when the match starts.
 function applyMusicPref(on: boolean): void {
   prefs.music = on;
   saveAudioPrefs(prefs);
@@ -75,36 +75,36 @@ function applySfxPref(on: boolean): void {
   setSfxButton(on);
 }
 
-// O primeiro clique em "JOGAR"/"COMEÇAR" libera o áudio (exigência dos navegadores).
+// The first click on "JOGAR"/"COMEÇAR" unlocks audio (a browser requirement).
 function play(): void {
-  audio.unlock(); // o primeiro clique libera o áudio do navegador
+  audio.unlock(); // the first click unlocks the browser's audio
   audio.sfx = prefs.sfx;
-  audio.enabled = prefs.music; // a música começa quando a partida inicia (Main.init sorteia a faixa)
+  audio.enabled = prefs.music; // music starts when the match begins (Main.init picks the track)
   setMusicButton(prefs.music);
   void startGame();
 }
 
-// Mostra o nome da faixa que está tocando ao lado do botão de som.
+// Shows the name of the playing track next to the sound button.
 function bindTrackName(): void {
   const label = byId('track-name');
   audio.onTrackChange = name => {
     label.textContent = name ?? '';
     label.classList.remove('fresh');
     if (name) {
-      void label.offsetWidth; // reinicia a animação de entrada
+      void label.offsetWidth; // restarts the entrance animation
       label.classList.add('fresh');
     }
   };
 }
 
 function bindButtons(): void {
-  // o botão de som sempre reflete se a música está tocando de fato
-  // o botão mostra a preferência da jogadora, não o estado momentâneo (a música para entre fases)
+  // the sound button always reflects whether music is actually playing
+  // the button shows the player's preference, not the momentary state (music stops between stages)
   audio.onPlayingChange = () => setMusicButton(prefs.music);
-  // qualquer toque ou tecla retoma o áudio se o navegador o tiver suspendido
+  // any touch or key resumes audio if the browser suspended it
   const wake = (): void => {
     audio.unlock();
-    // o menu tem música própria: começa no primeiro toque (o navegador só libera o som com um gesto)
+    // the menu has its own music: it starts on the first touch (the browser only allows sound after a gesture)
     if (isMenuVisible() && prefs.music && !audio.playing && !isMusicRoomOpen()) {
       audio.enabled = true;
       audio.playTrack(SCENE_TRACKS.menu);
@@ -112,20 +112,20 @@ function bindButtons(): void {
   };
   document.addEventListener('pointerdown', wake, { passive: true });
   document.addEventListener('keydown', wake);
-  // iOS Safari só libera o áudio em 'touchend' e 'click' (um 'pointerdown' não conta como gesto para o som)
+  // iOS Safari only unlocks audio on 'touchend' and 'click' (a 'pointerdown' does not count as a gesture for sound)
   document.addEventListener('touchend', wake, { passive: true });
   document.addEventListener('click', wake, { passive: true });
-  // voltar para a aba: o navegador pode ter suspendido o áudio enquanto estava escondida
+  // coming back to the tab: the browser may have suspended audio while it was hidden
   document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.resumeIfNeeded(); });
 
-  // o manuscrito do alquimista é uma página própria (manuscrito.html), no mesmo molde do livro da história
-  const openManuscript = (): void => { location.assign('/manuscrito.html'); };
+  // the alchemist's manuscript is a page of its own (manuscript.html), in the same mold as the story book
+  const openManuscript = (): void => { location.assign('/manuscript.html'); };
   bindMenuButtons({ play, music: openMusicRoom, map: showMap, arena: openArena, manuscript: openManuscript });
   bindArena();
   bindSaveTransfer();
   byId('music-overlay').addEventListener('keydown', e => { if (e.key === 'Escape') closeMusicRoom(); });
   bindHelp();
-  // botões do topo não ficam com o foco: senão Espaço/Enter no jogo os apertariam de novo
+  // top buttons do not keep focus: otherwise Space/Enter in the game would press them again
   document.addEventListener('click', e => {
     const chip = (e.target as HTMLElement).closest('.chip-btn');
     if (chip instanceof HTMLElement && chip.id !== 'help-btn') chip.blur();
@@ -133,7 +133,7 @@ function bindButtons(): void {
   byId('retry-btn').onclick = () => retryGame();
   byId('menu-btn').onclick = showMenu;
   byId('pause-menu-btn').onclick = showMenu;
-  byId('resume-btn').onclick = () => touch.press('pause'); // consumido pela cena no próximo frame
+  byId('resume-btn').onclick = () => touch.press('pause'); // consumed by the scene on the next frame
 
   bindSettings({
     musicVolume: () => prefs.musicVolume,
@@ -145,7 +145,7 @@ function bindButtons(): void {
   byId('music-btn').onclick = () => applyMusicPref(!prefs.music);
   byId('sfx-btn').onclick = () => applySfxPref(!prefs.sfx);
 
-  // Enter inicia o jogo, mas só enquanto o menu está na tela (na partida, Enter é pausa)
+  // Enter starts the game, but only while the menu is on screen (during a match, Enter is pause)
   window.addEventListener('keydown', e => {
     if (e.key === 'Enter' && isMenuVisible() && !isMusicRoomOpen() && !isArenaOpen()) {
       e.preventDefault();

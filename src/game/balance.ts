@@ -1,8 +1,8 @@
-// Regras de equilíbrio (puras, testáveis). Ver docs/10-equilibrio.md.
+// Balance rules (pure, testable). See docs/10-equilibrio.md.
 import type { BombDef } from '../config';
 
-// "b domina a" quando b é pelo menos tão bom quanto a em tudo e melhor em algo.
-// Uma poção dominada por outra mais barata não teria motivo para existir; os testes impedem isso.
+// "b dominates a" when b is at least as good as a in everything and better in something.
+// A potion dominated by a cheaper one would have no reason to exist; the tests prevent that.
 export function dominates(b: BombDef, a: BombDef): boolean {
   const atLeast =
     b.radius >= a.radius &&
@@ -17,7 +17,7 @@ export function dominates(b: BombDef, a: BombDef): boolean {
   return atLeast && better;
 }
 
-// Casas atingidas por uma explosão em cruz de raio r (sem obstáculos).
+// Tiles hit by a cross explosion of range r (no obstacles).
 export function crossTiles(radius: number): number {
   return 4 * radius + 1;
 }

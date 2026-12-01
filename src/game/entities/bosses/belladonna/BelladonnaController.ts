@@ -1,11 +1,11 @@
 // Belladona, a alquimista rival: habilidades e falas. O resto (vida, fases, tempos, avisos,
-// dano e derrota) vem de BossBase. As regras puras estão em boss.ts e são testadas.
+// damage and defeat) come from BossBase. The pure rules live in boss.ts and are tested.
 //
-// Habilidades (cada uma mostra um aviso no chão antes de acontecer; ver docs/03-mundo.md):
-//   fire  : arremessa uma poção de fogo na casa onde você está; explode em cruz (raio 1).
-//           Furiosa: arremessa duas, uma depois da outra.
-//   rain  : (só furiosa) gotas de água caem em casas ao redor de você.
-//   blink : some e reaparece longe, protegida enquanto está escondida.
+// Abilities (each shows a floor warning before it happens; see docs/03-mundo.md):
+//   fire  : throws a fire potion at the tile you are on; explodes in a cross (range 1).
+//           Furious: throws two, one after the other.
+//   rain  : (furious only) water drops fall on tiles around you.
+//   blink : vanishes and reappears far away, protected while hidden.
 import Phaser from 'phaser';
 import { CONFIG, ELEMENTS, ElementId } from '../../../../config';
 import { damageTo } from '../../damage';
@@ -19,7 +19,6 @@ import {
 } from './rules';
 import { PROFILES } from '../../profiles';
 
-export type { BossHudView } from '../BossBase';
 
 const LIME = 0x9be564;
 
@@ -87,7 +86,7 @@ export class BelladonnaController extends BossBase {
     const targets = rainTargets(this.targetTile(), CONFIG.bossRainDrops, this.isOpen);
     targets.forEach((tile, i) => {
       this.telegraph([tile], 'water', tile);
-      // gota caindo do alto até a casa
+      // a drop falling from above to the tile
       const drop = this.scene.add.image(center(tile.x), center(tile.y) - 110, ELEMENT_POTION_TEXTURE.water)
         .setDepth(13).setScale(0.7).setAlpha(0.9);
       this.scene.tweens.add({

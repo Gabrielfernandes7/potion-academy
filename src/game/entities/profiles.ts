@@ -1,42 +1,42 @@
-// Tabela de personagens: atributo principal, vida, fraquezas, resistências e imunidades.
-// É o único lugar para ajustar o equilíbrio entre elementos e personagens (a regra de cálculo está em damage.ts).
-// Para um personagem novo: acrescente o id em EntityId e uma linha em PROFILES; o teste de
-// tests/entities/damage.test.ts confere a coerência da tabela.
+// Character table: main attribute, life, weaknesses, resistances and immunities.
+// It is the only place to tune the balance between elements and characters (the calculation rule lives in damage.ts).
+// For a new character: add the id to EntityId and a line to PROFILES; the test in
+// tests/entities/damage.test.ts checks the table's consistency.
 import type { DamageProfile } from './damage';
 
 export type EntityId = 'frog' | 'ghost' | 'flower' | 'lantern' | 'clock' | 'mole' | 'owl' | 'slime' | 'sentinel' | 'rat' | 'salamander' | 'belladonna' | 'mandrake' | 'chimera' | 'roo' | 'lion' | 'ouroboros';
 
-// Quem ensina cada regra ao jogador: o sapo (água, terra), o fantasma (água benta), a flor (fogo)...
+// Who teaches each rule to the player: the frog (water, earth), the ghost (holy water), the flower (fire)...
 export const PROFILES: Record<EntityId, DamageProfile> = {
   frog:       { element: 'water', maxHp: 6,  weak: ['earth'],        resist: ['water'],         immune: [] },
   ghost:      { element: 'air',   maxHp: 6,  weak: ['water'],        resist: ['air'],           immune: ['earth'] },
   flower:     { element: 'earth', maxHp: 10, weak: ['fire'],         resist: ['earth'],         immune: ['water'] },
-  // Lanterna viva: chama de lamparina, a água a apaga; o fogo não a fere.
+  // Living lantern: an oil-lamp flame, water puts it out; fire does not hurt it.
   lantern:    { element: 'fire',  maxHp: 6,  weak: ['water'],        resist: [],                immune: ['fire'] },
-  // Relógio de cobre: autômato de bronze; a água o enferruja, a terra (o que ele é) não o toca.
+  // Copper clock: a bronze automaton; water rusts it, earth (what it is made of) does not touch it.
   clock:      { element: 'earth', maxHp: 10, weak: ['water'],        resist: ['fire'],          immune: ['earth'] },
-  // Toupeira de sal: vive debaixo da terra; o ar a tira do buraco. A terra não a toca.
+  // Salt mole: lives underground; air pulls it out of the hole. Earth does not touch it.
   mole:       { element: 'earth', maxHp: 8,  weak: ['air'],          resist: [],                immune: ['earth'] },
-  // Coruja do scriptorium: ave de ar; a terra a derruba (pesa no ar).
+  // Scriptorium owl: a bird of the air; earth brings it down (weighs it down).
   owl:        { element: 'air',   maxHp: 6,  weak: ['earth'],        resist: ['air'],           immune: [] },
-  // Gosma de mercúrio: o mercúrio que escapou do caldeirão; a terra a prende, o fogo a divide em duas (ver EnemySystem).
+  // Mercury slime: the mercury that escaped the cauldron; earth pins it, fire splits it in two (see EnemySystem).
   slime:      { element: 'water', maxHp: 8,  weak: ['earth'],        resist: [],                immune: ['water'] },
-  // Sentinela de cera: armadura de cera de vela; o fogo a derrete (e muito), a terra a resiste.
+  // Wax sentinel: armor of candle wax; fire melts it (a lot), earth is resisted.
   sentinel:   { element: 'earth', maxHp: 14, weak: ['fire'],         resist: ['earth'],         immune: [] },
-  // Ratinho do celeiro: pequeno e rápido; o fogo o espanta de vez. Não machuca.
+  // Barn rat: small and fast; fire scares it off for good. It does not hurt.
   rat:        { element: 'earth', maxHp: 3,  weak: ['fire'],         resist: [],                immune: [] },
-  // Salamandra do caldeirão: amiga, aquece a Roo. A água a apaga. Não machuca.
+  // Cauldron salamander: a friend, it warms Roo. Water puts it out. It does not hurt.
   salamander: { element: 'fire',  maxHp: 8,  weak: ['water'],        resist: [],                immune: ['fire'] },
   belladonna: { element: 'earth', maxHp: 20, weak: ['fire', 'air'],  resist: ['water', 'earth'], immune: [] },
   mandrake:   { element: 'earth', maxHp: 28, weak: ['fire'],         resist: ['earth', 'water'], immune: [] },
-  // Roo: o fogo é o que mais a machuca (inclusive as poções dela); a água, o que menos. 24 pontos = 6 golpes neutros.
+  // Roo: fire hurts most (including Roo's own potions); water, least. 24 points = 6 neutral hits.
   roo:        { element: 'water', maxHp: 24, weak: ['fire'],         resist: ['water'],        immune: [] },
-  // Leão Verde: o solvente universal, que devora o sol (o ouro). A terra (sal, o que ele já dissolveu) não o toca;
-  // o ar, a quintessência que ele não consegue dissolver, o fere muito; a água o dilui.
+  // Green Lion: the universal solvent, which devours the sun (gold). Earth (salt, which it has already dissolved) does not touch it;
+  // air, the quintessence it cannot dissolve, hurts it a lot; water dilutes it.
   lion:       { element: 'earth', maxHp: 28, weak: ['air'],          resist: ['water'],        immune: ['earth'] },
-  // Ouroboros: a serpente do ciclo. A fraqueza NÃO é fixa: gira pelos quatro elementos (ver bosses/ouroboros/rules.ts);
-  // por isso a tabela fica sem fraqueza nem imunidade e o dano vem da regra do ciclo.
+  // Ouroboros: the serpent of the cycle. The weakness is NOT fixed: it rotates through the four elements (see bosses/ouroboros/rules.ts);
+  // so the table has no weakness or immunity and the damage comes from the cycle rule.
   ouroboros:  { element: 'air',   maxHp: 40, weak: [],               resist: [],                immune: [] },
-  // Quimera de Mercúrio: líquida, a água escorre por ela; a terra a prende. Fogo e ar machucam normal. Vida 28 (era 24): o duelo de chefes mostrou que era a mais frágil.
+  // Mercury Chimera: liquid, water runs off it; earth pins it. Fire and air hurt normally. Life 28 (was 24): the boss duel showed it was the most fragile.
   chimera:    { element: 'water', maxHp: 28, weak: ['earth'],        resist: [],                immune: ['water'] },
 };

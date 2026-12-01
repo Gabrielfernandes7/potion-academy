@@ -1,6 +1,6 @@
-// As transformações da Roo na partida (Phaser): a forma ativa, a habilidade (X), as brasas, as bolhas, o sprite
-// e a luz. As regras puras estão em game/forms/ (testadas); aqui só há desenho, som e ligação com a cena.
-// A MainScene cria um destes em create() e só delega: transform(), useAbility(), update(), boost(), onBlast().
+// Roo's transformations during the match (Phaser): the active form, the ability (X), embers, bubbles, the sprite
+// and the light. The pure rules live in game/forms/ (tested); here there is only drawing, sound and wiring to the scene.
+// MainScene creates one of these in create() and only delegates: transform(), useAbility(), update(), boost(), onBlast().
 import Phaser from 'phaser';
 import { BOMB_ORDER, BOMB_TYPES, CONFIG, ELEMENTS, EMPTY, ElementId } from '../config';
 import type { MainScene } from '../scenes/MainScene';
@@ -25,7 +25,7 @@ import { addRooFormTextures } from '../textures/rooFormTextures';
 const T = CONFIG.tile;
 const center = (n: number): number => n * T + T / 2;
 
-// Cor de cada forma: o aviso de transformação, o clarão da câmera.
+// Color of each form: the transformation notice, the camera flash.
 const FORM_LOOK: Record<FormId, { text: string; flash: [number, number, number] }> = {
   fire: { text: '#ffa94d', flash: [255, 140, 40] },
   water: { text: '#7fd6ff', flash: [90, 190, 255] },
@@ -44,16 +44,16 @@ export class RooFormSystem {
   readonly walls = new SaltWallField();
   readonly puddles = new PuddleField();
   private gusts: Gust[] = [];
-  // Defesa (V): a que está de pé, quanto falta e as casas de sal do círculo (para desfazer junto)
+  // Defense (V): the one that is up, how long is left and the salt tiles of the circle (to undo together)
   private guard: { def: FormDefense; ms: number; walls: Array<{ x: number; y: number }>; healMs: number } | null = null;
-  // Mira da Raiz: o cursor, enquanto a jogadora escolhe onde brotar
+  // Root aim: the cursor, while the player picks where to sprout
   private aim: { x: number; y: number } | null = null;
-  // gráficos que já estão limpos: não são limpos de novo a cada quadro quando não há o que desenhar
+  // graphics that are already clear: not cleared again every frame when there is nothing to draw
   private readonly drawn = new Set<Phaser.GameObjects.Graphics>();
-  private burrowMs = 0; // tempo que falta debaixo da terra (Roo Terra, Raiz)
-  private lessonHits = new Map<LessonForm, number>(); // golpes da poção de cada lição, nesta partida
+  private burrowMs = 0; // time left underground (Earth Roo, Root)
+  private lessonHits = new Map<LessonForm, number>(); // hits of each lesson's potion, in this match
   private bubbles: Bubble[] = [];
-  private clockMs = 0; // relógio do jogo (não anda na pausa): as brasas e as bolhas contam o tempo por ele
+  private clockMs = 0; // game clock (does not run while paused): embers and bubbles count time with it
   private tremor = 0;
   private tremorMs = 0;
   private applied = false;
@@ -80,7 +80,7 @@ export class RooFormSystem {
 
   // ---------- leitura ----------
 
-  /** O perfil de dano da Roo agora (muda com a forma e o degrau). */
+  /** Roo's damage profile right now (changes with the form and the stage). */
   profile(): DamageProfile {
     return profileOf(this.form.id, this.form.stage);
   }
@@ -89,17 +89,17 @@ export class RooFormSystem {
     return { ...formView(this.form), guarding: !!this.guard };
   }
 
-  /** Bônus das poções do elemento da forma para as explosões da Roo (poção e Labareda). */
+  /** Bonus for potions of the form's element on Roo's explosions (potion and Blaze). */
   boost(base: number, element: ElementId): number {
     return boostedDamage(this.form.id, base, element, this.form.stage);
   }
 
-  /** Arena: a Roo luta transformada, no auge, sem tempo para acabar (a poção da forma já vem na mão). */
+  /** Arena: Roo fights transformed, at peak, with no time limit (the form's potion is already in hand). */
   pinForm(id: FormId): void {
     const s = this.scene;
     const def = FORMS[id];
     this.form.pin(id);
-    addRooFormTextures(s, { forms: [id] }); // a Arena começa transformada: os quadros precisam existir já
+    addRooFormTextures(s, { forms: [id] }); // the Arena starts transformed: the frames must already exist
     const potion = BOMB_ORDER.find(p => BOMB_TYPES[p].element === def.element);
     if (potion) s.bombType = potion;
     this.syncFormElement();
@@ -109,8 +109,8 @@ export class RooFormSystem {
     s.updateHud();
   }
 
-  // Prepara um gráfico para o quadro: se há o que desenhar, limpa e devolve true; se não há, limpa só uma vez (a que
-  // apaga o desenho do quadro anterior) e devolve false. Limpar e redesenhar tudo a cada quadro pesa no celular.
+  // Prepares a graphics object for the frame: if there is something to draw, clears it and returns true; if not, clears it only once (the one
+  // that erases the previous frame's drawing) and returns false. Clearing and redrawing everything every frame is heavy on phones.
   private beginDraw(g: Phaser.GameObjects.Graphics, active: boolean): boolean {
     if (!active) {
       if (this.drawn.delete(g)) g.clear();
@@ -121,21 +121,21 @@ export class RooFormSystem {
     return true;
   }
 
-  /** O peso e a leveza: quanto o passo da Roo demora (a Terra anda 20% mais devagar, o Ar 20% mais rápido). */
+  /** Weight and lightness: how long Roo's step takes (Earth walks 20% slower, Air 20% faster). */
   walkFactor(): number {
     if (this.form.id === 'earth') return earthWalkFactor(this.form.stage); // o peso
     if (this.form.id === 'air') return airWalkFactor(this.form.stage); // a leveza
     return 1;
   }
 
-  /** Há um muro de sal nesta casa? (a MainScene o consulta em isFree) */
+  /** Is there a salt wall on this tile? (MainScene checks it in isFree) */
   isSaltWall(x: number, y: number): boolean {
     return this.walls.has(x, y, this.clockMs);
   }
 
-  // ---------- lições (a forma é aprendida na jornada: game/learning.ts) ----------
+  // ---------- lessons (the form is learned along the journey: game/learning.ts) ----------
 
-  // As lições não valem na Arena (lá tudo já está liberado).
+  // Lessons do not apply in the Arena (everything is already unlocked there).
   private learning(): boolean {
     return !this.scene.arena;
   }
@@ -146,19 +146,19 @@ export class RooFormSystem {
     const s = this.scene;
     const { gridX, gridY } = s.player;
     const def = FORMS[form];
-    s.floatingText(gridX, gridY - 1, `APRENDEU: ${def.nome.toUpperCase()}`, FORM_LOOK[form].text, 14, 2600);
+    s.floatingText(gridX, gridY - 1, `APRENDEU: ${def.name.toUpperCase()}`, FORM_LOOK[form].text, 14, 2600);
     s.floatingText(gridX, gridY - 2, `T COM A ${BOMB_TYPES[FORM_LESSONS[form].potion].label.toUpperCase()}`, '#f5e6c0', 11, 2600);
     s.play('powerup');
     s.updateHud();
   }
 
-  /** A fase começou (o cartão de entrada fechou): as lições que vêm de graça, como a da Terra antes da Quimera. */
+  /** The stage began (the intro card closed): lessons that come for free, like Earth's before the Chimera. */
   onStageBegin(): void {
     if (!this.learning()) return;
     for (const f of lessonsAtStart(this.scene.stage)) this.teach(f);
   }
 
-  /** Um golpe de poção da Roo atingiu um inimigo: conta para a lição da forma desse elemento. */
+  /** A Roo potion hit an enemy: it counts toward the lesson of that element's form. */
   noteHit(element: ElementId): void {
     if (!this.learning()) return;
     for (const f of lessonsForHit(this.scene.stage, element)) {
@@ -169,11 +169,11 @@ export class RooFormSystem {
     }
   }
 
-  // ---------- ações ----------
+  // ---------- actions ----------
 
   /**
-   * Tecla T: transforma na forma do elemento da poção que a Roo segura (fogo → Roo Fire, água → Roo Água, terra → Roo Terra, ar → Roo Ar).
-   * Enquanto a forma dura, só a poção desse elemento funciona.
+   * T key: transforms into the form of the element of the potion Roo holds (fire → Fire Roo, water → Water Roo, earth → Earth Roo, air → Air Roo).
+   * While the form lasts, only that element's potion works.
    */
   transform(): void {
     const s = this.scene;
@@ -185,7 +185,7 @@ export class RooFormSystem {
       return;
     }
     const def = FORMS[id];
-    addRooFormTextures(s, { forms: [id] }); // garante os quadros da forma (se o boot ainda não os gerou, gera agora)
+    addRooFormTextures(s, { forms: [id] }); // makes sure the form's frames exist (if boot has not generated them yet, generate them now)
     if (!formLearned(id, knowsForm, inArenaLoadout())) {
       s.floatingText(gridX, gridY - 1, 'AINDA NÃO APRENDIDA', '#bfae8a', 12, 1200);
       return;
@@ -196,7 +196,7 @@ export class RooFormSystem {
     }
     this.embers.clear();
     const look = FORM_LOOK[id];
-    s.floatingText(gridX, gridY - 1, `${def.nome.toUpperCase()}!`, look.text, 16, 1200);
+    s.floatingText(gridX, gridY - 1, `${def.name.toUpperCase()}!`, look.text, 16, 1200);
     s.play('transform', def.element);
     s.cameras.main.flash(200, look.flash[0], look.flash[1], look.flash[2]);
     this.transformBurst(id);
@@ -207,7 +207,7 @@ export class RooFormSystem {
     s.updateHud();
   }
 
-  /** X: a habilidade da forma (Labareda, Bolha de sabão, Muro de sal ou Sopro). */
+  /** X: the form's ability (Blaze, Soap Bubble, Salt Wall or Gust). */
   useAbility(): void {
     const s = this.scene;
     const { gridX, gridY, dir } = s.player;
@@ -254,7 +254,7 @@ export class RooFormSystem {
     s.updateHud();
   }
 
-  /** C: a segunda habilidade da forma (Raiz da Terra, Salto de vento do Ar). */
+  /** C: the form's second ability (Earth's Root, Air's Wind Leap). */
   useAbility2(): void {
     const s = this.scene;
     const { gridX, gridY, dir } = s.player;
@@ -287,7 +287,7 @@ export class RooFormSystem {
     s.updateHud();
   }
 
-  // Onda de brasas (fogo) e Poça (água): habilidades de área; só gastam se houver casas onde agir.
+  // Ember Wave (fire) and Puddle (water): area abilities; they only spend if there are tiles to act on.
   private areaAbility(id: 'nova' | 'puddle', from: { x: number; y: number }, dir: { x: number; y: number }, range: number): void {
     const s = this.scene;
     const open = (x: number, y: number): boolean => s.getTile(x, y) === EMPTY && !(x === s.doorX && y === s.doorY && !s.doorOpen);
@@ -301,7 +301,7 @@ export class RooFormSystem {
       return;
     }
     if (id === 'nova') {
-      s.bombSystem.flameBlast(tiles); // fere o que estiver nas casas...
+      s.bombSystem.flameBlast(tiles); // hurts whatever is on the tiles...
       this.embers.ignite(tiles, this.clockMs, this.form.stage); // ...e deixa brasas
       this.puff(s.playerSprite.x, s.playerSprite.y, 0xffa94d);
     } else {
@@ -316,18 +316,18 @@ export class RooFormSystem {
     s.updateHud();
   }
 
-  /** Há poça de água nesta casa? (os inimigos dentro dela andam bem mais devagar) */
+  /** Is there a water puddle on this tile? (enemies inside it walk much slower) */
   inPuddle(x: number, y: number): boolean {
     return this.puddles.has(x, y, this.clockMs);
   }
 
-  // ---------- Raiz: a jogadora escolhe onde brotar ----------
+  // ---------- Root: the player picks where to sprout ----------
 
   isAiming(): boolean {
     return this.aim !== null;
   }
 
-  // Abre a mira: o cursor começa na casa livre mais distante à frente (o antigo comportamento) e as setas o movem.
+  // Opens the aim: the cursor starts on the farthest free tile ahead (the old behavior) and the arrows move it.
   private startAim(): void {
     const s = this.scene;
     const from = { x: s.player.gridX, y: s.player.gridY };
@@ -345,7 +345,7 @@ export class RooFormSystem {
     s.floatingText(from.x, from.y - 1, 'ESCOLHA ONDE BROTAR (C)', FORM_LOOK.earth.text, 11, 1400);
   }
 
-  /** A mira recebe as setas (um passo), o C (confirma) e o X ou V (cancelam). */
+  /** The aim takes the arrows (one step), C (confirms) and X or V (cancel). */
   aimInput(step: { x: number; y: number }, confirm: boolean, cancel: boolean): void {
     const s = this.scene;
     if (!this.aim) return;
@@ -373,12 +373,12 @@ export class RooFormSystem {
 
   // ---------- Defesa (V) ----------
 
-  /** O dano que a Roo leva com a defesa de pé (cortado pela metade); sem defesa, o dano inteiro. */
+  /** The damage Roo takes with the defense up (halved); without defense, the full damage. */
   reduceDamage(damage: number): number {
     return guardedDamage(damage, !!this.guard, this.guard?.def.reduce);
   }
 
-  /** V: levanta a defesa da forma; com ela de pé, desfaz. */
+  /** V: raises the form's defense; while it is up, lowers it. */
   useDefense(): void {
     const s = this.scene;
     const { gridX, gridY } = s.player;
@@ -400,7 +400,7 @@ export class RooFormSystem {
     this.guard = { def, ms: def.guardMs, walls: [], healMs: 0 };
     const me = { x: gridX, y: gridY };
     const ring = ringNeighbors(me);
-    s.floatingText(gridX, gridY - 1, def.nome.toUpperCase(), FORM_LOOK[this.form.id ?? 'fire'].text, 12, 1000);
+    s.floatingText(gridX, gridY - 1, def.name.toUpperCase(), FORM_LOOK[this.form.id ?? 'fire'].text, 12, 1000);
     switch (def.id) {
       case 'embers': {
         const open = ring.filter(n => s.getTile(n.x, n.y) === EMPTY);
@@ -412,7 +412,7 @@ export class RooFormSystem {
         s.play('bubble');
         break;
       case 'salt-ring': {
-        // empurra o que estava ao redor e levanta o muro nas casas que ficaram livres
+        // pushes what was around and raises the wall on the tiles that became free
         for (const n of ring) this.pushAt(n.x, n.y, n.dir, RING_PUSH_STEPS, 0);
         const free = ring.filter(n => this.canRaiseWall(n.x, n.y));
         this.walls.raise(free, this.clockMs, this.form.stage);
@@ -430,7 +430,7 @@ export class RooFormSystem {
     s.updateHud();
   }
 
-  // Termina a defesa: o muro do círculo cai e o efeito some.
+  // Ends the defense: the circle's wall falls and the effect disappears.
   private endGuard(): void {
     if (!this.guard) return;
     this.walls.remove(this.guard.walls);
@@ -439,7 +439,7 @@ export class RooFormSystem {
     this.scene.updateHud();
   }
 
-  // Empurra o que está numa casa (inimigo comum, poção) `steps` casas na direção; chefes e flores ficam.
+  // Pushes whatever is on a tile (common enemy, potion) `steps` tiles in the direction; bosses and flowers stay.
   private pushAt(x: number, y: number, dir: { x: number; y: number }, steps: number, stunMs: number): void {
     const s = this.scene;
     for (const e of s.enemySystem.enemies) {
@@ -466,7 +466,7 @@ export class RooFormSystem {
     e.moveT = 0;
     e.gridX = to.x;
     e.gridY = to.y;
-    e.moveTimer += stunMs; // atordoado: demora a andar de novo
+    e.moveTimer += stunMs; // stunned: takes a while to walk again
     s.floatingText(to.x, to.y, 'AFASTADO!', '#e3f0fa', 11, 700);
   }
 
@@ -481,7 +481,7 @@ export class RooFormSystem {
     s.tweenSpriteTo(b.sprite, to.x, to.y, 220, 'Sine.easeOut');
   }
 
-  // Uma casa onde a Roo pode pousar ou brotar: chão livre, sem poção, inimigo, chefe, muro de sal e sem a porta fechada.
+  // A tile where Roo can land or sprout: free floor, no potion, enemy, boss, salt wall, and not the closed door.
   private canLand(x: number, y: number): boolean {
     const s = this.scene;
     if (s.getTile(x, y) !== EMPTY || s.hasBomb(x, y) || this.isSaltWall(x, y)) return false;
@@ -490,7 +490,7 @@ export class RooFormSystem {
     return !(s.boss && !s.boss.defeated && s.boss.gridX === x && s.boss.gridY === y);
   }
 
-  // Raiz: a Roo afunda, viaja por baixo da terra (invisível, invulnerável) e brota na casa de destino.
+  // Root: Roo sinks, travels underground (invisible, invulnerable) and sprouts on the target tile.
   private burrow(to: { x: number; y: number }): void {
     const s = this.scene;
     this.burrowMs = ROOT_MS;
@@ -502,7 +502,7 @@ export class RooFormSystem {
     s.floatingText(to.x, to.y, 'RAIZ', FORM_LOOK.earth.text, 11, 500);
   }
 
-  // Ao brotar: a terra racha nas casas vizinhas e fere o que estiver nelas (com a tabela de dano de terra).
+  // On sprouting: the earth cracks on the neighbouring tiles and hurts whatever is on them (with the earth damage table).
   private emerge(): void {
     const s = this.scene;
     s.playerSprite.setVisible(true);
@@ -512,7 +512,7 @@ export class RooFormSystem {
     s.cameras.main.shake(80, 0.004);
   }
 
-  // Salto de vento: um pulo curto e rápido por cima de tudo que não é parede; invulnerável durante o pulo.
+  // Wind Leap: a short, fast jump over anything that is not a wall; invulnerable during the jump.
   private leap(to: { x: number; y: number }): void {
     const s = this.scene;
     s.player.invulnerable = Math.max(s.player.invulnerable, LEAP_MS + 60);
@@ -522,8 +522,8 @@ export class RooFormSystem {
     s.play('gust');
   }
 
-  // A transformação deixou de ser um corte seco: um círculo alquímico se abre sob os pés, o corpo vira um clarão branco e o
-  // elemento estoura (fogo: brasas que sobem; água: gotas; terra: cascalho; ar: sopro). Dura cerca de meio segundo.
+  // The transformation is no longer a hard cut: an alchemical circle opens under the feet, the body becomes a white flash and the
+  // element bursts (fire: rising embers; water: drops; earth: gravel; air: a gust). It lasts about half a second.
   private transformBurst(id: FormId): void {
     const s = this.scene;
     const el = FORMS[id].element;
@@ -531,7 +531,7 @@ export class RooFormSystem {
     const y = s.playerSprite.y;
     const ring = s.add.image(x, y + 12, `fx_circle_${el}`).setDepth(5).setAlpha(0.95).setScale(0.45);
     s.tweens.add({ targets: ring, scale: 1.7, alpha: 0, duration: 520, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
-    s.playerSprite.setTintFill(0xffffff); // o clarão: a forma nova aparece logo depois
+    s.playerSprite.setTintFill(0xffffff); // the flash: the new form appears right after
     s.time.delayedCall(90, () => { if (s.playerSprite?.active) s.playerSprite.clearTint(); });
     const color = ELEMENTS[el].color;
     const fx = fxPool(s);
@@ -543,7 +543,7 @@ export class RooFormSystem {
     }, x, y, 14, 12);
   }
 
-  // A forma acaba: o corpo pisca em branco e o elemento vira fumaça (antes, um corte seco).
+  // The form ends: the body blinks white and the element turns to smoke (before, a hard cut).
   private endBurst(id: FormId): void {
     const s = this.scene;
     s.playerSprite.setAlpha(1);
@@ -552,7 +552,7 @@ export class RooFormSystem {
     this.puff(s.playerSprite.x, s.playerSprite.y, ELEMENTS[FORMS[id].element].color);
   }
 
-  // Um sopro de poeira ou vento na cor dada.
+  // A puff of dust or wind in the given color.
   private puff(x: number, y: number, color: number): void {
     const s = this.scene;
     fxPool(s).burst(`puff:${color}`, 'menu_puff', {
@@ -561,7 +561,7 @@ export class RooFormSystem {
     }, x, y, 8, 12);
   }
 
-  // O muro só nasce em casa livre: chão vazio, sem poção, sem a porta, sem inimigo, sem chefe e sem a Roo.
+  // The wall only appears on a free tile: empty floor, no potion, no door, no enemy, no boss and not Roo.
   private canRaiseWall(x: number, y: number): boolean {
     const s = this.scene;
     if (s.getTile(x, y) !== EMPTY || s.hasBomb(x, y)) return false;
@@ -573,7 +573,7 @@ export class RooFormSystem {
     return !(s.boss && !s.boss.defeated && s.boss.gridX === x && s.boss.gridY === y);
   }
 
-  // O Sopro: cada inimigo comum da linha é empurrado para a frente, até onde o caminho deixar. Flores e chefes ficam.
+  // The Gust: each common enemy on the line is pushed forward, as far as the path allows. Flowers and bosses stay.
   private blow(tiles: Array<{ x: number; y: number }>, dir: { x: number; y: number }): void {
     const s = this.scene;
     this.gusts.push({ tiles, dir, t: 0 });
@@ -584,7 +584,7 @@ export class RooFormSystem {
     if (boss && !boss.defeated && tiles.some(t => t.x === boss.gridX && t.y === boss.gridY)) s.floatingText(boss.gridX, boss.gridY, 'IMUNE', '#c5e1a5');
     const enemies = s.enemySystem.enemies
       .filter(e => e.alive && !ENEMY_TYPES[e.kind].rooted && tiles.some(t => t.x === e.gridX && t.y === e.gridY))
-      // os de mais longe primeiro: abrem caminho para os de trás
+      // the farthest ones first: they clear the way for the ones behind
       .sort((a, b) => ((b.gridX - a.gridX) * dir.x + (b.gridY - a.gridY) * dir.y));
     for (const e of enemies) {
       const canEnter = (x: number, y: number): boolean => {
@@ -601,10 +601,10 @@ export class RooFormSystem {
       e.moveT = 0;
       e.gridX = to.x;
       e.gridY = to.y;
-      e.moveTimer += gustStunMs(this.form.stage); // atordoado: demora a andar de novo
+      e.moveTimer += gustStunMs(this.form.stage); // stunned: takes a while to walk again
       s.floatingText(to.x, to.y, 'SOPRO!', '#e3f0fa', 11, 700);
     }
-    // as poções do chão também deslizam (e podem ser postas contra um alvo)
+    // potions on the floor slide too (and can be pushed against a target)
     const bombs = s.bombSystem.bombs
       .filter(b => !b.detonated && tiles.some(t => t.x === b.gridX && t.y === b.gridY))
       .sort((a, b) => ((b.gridX - a.gridX) * dir.x + (b.gridY - a.gridY) * dir.y));
@@ -619,7 +619,7 @@ export class RooFormSystem {
     }
   }
 
-  /** Uma explosão da Roo: o fogo acende brasas (só na forma de fogo); a água apaga as brasas. */
+  /** A Roo explosion: fire lights embers (only in fire form); water puts the embers out. */
   onBlast(tiles: Array<{ x: number; y: number }>, element: ElementId): void {
     const s = this.scene;
     if (element === 'fire' && this.form.id === 'fire') this.embers.ignite(tiles, this.clockMs, this.form.stage);
@@ -629,13 +629,13 @@ export class RooFormSystem {
     }
   }
 
-  /** A bolha de um inimigo preso estourou (ou a bolha chegou ao fim): estalo e respingo. */
+  /** A trapped enemy's bubble popped (or the bubble ran out): a snap and a splash. */
   pop(px: number, py: number): void {
     hitFx(this.scene, px, py, 'water');
     this.scene.play('pop');
   }
 
-  // ---------- por quadro ----------
+  // ---------- per frame ----------
 
   update(delta: number): void {
     const s = this.scene;
@@ -658,13 +658,13 @@ export class RooFormSystem {
       setAbilityLabel(NO_FORM_LABEL);
     }
     this.syncFormElement();
-    // as brasas queimam inimigos comuns que pisam nelas
+    // embers burn common enemies that step on them
     for (const enemy of [...s.enemySystem.enemies]) {
       if (enemy.alive && this.embers.lit(enemy.gridX, enemy.gridY, this.clockMs)) s.enemySystem.burnEnemy(enemy);
     }
     this.updateBubbles(delta);
     this.applyTexture();
-    if (this.form.active && this.form.stage === 1 && s.player.invulnerable <= 0) s.playerSprite.setAlpha(Math.floor(this.clockMs / 200) % 2 ? 0.55 : 1); // a forma está acabando
+    if (this.form.active && this.form.stage === 1 && s.player.invulnerable <= 0) s.playerSprite.setAlpha(Math.floor(this.clockMs / 200) % 2 ? 0.55 : 1); // the form is running out
     this.drawEmbers();
     this.drawBubbles();
     this.drawWalls();
@@ -672,13 +672,13 @@ export class RooFormSystem {
     this.drawGusts(delta);
     this.updateGuard(delta);
     this.drawAim();
-    this.updateBurrow(delta); // depois do vento: os dois dividem o mesmo gráfico
-    // Névoa: a luz de chama abre mais (+0,5 casa por degrau); a visão de cima do ar a dissipa de vez
+    this.updateBurrow(delta); // after the wind: both share the same graphics
+    // Fog: the flame light opens wider (+0.5 tile per stage); air's view from above clears it completely
     if (s.fog && s.def.fog) {
       const sees = this.form.id === 'air' && airSeesThroughFog(this.form.stage);
       s.fog.setRadius(sees ? AIR_SIGHT_RADIUS : s.def.fog.radius + (this.form.id === 'fire' ? fireLight(this.form.stage) : 0));
     }
-    // a HUD só é reenviada quando algo muda, e a cada 100 ms enquanto a barra anda
+    // the HUD is only re-sent when something changes, and every 100 ms while the bar moves
     this.hudMs += delta;
     const changed = was.stage !== this.form.stage || was.active !== this.form.active || was.ability !== this.form.abilityReady;
     if (changed || ((this.form.active || this.form.cooldownMs > 0) && this.hudMs >= 100)) {
@@ -691,8 +691,8 @@ export class RooFormSystem {
     setFormElement(this.form.formElement);
   }
 
-  // Troca o quadro da Roo pelo da forma do degrau atual (mesma direção e quadro de caminhada), sem mexer na
-  // animação: o corpo anda como sempre e o efeito vibra por cima.
+  // Swaps Roo's frame for the one of the current stage's form (same direction and walk frame), without touching the
+  // animation: the body walks as usual and the effect vibrates on top.
   private applyTexture(): void {
     const sprite = this.scene.playerSprite;
     const id = this.form.id;
@@ -708,7 +708,7 @@ export class RooFormSystem {
     }
   }
 
-  // A defesa de pé: conta o tempo, desenha o efeito da forma em volta da Roo e cai ao acabar (ou se a forma acabar).
+  // The defense that is up: counts time, draws the form's effect around Roo and drops when it ends (or if the form ends).
   private updateGuard(delta: number): void {
     const g = this.guardGfx;
     const guard = this.guard;
@@ -719,7 +719,7 @@ export class RooFormSystem {
       return;
     }
     const s = this.scene;
-    // a bolha cura: 1 de vida a cada 0,5 s
+    // the bubble heals: 1 life every 0.5 s
     if (guard.def.id === 'bubble') {
       const tick = bubbleHealTick(guard.healMs, delta);
       guard.healMs = tick.accMs;
@@ -731,10 +731,10 @@ export class RooFormSystem {
     }
     const x = s.playerSprite.x;
     const y = s.playerSprite.y - 2;
-    if (guard.ms < 600 && Math.floor(this.clockMs / 90) % 2 === 0) return; // pisca quando está acabando
+    if (guard.ms < 600 && Math.floor(this.clockMs / 90) % 2 === 0) return; // blinks when running out
     switch (guard.def.id) {
       case 'bubble':
-        this.drawBubble(g, x, y, 24); // a bolha iridescente da Roo Água, grande em volta dela
+        this.drawBubble(g, x, y, 24); // Water Roo's iridescent bubble, big around Roo
         break;
       case 'embers': {
         const phase = Math.floor(this.clockMs / 120);
@@ -759,7 +759,7 @@ export class RooFormSystem {
     }
   }
 
-  // A mira da Raiz: as casas onde a Roo pode brotar em verde-claro, o cursor com borda forte.
+  // The Root aim: the tiles where Roo can sprout in light green, the cursor with a strong border.
   private drawAim(): void {
     const g = this.aimGfx;
     const a = this.aim;
@@ -776,7 +776,7 @@ export class RooFormSystem {
     g.lineStyle(3, ok ? 0xf5e6c0 : 0xff8a80, 1).strokeRect(a.x * T + 2, a.y * T + 2, T - 4, T - 4);
   }
 
-  // Debaixo da terra: um monte de terra marca por onde a Roo passa; ao fim ela brota.
+  // Underground: a mound of earth marks where Roo passes; at the end Roo sprouts.
   private updateBurrow(delta: number): void {
     if (this.burrowMs <= 0) return;
     this.burrowMs -= delta;
@@ -786,7 +786,7 @@ export class RooFormSystem {
       this.emerge();
       return;
     }
-    // o monte de terra anda com a Roo
+    // the mound of earth moves with Roo
     const x = s.playerSprite.x;
     const y = s.playerSprite.y + 8;
     const k = this.gustGfx;
@@ -803,7 +803,7 @@ export class RooFormSystem {
       b.t += delta;
       const { index, done } = bubbleAt(b.path.length, b.t);
       const frac = (b.t / BUBBLE_STEP_MS) - Math.floor(b.t / BUBBLE_STEP_MS);
-      // a bolha "entra" na casa na metade do passo
+      // the bubble "enters" the tile halfway through the step
       const tile = done ? b.path[b.path.length - 1] : (frac >= 0.5 ? b.path[index] : b.path[Math.max(0, index - 1)]);
       const boss = s.boss;
       if (boss && !boss.defeated && boss.gridX === tile.x && boss.gridY === tile.y) {
@@ -834,8 +834,8 @@ export class RooFormSystem {
     return { x: center(pts[k].x) + (center(pts[k + 1].x) - center(pts[k].x)) * f, y: center(pts[k].y) + (center(pts[k + 1].y) - center(pts[k].y)) * f };
   }
 
-  // Bolha de sabão iridescente: miolo quase transparente com películas coloridas que giram devagar, um anel em
-  // 12 trechos de cores diferentes (rosa, amarelo, ciano, violeta, verde) que roda com o tempo, e dois brilhos.
+  // Iridescent soap bubble: an almost transparent core with colored films that slowly turn, a ring in
+  // 12 segments of different colors (pink, yellow, cyan, violet, green) that rotates over time, and two highlights.
   private drawBubble(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number): void {
     const shift = Math.floor(this.clockMs / 130);
     const spin = this.clockMs / 900;
@@ -861,7 +861,7 @@ export class RooFormSystem {
       const p = this.bubblePos(b);
       this.drawBubble(g, p.x, p.y + Math.sin(this.clockMs / 140) * 1.5, 11);
     }
-    // inimigos presos: uma bolha grande em volta, que pulsa e pisca quando está acabando
+    // trapped enemies: a big bubble around them that pulses and blinks when running out
     for (const e of this.scene.enemySystem.enemies) {
       if (!e.alive || e.trapMs <= 0) continue;
       if (e.trapMs < 600 && Math.floor(this.clockMs / 90) % 2 === 0) continue;
@@ -869,9 +869,9 @@ export class RooFormSystem {
     }
   }
 
-  // ---------- muro de sal e sopro ----------
+  // ---------- salt wall and gust ----------
 
-  // O muro: blocos de sal em pixels, com a borda escura; piscam quando estão para cair.
+  // The wall: pixel salt blocks with a dark border; they blink when about to fall.
   private drawWalls(): void {
     const g = this.wallGfx;
     if (!this.beginDraw(g, this.walls.size > 0)) return;
@@ -890,7 +890,7 @@ export class RooFormSystem {
     }
   }
 
-  // A poça: água em pixels, com anéis que se abrem e somem; pisca perto do fim. Fica no gráfico das brasas (por baixo).
+  // The puddle: pixel water, with rings that open and fade; blinks near the end. Lives on the embers' graphics (underneath).
   private drawPuddles(): void {
     const g = this.emberGfx;
     const phase = Math.floor(this.clockMs / 260);
@@ -905,9 +905,9 @@ export class RooFormSystem {
     }
   }
 
-  // O sopro: três fios claros que correm pela linha, em pixels, e somem.
+  // The gust: three light streaks that run along the line, in pixels, and fade.
   private drawGusts(delta: number): void {
-    const g = this.gustGfx; // também leva o monte de terra da Raiz (updateBurrow desenha depois, sem limpar)
+    const g = this.gustGfx; // also carries the Root's mound of earth (updateBurrow draws afterwards, without clearing)
     if (!this.beginDraw(g, this.gusts.length > 0 || this.burrowMs > 0)) return;
     for (const w of [...this.gusts]) {
       w.t += delta;
@@ -929,9 +929,9 @@ export class RooFormSystem {
 
   // ---------- brasas ----------
 
-  // Brasas em xadrez de pixels que alternam entre quadros (sem degradê); piscam quando estão acabando.
+  // Embers in a pixel checkerboard alternating between frames (no gradient); they blink when running out.
   private drawEmbers(): void {
-    const g = this.emberGfx; // também leva as poças (drawPuddles desenha depois, sem limpar)
+    const g = this.emberGfx; // also carries the puddles (drawPuddles draws afterwards, without clearing)
     if (!this.beginDraw(g, this.embers.size > 0 || this.puddles.size > 0)) return;
     const phase = Math.floor(this.clockMs / 180);
     for (const e of this.embers.active(this.clockMs)) {

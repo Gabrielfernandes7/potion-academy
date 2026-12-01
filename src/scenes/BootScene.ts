@@ -1,6 +1,6 @@
-// Gera as texturas procedurais e abre o menu. As texturas das formas da Roo (1536, quatro formas) não seguram a
-// abertura: o menu abre logo e elas são geradas em pedaços, um degrau de uma forma por vez, enquanto o jogador lê o
-// menu. O RooFormSystem garante a forma que vai usar na hora de transformar (`addRooFormTextures` é idempotente), então nunca falta.
+// Generates the procedural textures and opens the menu. The textures of Roo's forms (1536, four forms) do not hold up the
+// opening: the menu opens right away and they are generated in chunks, one stage of one form at a time, while the player reads the
+// menu. RooFormSystem ensures the form it is about to use at transformation time (`addRooFormTextures` is idempotent), so it is never missing.
 import Phaser from 'phaser';
 import { TEXTURES_READY } from '../game/events';
 import { FORM_IDS } from '../game/forms';
@@ -8,7 +8,7 @@ import { generateTextures } from '../textures';
 import { addRooFormTextures } from '../textures/rooFormTextures';
 
 const STAGES = [1, 2, 3, 4];
-const CHUNK_DELAY_MS = 60; // entre um pedaço e o seguinte: dá fôlego ao menu e à música
+const CHUNK_DELAY_MS = 60; // between one chunk and the next: lets the menu and the music breathe
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -19,8 +19,8 @@ export class BootScene extends Phaser.Scene {
     generateTextures(this);
     this.game.events.emit(TEXTURES_READY);
     this.scene.start('Menu');
-    // em segundo plano: uma forma e um degrau por pedaço. Timer do navegador (e não da cena): `scene.start('Menu')` encerra
-    // esta cena, e o gerenciador de texturas é do jogo, então segue valendo
+    // in the background: one form and one stage per chunk. A browser timer (not the scene's): `scene.start('Menu')` ends
+    // this scene, and the texture manager belongs to the game, so it keeps working
     const jobs = FORM_IDS.flatMap(form => STAGES.map(stage => ({ form, stage })));
     let i = 0;
     const next = (): void => {

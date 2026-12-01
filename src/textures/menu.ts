@@ -1,17 +1,17 @@
-// Texturas auxiliares do menu (faísca, bolha, brilho), todas em pixels duros como o resto do jogo.
+// Menu helper textures (spark, bubble, glow), all in hard pixels like the rest of the game.
 import Phaser from 'phaser';
 
 type Gfx = Phaser.GameObjects.Graphics;
 
 export function drawMenuTextures(g: Gfx): void {
-  // faísca: losango pequeno
+  // spark: a small diamond
   g.clear();
   g.fillStyle(0xffffff);
   g.fillTriangle(4, 0, 8, 4, 4, 8);
   g.fillTriangle(4, 0, 0, 4, 4, 8);
   g.generateTexture('menu_spark', 8, 8);
 
-  // bolha: anel de pixels com um brilho
+  // bubble: a ring of pixels with a highlight
   g.clear();
   g.fillStyle(0xffffff, 0.95);
   for (const [x, y] of [[4, 1], [5, 1], [6, 1], [7, 1], [2, 2], [3, 2], [8, 2], [9, 2], [1, 3], [10, 3], [1, 4], [10, 4],
@@ -22,12 +22,12 @@ export function drawMenuTextures(g: Gfx): void {
   g.fillRect(3, 3, 2, 2);
   g.generateTexture('menu_bubble', 12, 12);
 
-  // brilho/fumaça em pixels: 16x16 células de 4 px, em quatro faixas de transparência (sem degradê suave)
+  // glow/smoke in pixels: 16x16 cells of 4 px, in four transparency bands (no smooth gradient)
   g.clear();
-  const bands = [0.1, 0.2, 0.32, 0.45]; // da borda para o centro
+  const bands = [0.1, 0.2, 0.32, 0.45]; // from the edge to the center
   for (let cy = 0; cy < 16; cy++) {
     for (let cx = 0; cx < 16; cx++) {
-      const d = Math.hypot(cx - 7.5, cy - 7.5) / 8; // 0 no centro, 1 na borda
+      const d = Math.hypot(cx - 7.5, cy - 7.5) / 8; // 0 at the center, 1 at the edge
       if (d >= 1) continue;
       const band = Math.min(bands.length - 1, Math.floor((1 - d) * bands.length));
       g.fillStyle(0xffffff, bands[band]);

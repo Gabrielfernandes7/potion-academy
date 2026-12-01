@@ -1,4 +1,4 @@
-/* Catálogo de sprites (sprites.html). Página de apoio ao desenvolvimento. */
+/* Sprite catalog (sprites.html). A development support page. */
 :root { --bg: #0d1714; --panel: #161a18; --edge: #5b4d36; --gold: #d9a441; --text: #e8dcc0; --muted: #bfae8a; }
 * { box-sizing: border-box; }
 body { margin: 0; background: linear-gradient(160deg, #0d1714, #1c1a24 60%, #2a2233); color: var(--text); font-family: 'Nunito', system-ui, sans-serif; }

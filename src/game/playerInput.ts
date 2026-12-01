@@ -1,9 +1,9 @@
-// Escolha do passo da Roo a partir das teclas (regra pura, sem Phaser).
-// A última seta apertada manda; se ela continua segurada, a Roo segue nela; senão vale a primeira segurada.
+// Choosing Roo's step from the keys (pure rule, no Phaser).
+// The last arrow pressed wins; if it is still held, Roo keeps following it; otherwise the first held one counts.
 export interface Dir { x: number; y: number }
 export interface DirFlags { up: boolean; down: boolean; left: boolean; right: boolean }
 
-/** A direção da seta recém-apertada; sem seta nova, mantém a anterior. */
+/** The direction of the just-pressed arrow; with no new arrow, keeps the previous one. */
 export function nextLastDir(last: Dir, just: DirFlags): Dir {
   if (just.up) return { x: 0, y: -1 };
   if (just.down) return { x: 0, y: 1 };
@@ -12,7 +12,7 @@ export function nextLastDir(last: Dir, just: DirFlags): Dir {
   return last;
 }
 
-/** Para onde dar o próximo passo (ou null, se nenhuma seta está segurada). */
+/** Where to take the next step (or null, if no arrow is held). */
 export function chooseMove(last: Dir, held: DirFlags): Dir | null {
   const lastHeld =
     (last.x === 0 && last.y === -1 && held.up) ||

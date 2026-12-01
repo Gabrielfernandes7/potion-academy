@@ -1,5 +1,5 @@
-// Preferências de áudio escolhidas pela jogadora (música e efeitos), guardadas no navegador.
-// São independentes: dá para deixar só os efeitos, só a música, ou nenhum dos dois.
+// Audio preferences chosen by the player (music and effects), stored in the browser.
+// They are independent: you can keep only effects, only music, or neither.
 import { Storage } from '../storage';
 
 export interface AudioPrefs {
@@ -12,7 +12,7 @@ export interface AudioPrefs {
 const KEY = 'bombroo_audio';
 const DEFAULTS: AudioPrefs = { music: true, sfx: true, musicVolume: 1, sfxVolume: 1 };
 
-/** Volume válido: número entre 0 e 1 (qualquer outra coisa vira o padrão). */
+/** Valid volume: a number between 0 and 1 (anything else becomes the default). */
 export function clampVolume(v: unknown, def = 1): number {
   return typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : def;
 }

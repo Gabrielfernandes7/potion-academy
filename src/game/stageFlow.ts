@@ -1,5 +1,5 @@
-// Passagem entre fases (puro, sem Phaser): o que a Roo leva para a fase seguinte e o que acontece
-// ao chegar na porta. Antes vivia na MainScene; agora um erro aqui é pego pelo teste, não pelo jogo.
+// Passage between stages (pure, no Phaser): what Roo carries into the next stage and what happens
+// on reaching the door. It used to live in MainScene; now a mistake here is caught by the test, not by the game.
 import type { BombId } from '../config';
 import { createUpgrades, cloneUpgrades, type Upgrades } from './upgrades';
 import type { Carry } from './types';
@@ -11,7 +11,7 @@ export interface CarriedState {
   bombType: BombId;
 }
 
-// Estado inicial da fase: padrão de fase 1, ou o que veio da fase anterior.
+// Initial stage state: the stage 1 default, or what came from the previous stage.
 export function startingState(carry: Carry | undefined, maxHp: number): CarriedState {
   if (!carry) {
     return { hp: maxHp, upgrades: createUpgrades(), speedUp: 0, bombType: 'normal' };
@@ -24,8 +24,8 @@ export function startingState(carry: Carry | undefined, maxHp: number): CarriedS
   };
 }
 
-// O que sai da fase que acabou: vida (com a cura da passagem, sem passar do máximo), power-ups,
-// o frasco escolhido. Os upgrades são copiados para a fase seguinte não compartilhar objeto.
+// What leaves the finished stage: life (with the passage heal, never above the maximum), power-ups,
+// the chosen flask. The upgrades are copied so the next stage does not share the object.
 export function carryForward(
   now: { hp: number; upgrades: Upgrades; speedUp: number; bombType: BombId },
   heal: number,
@@ -39,7 +39,7 @@ export function carryForward(
   };
 }
 
-// Ao chegar na porta: na última fase vence (a história fecha); antes, passa para a seguinte.
+// On reaching the door: on the last stage you win (the story closes); before that, move on to the next.
 export type DoorOutcome = 'passage' | 'finish';
 
 export function doorOutcome(stage: number, lastStage: number): DoorOutcome {

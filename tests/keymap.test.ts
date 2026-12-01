@@ -2,32 +2,32 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_KEYMAP, KEY_ACTIONS, keyLabel, rebind, sanitizeKeymap } from '../src/input/keymap';
 
 describe('teclas', () => {
-  it('trocar uma ação muda só a tecla dela', () => {
+  it('remapping an action changes only its key', () => {
     const m = rebind(DEFAULT_KEYMAP, 'ability', 81); // Q
     expect(m.ability).toBe(81);
     expect(m.bomb).toBe(DEFAULT_KEYMAP.bomb);
   });
-  it('tecla de outra ação: as duas trocam de lugar', () => {
+  it('another action key: the two swap places', () => {
     const m = rebind(DEFAULT_KEYMAP, 'ability', DEFAULT_KEYMAP.defense);
     expect(m.ability).toBe(DEFAULT_KEYMAP.defense);
     expect(m.defense).toBe(DEFAULT_KEYMAP.ability);
   });
-  it('teclas reservadas (setas, Enter, R, 1 a 4) não valem', () => {
+  it('reserved keys (arrows, Enter, R, 1 to 4) are not allowed', () => {
     for (const code of [37, 38, 13, 82, 49, 27]) expect(rebind(DEFAULT_KEYMAP, 'bomb', code)).toBe(DEFAULT_KEYMAP);
   });
-  it('nunca fica duas ações na mesma tecla', () => {
+  it('two actions never share the same key', () => {
     let m = DEFAULT_KEYMAP;
     for (const a of KEY_ACTIONS) m = rebind(m, a.id, 65 + (a.id.length % 5));
     const codes = Object.values(m);
     expect(new Set(codes).size).toBe(codes.length);
   });
-  it('save inválido ou repetido volta ao padrão', () => {
+  it('an invalid or repeated save goes back to the default', () => {
     expect(sanitizeKeymap(null)).toEqual(DEFAULT_KEYMAP);
     expect(sanitizeKeymap({ bomb: 'x', ability: -3 })).toEqual(DEFAULT_KEYMAP);
     expect(sanitizeKeymap({ bomb: 65, ability: 65 })).toEqual(DEFAULT_KEYMAP);
     expect(sanitizeKeymap({ bomb: 65 }).bomb).toBe(65);
   });
-  it('nomes das teclas', () => {
+  it('key names', () => {
     expect(keyLabel(32)).toBe('Espaço');
     expect(keyLabel(88)).toBe('X');
   });

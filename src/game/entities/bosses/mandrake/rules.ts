@@ -1,5 +1,5 @@
-// Regras puras da Mandrágora (sem Phaser): dano por elemento, escolha de habilidades e áreas. As falas estão em lines.ts.
-// O comportamento visual está em MandrakeController.ts. Ver docs/03-mundo.md e docs/06-decisoes.md.
+// Pure rules of the Mandrake (no Phaser): damage by element, choice of abilities and areas. The lines live in lines.ts.
+// The visual behavior lives in MandrakeController.ts. See docs/03-mundo.md and docs/06-decisoes.md.
 import { ElementId } from '../../../../config';
 import { damageTo } from '../../damage';
 import type { BossPhase, Tile } from '../common';
@@ -9,8 +9,8 @@ import { random } from '../../../rng';
 export const MANDRAKE_NAME = 'MANDRÁGORA';
 export const MANDRAKE_HP = PROFILES.mandrake.maxHp;
 
-// Terra e água são o poder dela: resiste às duas (planta que se afoga ou se enterra demais também
-// sofre, então não são imunidades nem curas). O fogo é a fraqueza. A tabela está em game/entities/damage.ts.
+// Earth and water are her power: she resists both (a plant that drowns or is buried too deep also
+// suffers, so they are neither immunities nor heals). Fire is the weakness. The table lives in game/entities/damage.ts.
 export const MANDRAKE_DAMAGE: Record<ElementId, number> = {
   fire: damageTo(PROFILES.mandrake, 'fire'),
   air: damageTo(PROFILES.mandrake, 'air'),
@@ -24,8 +24,8 @@ export function mandrakeCooldown(phase: BossPhase): number {
   return phase === 1 ? 3600 : 2600;
 }
 
-// Sorteia a próxima habilidade: nunca repete a anterior. Grito e Brotos só na fase 2; Brotos
-// só se ainda couber outra flor (`canSprout`).
+// Rolls the next ability: never repeats the previous one. Shriek and Sprouts only in phase 2; Sprouts
+// only if another flower still fits (`canSprout`).
 export function pickMandrakeSkill(
   phase: BossPhase, last: MandrakeSkill | null, canSprout: boolean, rng: () => number = random,
 ): MandrakeSkill {
@@ -42,7 +42,7 @@ export function pickMandrakeSkill(
   return pool[pool.length - 1][0];
 }
 
-// Raízes: a linha (ou coluna) de casas livres que passa pela jogadora, até bater numa parede.
+// Roots: the row (or column) of free tiles passing through the player, until it hits a wall.
 export function lineTiles(cx: number, cy: number, horizontal: boolean, isOpen: (x: number, y: number) => boolean): Tile[] {
   const tiles: Tile[] = [{ x: cx, y: cy }];
   for (const s of [-1, 1]) {
@@ -56,8 +56,8 @@ export function lineTiles(cx: number, cy: number, horizontal: boolean, isOpen: (
   return tiles;
 }
 
-// Maré: o anel de casas a `d` passos (distância de Manhattan) da Mandrágora. `gapAxis` deixa uma
-// faixa sem água (a vertical ou a horizontal que passa por ela): é o caminho seguro.
+// Tide: the ring of tiles `d` steps (Manhattan distance) from the Mandrake. `gapAxis` leaves one
+// band without water (the vertical or horizontal one passing through her): it is the safe path.
 export function ringTiles(
   center: Tile, d: number, isOpen: (x: number, y: number) => boolean, gapAxis: 'vertical' | 'horizontal',
 ): Tile[] {
@@ -74,8 +74,8 @@ export function ringTiles(
   return tiles;
 }
 
-// Grito: quase o mapa todo é perigoso. `safeCount` casas seguras ficam à vista, ao alcance da
-// jogadora (até `reach` passos), mas nunca a casa em que ela está agora: precisa se mexer.
+// Shriek: almost the whole map is dangerous. `safeCount` safe tiles stay in view, within the
+// player's reach (up to `reach` steps), but never the tile the player is on now: the player must move.
 export function shriekPlan(
   open: Tile[], player: Tile, safeCount: number, rng: () => number = random, reach = 3,
 ): { danger: Tile[]; safe: Tile[] } {

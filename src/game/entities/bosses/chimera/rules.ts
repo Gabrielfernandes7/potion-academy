@@ -1,5 +1,5 @@
-// Regras puras da Quimera de Mercúrio (sem Phaser): dano por elemento, escolha de habilidades e áreas.
-// O comportamento visual está em ChimeraController.ts. Ver docs/03-mundo.md e docs/06-decisoes.md.
+// Pure rules of the Mercury Chimera (no Phaser): damage by element, choice of abilities and areas.
+// The visual behavior lives in ChimeraController.ts. See docs/03-mundo.md and docs/06-decisoes.md.
 import { ElementId } from '../../../../config';
 import { damageTo } from '../../damage';
 import { PROFILES } from '../../profiles';
@@ -9,8 +9,8 @@ import { random } from '../../../rng';
 export const CHIMERA_NAME = 'QUIMERA';
 export const CHIMERA_HP = PROFILES.chimera.maxHp;
 
-// Mercúrio: a água escorre (imune); a terra a prende (fraqueza); fogo e ar machucam normal.
-// A tabela está em game/entities/damage.ts, a partir do perfil em profiles.ts.
+// Mercury: water runs off (immune); earth pins it (weakness); fire and air hurt normally.
+// The table lives in game/entities/damage.ts, from the profile in profiles.ts.
 export const CHIMERA_DAMAGE: Record<ElementId, number> = {
   fire: damageTo(PROFILES.chimera, 'fire'),
   air: damageTo(PROFILES.chimera, 'air'),
@@ -24,7 +24,7 @@ export function chimeraCooldown(phase: BossPhase): number {
   return phase === 1 ? 3500 : 2500;
 }
 
-// Sorteia a próxima habilidade: nunca repete a anterior. A Onda só existe na fase 2.
+// Rolls the next ability: never repeats the previous one. The Wave only exists in phase 2.
 export function pickChimeraSkill(
   phase: BossPhase, last: ChimeraSkill | null, rng: () => number = random,
 ): ChimeraSkill {
@@ -41,8 +41,8 @@ export function pickChimeraSkill(
   return pool[pool.length - 1][0];
 }
 
-// Cuspe: o jato de prata sai da Quimera e passa pela casa da jogadora, em linha reta (até em
-// diagonal), e segue até bater numa parede ou num caixote. Sem a casa de quem cospe.
+// Spit: the silver jet leaves the Chimera and passes through the player's tile in a straight line (even
+// diagonally), and continues until it hits a wall or a crate. Without the spitter's own tile.
 export function spitTiles(
   from: Tile, to: Tile, isOpen: (x: number, y: number) => boolean, maxLen = 40,
 ): Tile[] {
@@ -60,7 +60,7 @@ export function spitTiles(
   return tiles;
 }
 
-// Escorrer: onde ela ressurge, perto da jogadora (de `minDist` a `maxDist` passos), nunca na casa dela.
+// Slide: where it resurfaces, near the player (from `minDist` to `maxDist` steps), never on the player's tile.
 export function slideDestination(
   player: Tile, isOpen: (x: number, y: number) => boolean,
   rng: () => number = random, minDist = 2, maxDist = 4,
@@ -77,8 +77,8 @@ export function slideDestination(
   return pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
 }
 
-// Onda: faixas de `width` colunas, varrendo o campo da esquerda para a direita (ou ao contrário).
-// A linha `gapY` fica seca em todas as faixas: é o caminho seguro. Só entram casas livres.
+// Wave: bands of `width` columns, sweeping the field left to right (or the reverse).
+// Row `gapY` stays dry in every band: it is the safe path. Only free tiles are included.
 export function waveBands(
   cols: number, rows: number, fromLeft: boolean, gapY: number,
   isOpen: (x: number, y: number) => boolean, width = 2,
@@ -97,7 +97,7 @@ export function waveBands(
   return bands;
 }
 
-// Passos mínimos (andando pelas casas livres) da casa `from` até cada casa alcançável em até `maxSteps`.
+// Minimum steps (walking over free tiles) from tile `from` to each tile reachable within `maxSteps`.
 export function stepsFrom(
   from: Tile, isOpen: (x: number, y: number) => boolean, maxSteps: number,
 ): Map<string, number> {
@@ -120,15 +120,15 @@ export function stepsFrom(
   return dist;
 }
 
-// A linha seca da Onda: uma linha (que não é a da jogadora) com casa livre que ela alcança em até
-// `maxSteps` passos; vence a mais próxima (empate sorteado). Assim a fuga é sempre possível e a Roo
-// precisa se mexer. Se nenhuma linha serve (ela está cercada de caixotes), a linha dela fica seca.
+// The Wave's dry row: a row (not the player's) with a free tile the player reaches within
+// `maxSteps` steps; the closest wins (ties rolled). So escape is always possible and Roo
+// has to move. If no row works (the player is boxed in by crates), the player's row stays dry.
 export function waveGapRow(
   player: Tile, rows: number, isOpen: (x: number, y: number) => boolean,
   rng: () => number = random, maxSteps = 4,
 ): number {
   const reach = stepsFrom(player, isOpen, maxSteps);
-  const best = new Map<number, number>(); // linha -> menor distância até uma casa livre dela
+  const best = new Map<number, number>(); // row -> shortest distance to one of its free tiles
   for (const [key, d] of reach) {
     const y = Number(key.split(',')[1]);
     if (y === player.y || y < 1 || y > rows - 2) continue;

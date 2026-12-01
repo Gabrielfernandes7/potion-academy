@@ -1,10 +1,10 @@
-// Controle (gamepad): lê o controle padrão do navegador e alimenta o mesmo `touch` do celular.
-// O mapeamento (qual botão faz o quê) é puro e testado; só `pollGamepad` usa a API do navegador.
+// Gamepad: reads the browser's standard controller and feeds the same `touch` as the phone.
+// The mapping (which button does what) is pure and tested; only `pollGamepad` uses the browser API.
 import { touch, type TouchAction, type TouchDir } from './touch';
 
 export type PadName = TouchDir | TouchAction;
 
-// botões do mapeamento "standard" do navegador
+// buttons of the browser's "standard" mapping
 export const PAD_BUTTONS: ReadonlyArray<readonly [number, PadName]> = [
   [0, 'bomb'], // A
   [2, 'ability'], // X
@@ -22,7 +22,7 @@ const DEADZONE = 0.5;
 
 export interface PadState { buttons: boolean[]; axes: number[] }
 
-/** Tudo o que está apertado agora (botões e o direcional ou o analógico esquerdo). */
+/** Everything pressed right now (buttons and the d-pad or the left stick). */
 export function pressedNames(state: PadState): Set<PadName> {
   const out = new Set<PadName>();
   for (const [i, name] of PAD_BUTTONS) if (state.buttons[i]) out.add(name);
@@ -36,7 +36,7 @@ export function pressedNames(state: PadState): Set<PadName> {
 
 let last = new Set<PadName>();
 
-/** Compara com o quadro anterior: o que acabou de apertar vira `press`, o que soltou vira `release`. */
+/** Compares with the previous frame: what was just pressed becomes `press`, what was released becomes `release`. */
 export function applyPad(now: Set<PadName>, before: Set<PadName>, input: Pick<typeof touch, 'press' | 'release'>): void {
   for (const n of now) if (!before.has(n)) input.press(n);
   for (const n of before) if (!now.has(n)) input.release(n);
@@ -52,7 +52,7 @@ export function pollGamepad(): void {
   last = now;
 }
 
-/** Liga a leitura do controle a cada quadro da tela. */
+/** Starts reading the gamepad on every screen frame. */
 export function startGamepad(): void {
   const loop = (): void => {
     pollGamepad();

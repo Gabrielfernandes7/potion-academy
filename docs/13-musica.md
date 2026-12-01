@@ -23,9 +23,10 @@ Todas as faixas são geradas no código (`src/audio/tracks.ts`), em modos antigo
 
 ## Regras (para não quebrar o clima)
 
-- Andamento entre 50 e 80 BPM (`tests/tracks.test.ts`). O duelo está no teto.
+- Andamento entre 50 e 96 BPM (`tests/tracks.test.ts`). A Torre está no teto (96, perigo); o duelo é a faixa mais densa.
 - Cada fase toca a faixa da sua parte (`STAGES[].track`), sem sorteio. A semente é nova a cada vez, então a música nunca soa igual.
-- Testes: `tests/storyMusic.test.ts` confere que as quatro fases têm faixas diferentes e que o duelo é o mais rápido e denso.
+- Testes: `tests/storyMusic.test.ts` confere que as fases têm faixas diferentes, que a Torre é a mais rápida e o duelo o mais denso.
+- A Torre (`torre`, cordas pinçadas Karplus-Strong, `src/audio/instruments.ts`) toca nas fases 4 a 6 (Escadaria, Corredor, Antecâmara). O Duelo com Belladona (e a Arena contra ela) toca `belladona`, cravo em 3/4; o Retorno (fases 17 a 20) toca `retorno`, harpa e flauta com frase escrita (estilo `motif`). Os outros duelos continuam com `duelo`. Ver `docs/27-trilhas-piloto.md`.
 
 ## Limites deste estudo
 

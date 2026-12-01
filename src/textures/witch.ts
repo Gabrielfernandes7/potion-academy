@@ -1,9 +1,9 @@
-// Belladona, a alquimista rival (chefe). Roupa verde-escura com detalhes em verde-limão,
-// cabelo carmim e olhos brilhantes. Mesmo tamanho da Roo (tile + folga no topo).
+// Belladonna, the rival alchemist (boss). Dark green clothes with lime-green details,
+// crimson hair and bright eyes. Same size as Roo (tile + room on top).
 //
-// Poses:  'idle' (2 frames: balança o manto e a flor da diadema), 'cast' (braço levantado com a poção),
-//         'hurt' (olhos fechados, sobrancelhas caídas), 'talk' (2 frames: boca abre e fecha, parada),
-//         'defeat' (vencida, sem humilhação: olhos fechados em calma, cabeça baixa, poção abaixada).
+// Poses:  'idle' (2 frames: the cloak and the diadem's flower sway), 'cast' (arm raised with the potion),
+//         'hurt' (eyes closed, drooping eyebrows), 'talk' (2 frames: mouth opens and closes, standing still),
+//         'defeat' (beaten, without humiliation: eyes calmly closed, head down, potion lowered).
 import Phaser from 'phaser';
 import { ROO_HEAD_ROOM, rooTextureHeight } from './rooGeometry';
 
@@ -74,7 +74,7 @@ function drawWitchFrame(g: Gfx, T: number, frame: number, pose: WitchPose): void
   g.fillEllipse(cx - 5, B - 3.5, 7, 3.5);
   g.fillEllipse(cx + 5, B - 3.5, 7, 3.5);
 
-  // cabelo de trás (cai sobre os ombros)
+  // back hair (falls over the shoulders)
   g.fillStyle(HAIR);
   g.fillEllipse(cx - 6.5, cy - 5, 6, 14);
   g.fillEllipse(cx + 6.5, cy - 5, 6, 14);
@@ -82,7 +82,7 @@ function drawWitchFrame(g: Gfx, T: number, frame: number, pose: WitchPose): void
   g.fillEllipse(cx - 7, cy - 1, 3, 8);
   g.fillEllipse(cx + 7, cy - 1, 3, 8);
 
-  // vestido com barra em "dentes" que balança
+  // dress with a "toothed" hem that sways
   const hemY = cy + 15 + breath;
   const hem: Pt[] = [14, 9, 3.5, -3.5, -9, -14].map((dx, i) => [
     cx + dx + sway * (i % 2 === 0 ? 1 : -0.6),
@@ -94,7 +94,7 @@ function drawWitchFrame(g: Gfx, T: number, frame: number, pose: WitchPose): void
   line(g, [[cx + 4, cy], [cx + 7, cy + 13]], ROBE_DARK, 1, 0.8);
   line(g, hem, LIME, 1.3, 0.95);
 
-  // braço esquerdo (na cintura) e direito (segura a poção)
+  // left arm (on the waist) and right arm (holds the potion)
   g.fillStyle(ROBE);
   g.fillEllipse(cx - 9.5, cy + 4, 5, 9);
   g.fillStyle(SKIN);
@@ -117,7 +117,7 @@ function drawWitchFrame(g: Gfx, T: number, frame: number, pose: WitchPose): void
   g.fillStyle(LIME); g.fillCircle(cx, cy - 2.4, 1.6); // broche
   g.fillStyle(0xffffff, 0.8); g.fillCircle(cx - 0.5, cy - 2.9, 0.5);
 
-  // cabeça
+  // head
   g.fillStyle(SKIN);
   g.fillEllipse(cx, cy - 10, 12, 13);
   g.fillStyle(SKIN_SHADE, 0.55);
@@ -133,7 +133,7 @@ function drawWitchFrame(g: Gfx, T: number, frame: number, pose: WitchPose): void
     line(g, [[cx + 1.8, cy - 11], [cx + 4.8, cy - 8.8]], 0x2a0a1a, 1.2);
     line(g, [[cx + 4.8, cy - 11], [cx + 1.8, cy - 8.8]], 0x2a0a1a, 1.2);
   } else if (defeat) {
-    // olhos fechados em arco suave e sobrancelhas relaxadas: ela aceita a derrota
+    // eyes closed in a soft arc and relaxed eyebrows: she accepts defeat
     g.lineStyle(1.2, 0x2a0a1a);
     for (const ex of [cx - 3.2, cx + 3.2]) {
       g.beginPath(); g.arc(ex, cy - 10.4, 2, 0.2, Math.PI - 0.2, false); g.strokePath();
@@ -170,8 +170,8 @@ function drawWitchFrame(g: Gfx, T: number, frame: number, pose: WitchPose): void
   g.fillCircle(cx - 4.8, cy - 6.4, 1.5);
   g.fillCircle(cx + 4.8, cy - 6.4, 1.5);
 
-  // Sem chapéu: o chapéu de bruxo é da Roo e do mestre dela (ela o herdou dele). A Belladona usa o cabelo preso
-  // bem alto e uma diadema de beladona: três bagas roxas, folhas e uma flor-sino. Silhueta redonda, não pontuda.
+  // No hat: the witch hat belongs to Roo and to her master (she inherited it from him). Belladonna wears her hair up
+  // high and a belladonna diadem: three purple berries, leaves and a bell flower. A round silhouette, not a pointed one.
   const sag = defeat ? 1.6 : 0; // vencida, a flor pende
   const sway2 = defeat ? -1 : f === 0 ? 0.4 : -0.4;
   g.fillStyle(HAIR);
@@ -179,7 +179,7 @@ function drawWitchFrame(g: Gfx, T: number, frame: number, pose: WitchPose): void
   g.fillStyle(0x6e1038, 0.6);
   g.fillEllipse(cx + 3, cy - 15.8, 6, 3);
   line(g, [[cx - 6.8, cy - 14.6], [cx - 3, cy - 17.4], [cx + 3, cy - 17.4], [cx + 6.8, cy - 14.6]], BAND, 1.6); // aro
-  // folhas de beladona nas laterais
+  // belladonna leaves on the sides
   poly(g, [[cx - 6.2, cy - 15.6], [cx - 10, cy - 18.4], [cx - 8.2, cy - 14.2]], LIME);
   poly(g, [[cx + 6.2, cy - 15.6], [cx + 10, cy - 18.4], [cx + 8.2, cy - 14.2]], LIME);
   // bagas
@@ -188,7 +188,7 @@ function drawWitchFrame(g: Gfx, T: number, frame: number, pose: WitchPose): void
     g.fillStyle(0x4a1a68); g.fillCircle(cx + bx, cy + by, 1.6);
     g.fillStyle(0xd1b3ff); g.fillRect(cx + bx - 0.9, cy + by - 1, 0.9, 0.9);
   }
-  // flor-sino no topo
+  // bell flower on top
   const fx = cx + sway2 + sag * 0.4;
   const fy = cy - 20.4 + sag;
   line(g, [[cx, cy - 18.6], [fx, fy + 1]], LIME, 1);

@@ -1,6 +1,6 @@
-// O selo da fraqueza: um selinho de pergaminho com o glifo alquímico do elemento que fere o inimigo, que fica sobre ele
-// na partida (game/entities/badge.ts diz qual). Fogo e ar são triângulos para cima; água e terra, para baixo; ar e
-// terra têm a barra. Sem ☿: o glifo do Mercúrio tem uma cruz, e a cruz não vai em inimigo (regra de fé do CLAUDE.md).
+// The weakness badge: a small parchment seal with the alchemical glyph of the element that hurts the enemy, sitting over it
+// during the match (game/entities/badge.ts says which). Fire and air are upward triangles; water and earth, downward; air and
+// earth have the bar. No ☿: the Mercury glyph has a cross, and a cross does not go on an enemy (CLAUDE.md faith rule).
 // Texturas: badge_fire, badge_water, badge_earth, badge_air (15 x 15 px).
 import type Phaser from 'phaser';
 import type { ElementId } from '../config';
@@ -26,7 +26,7 @@ function drawBadge(g: Gfx, el: ElementId): void {
   g.fillStyle(0x3a2a1a); g.fillCircle(mid, mid, mid);
   g.fillStyle(0xf3e3b8); g.fillCircle(mid, mid, mid - 1);
   const ox = 3, oy = 5;
-  // contorno escuro de 1 px em volta do triângulo, para ele se destacar do pergaminho
+  // dark 1 px outline around the triangle, so it stands out from the parchment
   rows.forEach((row, y) => [...row].forEach((ch, x) => {
     if (ch !== '#') return;
     g.fillStyle(INK);
@@ -37,7 +37,7 @@ function drawBadge(g: Gfx, el: ElementId): void {
     g.fillStyle(color);
     g.fillRect(ox + x, oy + y, 1, 1);
   }));
-  // a barra do símbolo (terra e ar) atravessa o triângulo e passa das bordas
+  // the symbol's bar (earth and air) crosses the triangle and goes past the edges
   if (bar !== null) { g.fillStyle(INK); g.fillRect(ox - 1, oy + bar, 11, 1); }
 }
 

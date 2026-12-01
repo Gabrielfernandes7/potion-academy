@@ -1,24 +1,24 @@
-// Regras puras dos inimigos (sem Phaser, testáveis). Ver game/entities/enemies/EnemySystem.ts.
+// Pure enemy rules (no Phaser, testable). See game/entities/enemies/EnemySystem.ts.
 import { DIRS, EMPTY } from '../../../config';
 import { EnemyKind } from './defs';
 
-// Quantos inimigos de um tipo existem.
+// How many enemies of a kind exist.
 export function countKind(enemies: ReadonlyArray<{ kind: EnemyKind }>, kind: EnemyKind): number {
   return enemies.filter(e => e.kind === kind).length;
 }
 
 export interface SpawnContext {
-  tile: number; // conteúdo da casa na grade
+  tile: number; // tile content in the grid
   door: { x: number; y: number };
   player: { x: number; y: number };
-  enemyAt: boolean; // já há outro inimigo na casa
-  bombAt: boolean; // há uma poção na casa
+  enemyAt: boolean; // there is already another enemy on the tile
+  bombAt: boolean; // there is a potion on the tile
 }
 
-// Distância mínima (em casas, Manhattan) entre a Roo e um inimigo recém-nascido.
+// Minimum distance (in tiles, Manhattan) between Roo and a newly spawned enemy.
 export const MIN_SPAWN_DISTANCE = 5;
 
-// Casa válida para um inimigo nascer: livre, longe da porta e da Roo, sem outro inimigo nem poção.
+// Valid tile for an enemy to spawn: free, far from the door and from Roo, without another enemy or potion.
 export function canSpawnEnemyAt(x: number, y: number, c: SpawnContext): boolean {
   if (c.tile !== EMPTY) return false;
   if (x === c.door.x && y === c.door.y) return false;
@@ -30,15 +30,15 @@ export function canSpawnEnemyAt(x: number, y: number, c: SpawnContext): boolean 
 
 export interface MoveContext {
   from: { x: number; y: number };
-  passWalls: boolean; // fantasma: atravessa muralhas, caixotes e poções, mas não sai da sala
+  passWalls: boolean; // ghost: passes through walls, crates and potions, but does not leave the room
   door: { x: number; y: number };
   cols: number;
   rows: number;
   isFree: (x: number, y: number) => boolean;
-  occupied: (x: number, y: number) => boolean; // outro inimigo vivo na casa
+  occupied: (x: number, y: number) => boolean; // another living enemy on the tile
 }
 
-// Direções para onde o inimigo pode dar o próximo passo (a escolha entre elas é sorteada pelo sistema).
+// Directions where the enemy can take the next step (the choice between them is rolled by the system).
 export function enemyMoveOptions(c: MoveContext): Array<readonly [number, number]> {
   const valid: Array<readonly [number, number]> = [];
   for (const [dx, dy] of DIRS) {
@@ -56,18 +56,18 @@ export function enemyMoveOptions(c: MoveContext): Array<readonly [number, number
   return valid;
 }
 
-// ---------- patrulha (lanterna viva, relógio de cobre) ----------
+// ---------- patrol (living lantern, copper clock) ----------
 
 export interface Dir2 { x: number; y: number }
 
 /**
- * A direção do próximo passo de quem patrulha: segue em frente; se a casa não é livre, volta; se atrás também não,
- * tenta as laterais. Null se estiver cercado.
+ * The direction of a patroller's next step: keeps going forward; if the tile is not free, turns back; if behind is not free either,
+ * tries the sides. Null if boxed in.
  */
 export function patrolDir(
   from: { x: number; y: number }, dir: Dir2, canEnter: (x: number, y: number) => boolean,
 ): Dir2 | null {
-  const neg = (n: number): number => (n === 0 ? 0 : -n); // sem -0
+  const neg = (n: number): number => (n === 0 ? 0 : -n); // no -0
   const tries: Dir2[] = [dir, { x: neg(dir.x), y: neg(dir.y) }, { x: dir.y, y: dir.x }, { x: neg(dir.y), y: neg(dir.x) }];
   for (const d of tries) {
     if (d.x === 0 && d.y === 0) continue;
@@ -76,18 +76,18 @@ export function patrolDir(
   return null;
 }
 
-/** Os passos do relógio de cobre entre as pausas: a cada volta completa, ele trava. */
+/** The copper clock's steps between pauses: every full lap, it stops. */
 export const CLOCK_STEPS_BETWEEN_PAUSES = 8;
 export const CLOCK_PAUSE_MS = 2000;
 
-// ---------- toupeira de sal ----------
+// ---------- salt mole ----------
 
-export const MOLE_WALK_MS = 5000; // tempo andando antes de afundar
-export const MOLE_BURROW_MS = 1400; // tempo debaixo da terra (o monte avisa o lugar onde ela vai brotar)
+export const MOLE_WALK_MS = 5000; // time walking before sinking
+export const MOLE_BURROW_MS = 1400; // time underground (the mound warns where it will sprout)
 
 /**
- * Onde a toupeira brota: uma casa livre a 2 ou 3 passos (Manhattan) da Roo, nunca a dela nem uma vizinha (o aviso
- * precisa de tempo para a Roo reagir). Escolhe pelo sorteio `pick` (0 a 1). Null se não houver lugar.
+ * Where the mole sprouts: a free tile 2 or 3 steps (Manhattan) from Roo, never Roo's own nor a neighbour (the warning
+ * needs time for Roo to react). Chooses by the roll `pick` (0 to 1). Null if there is no place.
  */
 export function moleSpot(
   player: { x: number; y: number }, canEnter: (x: number, y: number) => boolean, cols: number, rows: number, pick: number,
@@ -103,29 +103,29 @@ export function moleSpot(
   return options[Math.min(options.length - 1, Math.floor(pick * options.length))];
 }
 
-// ---------- coruja do scriptorium ----------
+// ---------- scriptorium owl ----------
 
-export const OWL_CYCLE_MS = 6000; // de tempos em tempos, a coruja marca a casa da Roo
-export const OWL_AIM_MS = 1000; // o círculo avisa por 1 s; quem sair da casa não é atingido
+export const OWL_CYCLE_MS = 6000; // every so often, the owl marks Roo's tile
+export const OWL_AIM_MS = 1000; // the circle warns for 1 s; whoever leaves the tile is not hit
 
-// ---------- gosma de mercúrio ----------
+// ---------- mercury slime ----------
 
-export const SLIME_MAX_TOTAL = 6; // no máximo, tantas gosmas ao mesmo tempo (senão o fogo as multiplica sem fim)
+export const SLIME_MAX_TOTAL = 6; // at most this many slimes at once (otherwise fire multiplies them endlessly)
 
-/** Ao levar fogo, a gosma se divide: a vida que sobra é repartida em duas metades (a maior fica com a original). Null se não der. */
+/** On taking fire, the slime splits: the remaining life is shared in two halves (the bigger stays with the original). Null if it cannot. */
 export function splitHp(hp: number): { keep: number; spawn: number } | null {
   if (hp < 2) return null;
   return { keep: Math.ceil(hp / 2), spawn: Math.floor(hp / 2) };
 }
 
-// ---------- ratinho do celeiro ----------
+// ---------- barn rat ----------
 
-export const RAT_FLEE_DISTANCE = 3; // a Roo mais perto que isso (Manhattan) o faz fugir
-export const RAT_ESCAPE_MS = 3500; // com o item, some pela parede depois disso
+export const RAT_FLEE_DISTANCE = 3; // Roo closer than this (Manhattan) makes it flee
+export const RAT_ESCAPE_MS = 3500; // with the item, vanishes through the wall after this
 
 const manhattan = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
-/** O passo (um dos quatro sentidos) que mais aproxima `from` de `to`; null se nenhum chega mais perto. */
+/** The step (one of the four directions) that brings `from` closest to `to`; null if none gets closer. */
 export function stepToward(
   from: { x: number; y: number }, to: { x: number; y: number }, canEnter: (x: number, y: number) => boolean,
 ): Dir2 | null {
@@ -141,7 +141,7 @@ export function stepToward(
   return best;
 }
 
-/** O passo que mais afasta `from` de `threat`; null se nenhum afasta (encurralado). */
+/** The step that takes `from` farthest from `threat`; null if none gets farther (cornered). */
 export function stepAway(
   from: { x: number; y: number }, threat: { x: number; y: number }, canEnter: (x: number, y: number) => boolean,
 ): Dir2 | null {
@@ -157,7 +157,7 @@ export function stepAway(
   return best;
 }
 
-/** O alvo mais perto da lista (Manhattan), ou null se vazia. */
+/** The nearest target in the list (Manhattan), or null if empty. */
 export function nearestOf(from: { x: number; y: number }, targets: ReadonlyArray<{ x: number; y: number }>): { x: number; y: number } | null {
   let best: { x: number; y: number } | null = null;
   let bestD = Infinity;
@@ -168,23 +168,23 @@ export function nearestOf(from: { x: number; y: number }, targets: ReadonlyArray
   return best;
 }
 
-/** O que o ratinho pode levar: tudo o que não é gema (gema some e a porta não abriria mais). */
+/** What the rat can carry: anything that is not a gem (a gem would vanish and the door would never open). */
 export function stealable(type: string): boolean {
   return type !== 'gem';
 }
 
-// ---------- salamandra do caldeirão ----------
+// ---------- cauldron salamander ----------
 
-export const SALAMANDER_HEAL = 4; // cura uma vez por fase, quando a Roo chega perto dela
+export const SALAMANDER_HEAL = 4; // heals once per stage, when Roo comes close to it
 
-// ---------- perseguição curta (sapo mago, issue #17) ----------
+// ---------- short chase (frog mage, issue #17) ----------
 
-// O sapo só persegue quando a Roo está perto (até 2 casas, Manhattan). Longe, anda ao acaso como antes. A Roo anda
-// 260 ms por casa e o sapo leva 800 ms por passo (teste em tests/entities/stalk.test.ts): ela sempre escapa andando,
-// mas parada perto do sapo (esperando o pavio de uma poção) ele chega. É a tensão sem reflexo.
+// The frog only chases when Roo is close (up to 2 tiles, Manhattan). Far away, it wanders at random as before. Roo walks
+// 260 ms per tile and the frog takes 800 ms per step (test in tests/entities/stalk.test.ts): Roo always escapes by walking,
+// but standing still near the frog (waiting for a potion's fuse) it catches up. It is tension without reflexes.
 export const STALK_NOTICE_DISTANCE = 2;
 
-/** O passo que aproxima o perseguidor da Roo, se ele a nota (até `notice` casas); null se ela está longe. */
+/** The step that brings the chaser closer to Roo, if it notices Roo (up to `notice` tiles); null if Roo is far. */
 export function stalkDir(
   from: { x: number; y: number }, me: { x: number; y: number }, canEnter: (x: number, y: number) => boolean,
   notice: number = STALK_NOTICE_DISTANCE,

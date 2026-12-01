@@ -1,4 +1,4 @@
-// Salvar e carregar o progresso em arquivo (botões discretos no menu). A regra está em saveFile.ts.
+// Save and load progress to a file (discreet buttons in the menu). The rule lives in saveFile.ts.
 import { SAVE_FILE_NAME, exportSave, importSave } from '../saveFile';
 import { byId } from './dom';
 
@@ -28,7 +28,7 @@ export function bindSaveTransfer(): void {
   byId('menu-save-import').onclick = () => input.click();
   input.onchange = async () => {
     const file = input.files?.[0];
-    input.value = ''; // permite escolher o mesmo arquivo de novo
+    input.value = ''; // allows choosing the same file again
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) { say('O arquivo é grande demais para ser um progresso do jogo.', false); return; }
     const result = importSave(await file.text());

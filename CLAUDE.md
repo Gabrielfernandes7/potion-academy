@@ -10,7 +10,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Framework**: Phaser 3.90.0 (npm dependency, pinned exactly)
 - **Build**: Vite 7; tests with Vitest
 - **Fonts**: Cinzel (títulos) e Nunito (corpo), mais IM Fell English só no Manuscrito (letra de imprensa antiga), self-hosted via `@fontsource/*` (sem CDN)
-- **Localization**: Portuguese (Brazilian). All UI and game text is hardcoded in PT-BR; keep new text in PT-BR.
+- **Localization**: Portuguese (Brazilian). All UI and game text (story, cards, menus) is hardcoded in PT-BR; keep new text in PT-BR.
+- **Code language**: English. Identifiers, file names, comments, test titles, CSS classes and DOM ids are in English; only player-facing text and the story stay in PT-BR. Content slugs that are part of the story (book spread ids like `bolha`, chapter ids like `torre`, track ids, `history.html` anchors) and the `bombroo_*` storage keys stay as they are. Docs in `docs/` stay in PT-BR.
 - **Entry**: `index.html` → `src/main.ts`
 
 ## Commands
@@ -31,8 +32,8 @@ Game state is persisted in `localStorage` under these keys: `bombroo_owned` (bom
 
 ```
 index.html                 # markup: topbar, canvas + menu, controles de toque, overlays (pausa, game over)
-manuscrito.html              # manuscrito do alquimista (botão MANUSCRITO do menu); script em src/pages/manuscrito.ts
-livro.html                # O Livro de Roo: a história como manuscrito animado (botão O LIVRO do menu); texto em src/game/livro.ts, cenas em src/pages/livroScenes.ts, docs/22-livro.md; a mensagem do jogo (Jesus, pobres, viúvas, órfãos) vai sem citar versículo
+manuscript.html              # manuscrito do alquimista (botão MANUSCRITO do menu); script em src/pages/manuscript.ts
+book.html                # O Livro de Roo: a história como manuscrito animado (botão O LIVRO do menu); texto em src/game/book.ts, cenas em src/pages/bookScenes.ts, docs/22-livro.md; a mensagem do jogo (pobres, viúvas, órfãos) vai sem citar versículo
 history.html              # livro da história em prosa (/history.html); script em src/pages/history.ts, cena do nascimento da Roo em src/pages/birthScene.ts, roteiro em docs/12-historia.md
 src/
   main.ts                  # layout (vars CSS do canvas, modo toque), botões do DOM, nome da faixa
@@ -57,11 +58,11 @@ src/
   game/rewards.ts          # tabela de drop (rollReward), texturas e brilho dos itens
   game/hudState.ts         # contrato de eventos MainScene <-> HudScene, timerView
   game/story.ts            # textos da história (cartões, passagens)
-  game/stageArt.ts         # qual gravura do Livro de Roo abre cada fase (puro, testado); pages/placas.ts desenha as 16 gravuras (as 12 cenas do livro + poço, torre, biblioteca, observatório)
+  game/stageArt.ts         # qual gravura do Livro de Roo abre cada fase (puro, testado); pages/plates.ts desenha as 16 gravuras (as 12 cenas do livro + poço, torre, biblioteca, observatório)
   ui/stageIntro.ts         # o cartão de entrada de fase em DOM (#intro-overlay): gravura animada + lugar, nome, história e dica; ligado em StoryDirector.showBanner()
-  game/manuscrito.ts          # páginas do Manuscrito do Alquimista (textos; números vêm de profiles.ts), puro e testado
+  game/manuscript.ts          # páginas do Manuscrito do Alquimista (textos; números vêm de profiles.ts), puro e testado
   game/voynich.ts          # decoração à moda do Voynich (puro): seções, fólios, palavras em escrita não decifrada (EVA)
-  game/arena.ts + loadout.ts # Arena de treino (chefes, fase montada na hora) e quais poções valem (todas na Arena)
+  game/arena.ts + loadout.ts # Arena de treino (chefes, fase montada na hora; só liberada depois de vencer a última fase: isArenaUnlocked) e quais poções valem (todas na Arena)
   game/duel.ts             # duelo de chefes na Arena (100 s, a Roo só assiste; regra do vencedor), puro e testado
   game/stages/blockStyles.ts # o bloco destrutível de cada fase (textures/blocks.ts, terrain.ts, garden.ts)
   game/forms/              # as transformações da Roo (puro): registry.ts (uma linha por forma), RooForm.ts (máquina de estados), fire.ts, water.ts, earth.ts, air.ts, defense.ts (a defesa V de cada forma)
@@ -88,7 +89,6 @@ src/
   game/entities/enemies/   # defs.ts (dados), enemyRules.ts (puro), EnemySystem.ts (Phaser)
   game/entities/bosses/    # (cinco chefes: Belladona, Mandrágora, Quimera, Leão Verde e Ouroboros) defs.ts (LISTA ÚNICA de chefes, pura), registry.ts (fábrica), BossBase.ts, common.ts e uma pasta por chefe (Controller, rules, lines)
   game/effects/            # efeitos de tela com regra pura própria: Fog.ts (névoa) e fogRules.ts
-  lab/                     # só dev: experimentos de ideias (/lab.html); ver docs/15-lab.md
   game/stages/upcoming.ts  # capítulos selados que já aparecem no mapa (hoje nenhum: o Observatório entrou na campanha)
   game/stages/             # fases e capítulos: index.ts (STAGES, CHAPTERS), types.ts, chests.ts, mapRules.ts, chapters/<capítulo>.ts
   ui/arena.ts              # janela da Arena de treino (um cartão por chefe)
@@ -103,7 +103,7 @@ src/
   ui/letter.ts             # carta de Anselmo antes da fase 1
   ui/overlays.ts           # pausa e game over
   pages/                   # scripts das páginas de apoio (sprites, manuscrito, história, ideias): shared.ts tem o boot compartilhado
-  manuscrito.html + src/pages/manuscrito.ts + styles/manuscrito.css # Manuscrito do Alquimista (/manuscrito.html): uma carta por personagem
+  manuscript.html + src/pages/manuscript.ts + styles/manuscript.css # Manuscrito do Alquimista (/manuscript.html): uma carta por personagem
   textures/outline.ts      # contorno escuro de 1 px em texturas prontas (Roo)
   styles/main.css          # todo o CSS (tokens em :root)
 tests/                     # testes unitários (lógica pura, storage, toque, faixas, geometria); tests/contracts/ confere que registros, HTML e textos continuam ligados
@@ -176,4 +176,4 @@ Veja `docs/21-desempenho.md`. Em resumo: **não crie um emissor de partículas, 
 
 ## Respeito à fé (regra de conteúdo)
 
-O jogo trata temas cristãos com reverência. **Não se citam versículos nem capítulos** (nem no jogo, nem no livro, nem nos docs): a fé aparece em gestos e em falas curtas. A mensagem é dita pouco e em cada parte: o verdadeiro evangelho é dedicar a vida a Jesus e servir os mais pobres, as viúvas e os órfãos, como Belladona passa a fazer (`docs/12-historia.md`, testado em `tests/desfecho.test.ts`). **Nenhuma cruz em objeto destrutível, inimigo, bloco ou ficha**; a cruz só no hábito de frei Anselmo e no mosteiro. Nada que ridicularize a fé. Veja `docs/16-guia-de-extensao.md`.
+O jogo trata temas cristãos com reverência. **Não se citam versículos nem capítulos** (nem no jogo, nem no livro, nem nos docs): a fé aparece em gestos e em falas curtas. A mensagem é dita pouco e em cada parte, sem pregação: servir os mais pobres, as viúvas e os órfãos, como Belladona passa a fazer. **O nome de Jesus aparece uma única vez no jogo** (glosa final do livro); não usá-lo em falas, cartões nem textos de fase (`docs/12-historia.md`, testado em `tests/ending.test.ts`). **Nenhuma cruz em objeto destrutível, inimigo, bloco ou ficha**; a cruz só no hábito de frei Anselmo e no mosteiro. Nada que ridicularize a fé. Veja `docs/16-guia-de-extensao.md`.

@@ -4,9 +4,9 @@ import { CONFIG } from '../config';
 export type DrawFn = (g: Phaser.GameObjects.Graphics, T: number) => void;
 export type MakeFn = (key: string, draw: DrawFn) => void;
 
-// Helper que gera uma textura quadrada de CONFIG.tile a partir de uma função de desenho.
+// Helper that generates a CONFIG.tile square texture from a drawing function.
 export function createMaker(scene: Phaser.Scene): { g: Phaser.GameObjects.Graphics; make: MakeFn } {
-  // false = não adiciona à cena (é só um canvas de desenho temporário)
+  // false = does not add to the scene (it is only a temporary drawing canvas)
   const g = scene.make.graphics({}, false);
   const make: MakeFn = (key, draw) => {
     g.clear();

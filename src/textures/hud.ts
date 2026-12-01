@@ -1,4 +1,4 @@
-// Ícones novos da HUD (não alteram nenhum sprite existente).
+// New HUD icons (they change no existing sprite).
 import Phaser from 'phaser';
 
 type Gfx = Phaser.GameObjects.Graphics;
@@ -10,14 +10,14 @@ function heartShape(g: Gfx, grow: number): void {
 }
 
 export function drawHudIcons(g: Gfx): void {
-  // coração cheio
+  // full heart
   g.clear();
   g.fillStyle(0x7a1f2b); heartShape(g, 0.8);
   g.fillStyle(0xe53950); heartShape(g, 0);
   g.fillStyle(0xff8a96); g.fillCircle(4.5, 4, 1.6);
   g.generateTexture('hud_heart', 18, 18);
 
-  // coração vazio
+  // empty heart
   g.clear();
   g.fillStyle(0x5b4d36); heartShape(g, 0.8);
   g.fillStyle(0x23282a); heartShape(g, 0);
@@ -30,7 +30,7 @@ export function drawHudIcons(g: Gfx): void {
   g.fillStyle(0xf0c674); g.fillTriangle(5, 4, 11, 4, 8, 8); g.fillTriangle(5.5, 18, 10.5, 18, 8, 13.5);
   g.generateTexture('hud_hourglass', 16, 20);
 
-  // frasco vazio (lembrança do fim: sem líquido, rolha de cortiça)
+  // empty flask (a reminder of the ending: no liquid, cork stopper)
   g.clear();
   g.fillStyle(0x8a5a2b); g.fillRect(5, 0, 6, 3);
   g.fillStyle(0x23282a); g.fillRect(5, 2, 6, 1);

@@ -1,10 +1,10 @@
-// Simula os inimigos de partida sobre o trajeto do bot (issue #17): quantos toques, quanto dano e quanto tempo a Roo
-// passa ao alcance de um inimigo, se ela seguir o plano SEM fugir. Usa as mesmas regras puras do jogo (enemyRules.ts,
-// damage.ts, roo.ts), e o tempo de tique do jogo é 50 ms. Não é uma IA de fuga: o bot segue o plano, e o número mostra
-// a pressão do plano, não o que um jogador cuidadoso evitaria. Modela só os inimigos de partida (`start`); os que
-// nascem com os caixotes (`every`) ficam de fora, então a pressão aqui é um piso.
-// Aproximações: toupeira, coruja, ratinho e salamandra andam como o passeio ao acaso (não afundam, não mergulham,
-// não roubam); relógio e lanterna e sentinela andam em patrulha. Perseguição: `chase: false` trata o sapo como antes.
+// Simulates the starting enemies along the bot path (issue #17): how many touches, how much damage and how long Roo
+// spends within reach of an enemy, if Roo follows the plan WITHOUT fleeing. Uses the same pure rules as the game (enemyRules.ts,
+// damage.ts, roo.ts), and the game tick is 50 ms. It is not an escape AI: the bot follows the plan, and the number shows
+// the pressure of the plan, not what a careful player would avoid. It models only the starting enemies (`start`); those
+// spawning with the crates (`every`) are left out, so the pressure here is a floor.
+// Approximations: mole, owl, rat and salamander move like the random wander (they do not burrow, dive
+// or steal); clock, lantern and sentinel patrol. Chasing: `chase: false` treats the frog as before.
 import { BOMB_TYPES, CONFIG, EMPTY } from '../../src/config';
 import { damageTo } from '../../src/game/entities/damage';
 import { damageToRoo } from '../../src/game/entities/roo';
@@ -19,18 +19,18 @@ export const TICK_MS = 50;
 const KEY = (x: number, y: number): string => `${x},${y}`;
 
 export interface ThreatResult {
-  hits: number; // toques recebidos (contato ou explosão, respeitando a proteção de 1,5 s)
-  damage: number; // pontos de vida perdidos
-  minHp: number; // a vida mais baixa que a Roo chegou a ter
-  dead: boolean; // zerou a vida em algum momento do plano
-  contactMs: number; // tempo dividindo a casa com um inimigo que machuca
-  closeMs: number; // tempo com um inimigo a até 2 casas (a zona de ameaça)
-  kills: number; // inimigos que a própria explosão do bot matou
-  selfBurn: number; // vezes que a explosão da própria Roo a alcançou
-  spawned: number; // inimigos de partida nesta grade
+  hits: number; // touches taken (contact or explosion, respecting the 1.5 s protection)
+  damage: number; // hit points lost
+  minHp: number; // the lowest life Roo reached
+  dead: boolean; // life reached zero at some point in the plan
+  contactMs: number; // time sharing the tile with an enemy that hurts
+  closeMs: number; // time with an enemy within 2 tiles (the threat zone)
+  kills: number; // enemies killed by the bot own explosion
+  selfBurn: number; // times Roo own explosion reached Roo
+  spawned: number; // starting enemies on this grid
 }
 
-/** Simula os inimigos de partida sobre o trajeto de uma partida do bot. */
+/** Simulates the starting enemies along the path of one bot match. */
 export function simulateThreats(run: BotResult, seed: number, opts: { chase: boolean }): ThreatResult {
   const { cols, rows } = CONFIG;
   const grid = run.grid.map(row => [...row]);
@@ -45,7 +45,7 @@ export function simulateThreats(run: BotResult, seed: number, opts: { chase: boo
     roo.minHp = Math.min(roo.minHp, roo.hp);
     if (roo.hp <= 0) roo.dead = true;
   };
-  // a mesma regra do jogo: a Roo sofre o dano-base do contato (4), e o ratinho e a salamandra não machucam
+  // the same rule as the game: Roo takes the base contact damage (4), and the rat and the salamander do not hurt
   const contactDamage = damageToRoo();
   const harmful = (e: SimEnemy): boolean => !ENEMY_TYPES[e.kind].harmless;
   const isBlocked = (x: number, y: number): boolean => grid[y][x] !== EMPTY;
@@ -59,11 +59,11 @@ export function simulateThreats(run: BotResult, seed: number, opts: { chase: boo
     const me = { x: run.trail[ti].x, y: run.trail[ti].y };
     roo.invuln = Math.max(0, roo.invuln - TICK_MS);
 
-    // explosões do bot que chegaram a este instante
+    // bot explosions that reached this instant
     while (bi < booms.length && booms[bi].t <= t) {
       const b = booms[bi++];
       const cross = new Set(b.cells.map(c => KEY(c.x, c.y)));
-      // a própria explosão: o dano do elemento da Roo (fogo, a fraqueza dela: 6)
+      // the own explosion: the damage of Roo element (fire, Roo weakness: 6)
       if (cross.has(KEY(me.x, me.y))) { selfBurn++; hurt(damageToRoo(BOMB_TYPES.normal.element)); }
       for (const e of enemies) {
         if (!e.alive || !cross.has(KEY(e.x, e.y))) continue;
@@ -75,7 +75,7 @@ export function simulateThreats(run: BotResult, seed: number, opts: { chase: boo
       for (const h of b.hits) grid[h.y][h.x] = EMPTY;
     }
 
-    // contato: a Roo divide a casa com um inimigo que machuca
+    // contact: Roo shares the tile with an enemy that hurts
     let touching = false;
     for (const e of enemies) {
       if (!e.alive || !harmful(e) || e.x !== me.x || e.y !== me.y) continue;
@@ -85,7 +85,7 @@ export function simulateThreats(run: BotResult, seed: number, opts: { chase: boo
     if (touching) contactMs += TICK_MS;
     if (enemies.some(e => e.alive && harmful(e) && Math.abs(e.x - me.x) + Math.abs(e.y - me.y) <= STALK_NOTICE_DISTANCE)) closeMs += TICK_MS;
 
-    // movimento: cada inimigo dá o próximo passo no seu intervalo
+    // movement: each enemy takes the next step at its interval
     for (const e of enemies) {
       if (!e.alive) continue;
       const def2 = ENEMY_TYPES[e.kind];
@@ -100,7 +100,7 @@ export function simulateThreats(run: BotResult, seed: number, opts: { chase: boo
       });
       if (valid.length === 0) continue;
       const canEnter = (x: number, y: number): boolean => valid.some(([vx, vy]) => e.x + vx === x && e.y + vy === y);
-      // o sapo persegue só se a regra da fase manda (e se o teste pediu a perseguição); senão, passeia ao acaso
+      // the frog only chases if the stage rule says so (and if the test asked for chasing); otherwise it wanders at random
       const chasing = def2.behavior === 'stalk' && e.chases && opts.chase;
       const behavior = def2.behavior === 'stalk' && !chasing ? 'wander' : def2.behavior;
       let step: Pt | null = null;
@@ -121,21 +121,21 @@ export function simulateThreats(run: BotResult, seed: number, opts: { chase: boo
   };
 }
 
-// ---------- resumo por fase (usado pelos testes de equilíbrio e pelo relatório `npm run bot:report`) ----------
+// ---------- per-stage summary (used by the balance tests and the `npm run bot:report` report) ----------
 
 export interface StageThreat {
   name: string;
   seeds: number;
-  wins: number; // sementes em que o bot alcançou a porta
-  timeMedianMs: number; // tempo mediano com uma poção por vez
-  timeWorstTwoMs: number; // pior tempo com dois frascos (o caso que o teste exige dentro do tempo da fase)
-  timeLimitMs: number; // tempo da fase
-  hitsOff: number; // toques médios, sem perseguição (o sapo anda ao acaso)
-  hitsOn: number; // toques médios, com a perseguição que a regra da fase manda
-  damageOn: number; // dano médio com perseguição (de 24 pontos da Roo)
-  closeMsOn: number; // tempo médio ao alcance de um inimigo (2 casas), com perseguição
-  deathRateOn: number; // fração das sementes em que o plano sem fuga zeraria a vida
-  chasers: number; // sapos com perseguição nas partidas (média)
+  wins: number; // seeds in which the bot reached the door
+  timeMedianMs: number; // median time with one potion at a time
+  timeWorstTwoMs: number; // worst time with two flasks (the case the test requires within the stage time)
+  timeLimitMs: number; // stage time
+  hitsOff: number; // average touches, without chasing (the frog wanders at random)
+  hitsOn: number; // average touches, with the chasing the stage rule asks for
+  damageOn: number; // average damage with chasing (out of Roo 24 points)
+  closeMsOn: number; // average time within reach of an enemy (2 tiles), with chasing
+  deathRateOn: number; // fraction of seeds in which the no-escape plan would bring life to zero
+  chasers: number; // chasing frogs per match (average)
 }
 
 const median = (xs: number[]): number => {
@@ -145,7 +145,7 @@ const median = (xs: number[]): number => {
 };
 const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
-/** Roda o bot e a simulação de inimigos em cada semente e resume a pressão de uma fase. */
+/** Runs the bot and the enemy simulation on each seed and summarizes the pressure of a stage. */
 export function stageThreat(def: StageDef, seeds: number[]): StageThreat {
   const runs = seeds.map(seed => ({ seed, run: playStage(def, seed) }));
   const won = runs.filter(r => r.run.won);

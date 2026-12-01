@@ -1,8 +1,12 @@
-// Menu principal em DOM (#menu), exibido por cima da cena do menu no canvas.
+// Main menu in DOM (#menu), shown on top of the menu scene on the canvas.
 import { byId, isShown, setShown } from './dom';
+import { isArenaUnlocked } from '../game/arena';
+import { isStageCompleted } from '../storage';
 
 export function setMenuVisible(visible: boolean): void {
   setShown('menu', visible);
+  // the Arena button only appears once the game is finished
+  if (visible) byId('menu-arena').hidden = !isArenaUnlocked(isStageCompleted);
   document.body.classList.toggle('in-menu', visible);
 }
 

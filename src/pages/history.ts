@@ -1,6 +1,6 @@
-// Livro da história (history.html): navegação do índice e interruptor das notas para o jogo.
-// O texto vive no HTML; aqui só há comportamento. Fonte do roteiro: docs/12-historia.md.
-import '../canvasGuard'; // primeiro de todos: sem leitura de pixels, o Phaser cai ao carregar (ver canvasGuard.ts)
+// Story book (history.html): table of contents navigation and the switch for the game notes.
+// The text lives in the HTML; only behavior is here. Script source: docs/12-historia.md.
+import '../canvasGuard'; // first of all: without pixel reads, Phaser crashes on load (see canvasGuard.ts)
 import '@fontsource/cinzel/600.css';
 import '@fontsource/cinzel/700.css';
 import '@fontsource/nunito/400.css';
@@ -14,10 +14,10 @@ function readPref(): boolean {
 }
 
 function writePref(on: boolean): void {
-  try { localStorage.setItem(NOTES_KEY, on ? 'on' : 'off'); } catch { /* sem armazenamento: vale só nesta visita */ }
+  try { localStorage.setItem(NOTES_KEY, on ? 'on' : 'off'); } catch { /* no storage: applies only to this visit */ }
 }
 
-// Notas "Para o jogo" ligadas ou não (o leitor que só quer a história desliga).
+// "Para o jogo" notes on or off (the reader who only wants the story turns them off).
 const toggle = document.getElementById('notes-toggle') as HTMLInputElement | null;
 const applyNotes = (on: boolean): void => { document.body.classList.toggle('no-notes', !on); };
 if (toggle) {
@@ -26,7 +26,7 @@ if (toggle) {
   toggle.addEventListener('change', () => { applyNotes(toggle.checked); writePref(toggle.checked); });
 }
 
-// O capítulo visível acende o item do índice.
+// The visible chapter lights up the table of contents item.
 const links = new Map<string, HTMLAnchorElement>();
 document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]').forEach(a => links.set(a.hash.slice(1), a));
 
@@ -42,7 +42,7 @@ if ('IntersectionObserver' in window) {
   chapters.forEach(c => io.observe(c));
 }
 
-// Cena do nascimento da Roo: o jogo (Phaser) só é carregado quando a pessoa aperta o botão.
+// Roo's birth scene: the game (Phaser) only loads when the reader presses the button.
 const playBtn = document.getElementById('birth-play') as HTMLButtonElement | null;
 const birthCanvas = document.getElementById('birth-canvas') as HTMLCanvasElement | null;
 const birthCaption = document.getElementById('birth-caption');

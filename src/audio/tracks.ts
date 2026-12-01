@@ -1,44 +1,93 @@
-// Músicas procedurais relaxantes (sem Phaser nem WebAudio: lógica pura, testável).
+// Relaxing procedural music (no Phaser or WebAudio: pure logic, testable).
 //
-// Cada faixa define tom, escala, andamento e uma progressão de acordes. A cada compasso o
-// gerador produz notas (pad, baixo, melodia, sinos) a partir de um sorteio com semente.
-// A faixa é fixa por parte do jogo; a semente é nova a cada vez, então ela nunca soa igual.
+// Each track defines key, scale, tempo and a chord progression. Every bar the
+// generator produces notes (pad, bass, melody, bells) from a seeded roll.
+// The track is fixed per part of the game; the seed is new each time, so it never sounds the same.
 
-type Voice = 'pad' | 'bass' | 'melody' | 'flute' | 'bell';
-type Style = 'melody' | 'arp' | 'sparse' | 'nocturne';
+type Voice = 'pad' | 'bass' | 'melody' | 'flute' | 'bell' | 'pluck' | 'harp' | 'harpsi';
+type Style = 'melody' | 'arp' | 'sparse' | 'nocturne' | 'ostinato' | 'motif';
+
+// A written note of a motif: which eighth it starts on, how many semitones above the tonic
+// (one octave above 'tonic') and how many eighths it lasts.
+export type MotifNote = [step: number, semi: number, steps: number];
+// A phrase: one bar of notes per chord, in order.
+export type Phrase = MotifNote[][];
 
 export interface NoteEvent {
-  step: number; // colcheia dentro do compasso (0 a 7)
+  step: number; // eighth within the bar (0 to barSteps - 1)
   voice: Voice;
   midi: number;
-  steps: number; // duração em colcheias
+  steps: number; // duration in eighths
 }
 
 interface Chord {
-  root: number; // semitons acima da tônica
-  tones: number[]; // intervalos a partir da raiz do acorde
+  root: number; // semitones above the tonic
+  tones: number[]; // intervals from the chord root
 }
 
 export interface Track {
   id: string;
   name: string;
   bpm: number;
-  tonic: number; // nota MIDI da tônica
-  scale: number[]; // semitons a partir da tônica (pentatônicas: soam bem sobre qualquer acorde da faixa)
-  chords: Chord[]; // um acorde por compasso, em ciclo
+  tonic: number; // MIDI note of the tonic
+  scale: number[]; // semitones from the tonic (pentatonics: they sound good over any chord of the track)
+  chords: Chord[]; // one chord per bar, cycling
   style: Style;
-  density: number; // 0 a 1: quantas notas de melodia por compasso
+  density: number; // 0 to 1: how many melody notes per bar
+  // 'ostinato' style only: one scale degree per eighth (-1 = rest; a degree above 7 is the octave).
+  // Bar 4 uses 'variation' (if any), so the repetition is not identical.
+  pattern?: number[];
+  variation?: number[];
+  // bar length in eighths: 8 (4/4, the default) or 6 (3/4)
+  meter?: number;
+  // 'motif' style only: written phrases (with the same harmony). The seed picks a phrase
+  // each time round; nothing inside the phrase is random. 'lead' plays the phrase and 'accomp' accompanies.
+  phrases?: Phrase[];
+  lead?: Voice;
+  accomp?: 'harp' | 'harpsi';
+  pad?: boolean; // false = no sustained pad (the harpsichord is dry)
 }
 
 export const STEPS_PER_BAR = 8;
+export const barSteps = (t: Track): number => t.meter ?? STEPS_PER_BAR;
 
-// Uma faixa para cada parte do jogo (nada de sorteio): o clima muda com a história.
-// Tudo em modos antigos (dórico, mixolídio, eólio) e pentatônicas, com andamento lento:
-// soa como alaúde, harpa e sinos de mosteiro, aconchegante e medieval.
+// Return: the same 4-bar phrase rises and lands on the tonic (F), in two versions.
+const RETURN_PHRASE_A: Phrase = [
+  [[0, 0, 2], [2, 2, 2], [4, 4, 4]],
+  [[0, 5, 2], [2, 7, 2], [4, 9, 3], [7, 7, 1]],
+  [[0, 7, 2], [2, 11, 2], [4, 14, 2], [6, 11, 2]],
+  [[0, 12, 6], [6, 7, 2]],
+];
+const RETURN_PHRASE_B: Phrase = [
+  [[0, 4, 2], [2, 2, 2], [4, 4, 2], [6, 7, 2]],
+  [[0, 5, 4], [4, 9, 2], [6, 7, 2]],
+  [[0, 11, 2], [2, 9, 2], [4, 11, 2], [6, 14, 2]],
+  [[0, 12, 8]],
+];
+// Belladonna: an 8-bar theme in D minor, in 3/4, with a chromatic rise to the dominant.
+const BELLADONNA_PHRASE_A: Phrase = [
+  [[0, 12, 2], [2, 15, 1], [3, 14, 1], [4, 12, 2]],
+  [[0, 8, 2], [2, 7, 1], [3, 5, 1], [4, 7, 2]],
+  [[0, 7, 1], [1, 8, 1], [2, 9, 1], [3, 10, 1], [4, 11, 2]],
+  [[0, 12, 4], [4, 7, 2]],
+  [[0, 15, 2], [2, 17, 1], [3, 15, 1], [4, 14, 2]],
+  [[0, 14, 2], [2, 12, 1], [3, 10, 1], [4, 8, 2]],
+  [[0, 7, 1], [1, 8, 1], [2, 9, 1], [3, 10, 1], [4, 11, 2]],
+  [[0, 12, 6]],
+];
+// the same phrase with turns (neighbour notes) in bars 1 and 5
+const BELLADONNA_PHRASE_B: Phrase = BELLADONNA_PHRASE_A.map((bar, i) =>
+  i === 0 ? [[0, 12, 1], [1, 14, 1], [2, 15, 1], [3, 14, 1], [4, 12, 2]]
+    : i === 4 ? [[0, 15, 1], [1, 17, 1], [2, 19, 1], [3, 17, 1], [4, 15, 2]]
+      : bar);
+
+// One track per part of the game (no random pick): the mood changes with the story.
+// All in old modes (Dorian, Mixolydian, Aeolian) and pentatonics, at a slow tempo:
+// it sounds like lute, harp and monastery bells, cozy and medieval.
 export const TRACKS: Track[] = [
-  // Menu e carta (intro): nocturno ao estilo de Chopin, com flauta. Mi bemol maior, acordes
-  // arpejados à esquerda, melodia cantada e ornamentada à direita. Inspirado no gênero, sem citar
-  // nenhuma peça: a melodia é gerada pelo código.
+  // Menu and letter (intro): a Chopin-style nocturne with flute. E-flat major, arpeggiated chords
+  // in the left hand, a sung and ornamented melody in the right. Inspired by the genre, without quoting
+  // any piece: the melody is generated by code.
   {
     id: 'nocturno', name: 'Nocturno com Flauta', bpm: 60, tonic: 51, scale: [0, 2, 4, 5, 7, 9, 11], style: 'nocturne', density: 0.55,
     chords: [
@@ -46,7 +95,7 @@ export const TRACKS: Track[] = [
       { root: 8, tones: [0, 4, 7] }, { root: 7, tones: [0, 4, 7] },
     ],
   },
-  // Fase 1, O Chamado: o laboratório à noite, ré dórico, harpa serena.
+  // Stage 1, The Calling: the laboratory at night, D Dorian, a serene harp.
   {
     id: 'alambique', name: 'Noite no Alambique', bpm: 66, tonic: 50, scale: [0, 2, 3, 7, 9], style: 'arp', density: 0.5,
     chords: [
@@ -54,7 +103,7 @@ export const TRACKS: Track[] = [
       { root: 0, tones: [0, 3, 7] }, { root: 7, tones: [0, 3, 7] },
     ],
   },
-  // Fase 2, O Caminho: o salão dos ecos. Sinos esparsos, sem susto.
+  // Stage 2, The Path: the hall of echoes. Sparse bells, no scares.
   {
     id: 'ecos', name: 'Ecos no Salão', bpm: 54, tonic: 57, scale: [0, 3, 5, 7, 10], style: 'sparse', density: 0.3,
     chords: [
@@ -62,7 +111,7 @@ export const TRACKS: Track[] = [
       { root: 5, tones: [0, 3, 7] }, { root: 7, tones: [0, 4, 7] },
     ],
   },
-  // Fase 3, O Duelo: a mais tensa, no teto de andamento e com mais notas; o acorde final não resolve.
+  // Stage 3, The Duel: the tensest, at the tempo ceiling and with more notes; the final chord does not resolve.
   {
     id: 'duelo', name: 'Duelo na Torre', bpm: 80, tonic: 57, scale: [0, 3, 5, 7, 10], style: 'arp', density: 0.7,
     chords: [
@@ -70,7 +119,37 @@ export const TRACKS: Track[] = [
       { root: 3, tones: [0, 4, 7] }, { root: 10, tones: [0, 4, 7] },
     ],
   },
-  // Fase 4, O Retorno: o jardim do mosteiro ao entardecer, com sinos de longe.
+  // Tower, the danger: an ostinato of plucked strings in Phrygian mode. A two-degree cell that
+  // leans by a minor second (the Phrygian semitone) and back; every fourth bar, a variation.
+  {
+    id: 'torre', name: 'Perigo na Torre', bpm: 96, tonic: 52, scale: [0, 1, 3, 5, 7, 8, 10], style: 'ostinato', density: 0.6,
+    pattern: [0, -1, 0, 1, 0, -1, 0, 1],
+    variation: [0, 1, 0, 1, 3, -1, 2, 1],
+    chords: [
+      { root: 0, tones: [0, 3, 7] }, { root: 0, tones: [0, 3, 7] },
+      { root: 8, tones: [0, 4, 7] }, { root: 7, tones: [0, 3, 7] },
+    ],
+  },
+  // Return, hope: arpeggiated harp and the menu flute (linking the beginning to the end), in F major.
+  // The phrase rises for 4 bars and lands on the tonic.
+  {
+    id: 'retorno', name: 'Volta para Casa', bpm: 72, tonic: 53, scale: [0, 2, 4, 5, 7, 9, 11], style: 'motif', density: 0.5,
+    phrases: [RETURN_PHRASE_A, RETURN_PHRASE_B], lead: 'flute', accomp: 'harp', pad: false,
+    chords: [
+      { root: 0, tones: [0, 4, 7] }, { root: 5, tones: [0, 4, 7] },
+      { root: 7, tones: [0, 4, 7] }, { root: 0, tones: [0, 4, 7] },
+    ],
+  },
+  // Belladonna, the elegant duel: harpsichord in 3/4, D harmonic minor, a winding melody.
+  {
+    id: 'belladona', name: 'Valsa de Belladona', bpm: 88, tonic: 50, scale: [0, 2, 3, 5, 7, 8, 11], style: 'motif', density: 0.5,
+    meter: 6, phrases: [BELLADONNA_PHRASE_A, BELLADONNA_PHRASE_B], lead: 'harpsi', accomp: 'harpsi', pad: false,
+    chords: [
+      { root: 0, tones: [0, 3, 7] }, { root: 5, tones: [0, 3, 7] }, { root: 7, tones: [0, 4, 7] }, { root: 0, tones: [0, 3, 7] },
+      { root: 8, tones: [0, 4, 7] }, { root: 5, tones: [0, 3, 7] }, { root: 7, tones: [0, 4, 7] }, { root: 0, tones: [0, 3, 7] },
+    ],
+  },
+  // Stage 4, The Return (before the pilot): the monastery garden at dusk, with distant bells.
   {
     id: 'jardim', name: 'Jardim do Mosteiro', bpm: 68, tonic: 53, scale: [0, 2, 4, 7, 9], style: 'melody', density: 0.38,
     chords: [
@@ -78,7 +157,7 @@ export const TRACKS: Track[] = [
       { root: 9, tones: [0, 3, 7] }, { root: 0, tones: [0, 4, 7] },
     ],
   },
-  // Confissão e final: vésperas, quase só sinos.
+  // Confession and ending: vespers, almost only bells.
   {
     id: 'vesperas', name: 'Vésperas', bpm: 58, tonic: 62, scale: [0, 2, 4, 7, 9], style: 'sparse', density: 0.28,
     chords: [
@@ -88,7 +167,7 @@ export const TRACKS: Track[] = [
   },
 ];
 
-// Qual faixa toca em cada parte do jogo.
+// Which track plays in each part of the game.
 export const SCENE_TRACKS = {
   menu: 'nocturno',
   letter: 'nocturno',
@@ -96,6 +175,9 @@ export const SCENE_TRACKS = {
   stage2: 'ecos',
   stage3: 'duelo',
   stage4: 'jardim',
+  torre: 'torre',
+  retorno: 'retorno',
+  belladona: 'belladona',
   ending: 'vesperas',
 } as const;
 
@@ -103,16 +185,17 @@ export function trackById(id: string): Track | undefined {
   return TRACKS.find(t => t.id === id);
 }
 
-// Gerador pseudoaleatório com semente: mesma semente, mesma música (a implementação vive em game/rng.ts).
+// Seeded pseudo-random generator: same seed, same music (the implementation lives in game/rng.ts).
 export { mulberry32 } from '../game/rng';
 
 export function midiToHz(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-// Estado da melodia entre compassos (para ela andar por graus próximos, sem saltos bruscos).
+// Melody state between bars (so it moves by nearby steps, without abrupt leaps).
 export interface MelodyState {
   idx: number;
+  phrase?: number; // 'motif' style: which phrase is playing this time round
 }
 
 const pitchClass = (midi: number): number => ((midi % 12) + 12) % 12;
@@ -123,16 +206,19 @@ export function generateBar(track: Track, barIndex: number, rng: () => number, s
   const chordClasses = new Set(chordMidi.map(pitchClass));
   const events: NoteEvent[] = [];
 
-  // pad: o acorde inteiro, sustentado pelo compasso
-  for (const m of chordMidi) events.push({ step: 0, voice: 'pad', midi: m, steps: STEPS_PER_BAR });
+  const steps = barSteps(track);
+  if (track.style === 'motif') return motifBar(track, barIndex, rng, state, chordMidi);
 
-  // baixo: raiz no 1º tempo e, às vezes, a quinta no 3º (nunca abaixo de MIDI 36, que some em alto-falantes pequenos)
+  // pad: the whole chord, sustained through the bar
+  for (const m of chordMidi) events.push({ step: 0, voice: 'pad', midi: m, steps });
+
+  // bass: root on beat 1 and sometimes the fifth on beat 3 (never below MIDI 36, which disappears on small speakers)
   const bassBase = chordMidi[0] - 24;
   const bass = bassBase < 36 ? bassBase + 12 : bassBase;
   events.push({ step: 0, voice: 'bass', midi: bass, steps: 4 });
   events.push({ step: 4, voice: 'bass', midi: rng() < 0.5 ? bass : bass + 7, steps: 4 });
 
-  // alturas disponíveis para melodia: escala em duas oitavas acima da tônica
+  // pitches available for the melody: the scale over two octaves above the tonic
   const pitches = [
     ...track.scale.map(s => track.tonic + 12 + s),
     ...track.scale.map(s => track.tonic + 24 + s),
@@ -140,27 +226,40 @@ export function generateBar(track: Track, barIndex: number, rng: () => number, s
   state.idx = Math.max(0, Math.min(pitches.length - 1, state.idx));
 
   if (track.style === 'arp') {
-    // harpa: sobe e desce pelas notas do acorde em duas oitavas
+    // harp: goes up and down through the chord notes over two octaves
     const arp = [...chordMidi.map(m => m + 12), ...chordMidi.map(m => m + 24)];
     const order = [0, 1, 2, 3, 4, 5, 4, 3];
-    for (let s = 0; s < STEPS_PER_BAR; s++) {
+    for (let s = 0; s < steps; s++) {
       if (rng() < track.density) {
         events.push({ step: s, voice: 'melody', midi: arp[order[s] % arp.length], steps: 2 });
       }
     }
+  } else if (track.style === 'ostinato') {
+    // plucked strings: the bar's cell (or the variation, every fourth bar) in eighths.
+    // Strong beats always play; the others go through the density, with the seed deciding.
+    const pat = track.pattern ?? [0];
+    const vari = track.variation ?? pat;
+    const cell = barIndex % 4 === 3 ? vari : pat;
+    for (let s = 0; s < steps; s++) {
+      const d = cell[s % cell.length];
+      if (d < 0) continue;
+      if (s % 4 !== 0 && rng() >= track.density) continue;
+      const deg = track.scale[d % track.scale.length] + (d >= track.scale.length ? 12 : 0);
+      events.push({ step: s, voice: 'pluck', midi: track.tonic + 12 + deg, steps: 1 });
+    }
   } else if (track.style === 'sparse') {
-    // sinos esparsos, como gotas
-    for (let s = 0; s < STEPS_PER_BAR; s++) {
+    // sparse bells, like drops
+    for (let s = 0; s < steps; s++) {
       if (rng() < track.density) {
         state.idx = Math.floor(rng() * pitches.length);
         events.push({ step: s, voice: 'bell', midi: pitches[state.idx], steps: 3 });
       }
     }
   } else {
-    // melodia: anda por graus próximos; nos tempos fortes prefere notas do acorde.
-    // No nocturno a melodia é tocada pela flauta.
+    // melody: moves by nearby steps; on strong beats it prefers chord tones.
+    // In the nocturne the melody is played by the flute.
     const voice: Voice = track.style === 'nocturne' ? 'flute' : 'melody';
-    for (let s = 0; s < STEPS_PER_BAR; s++) {
+    for (let s = 0; s < steps; s++) {
       const strong = s % 4 === 0;
       const p = strong ? Math.min(0.95, track.density + 0.3) : track.density * 0.7;
       if (rng() >= p) continue;
@@ -181,13 +280,48 @@ export function generateBar(track: Track, barIndex: number, rng: () => number, s
     }
   }
 
-  // brilho ocasional de sino agudo
-  for (let s = 0; s < STEPS_PER_BAR; s++) {
+  // occasional shimmer of a high bell
+  for (let s = 0; s < steps; s++) {
     if (rng() < 0.06) {
       const m = track.tonic + 36 + track.scale[Math.floor(rng() * track.scale.length)];
       events.push({ step: s, voice: 'bell', midi: m, steps: 4 });
     }
   }
 
+  return events;
+}
+
+// 'motif' style: the written phrase plus the accompaniment. Only the choice of phrase (each time round)
+// and the shimmer of a bell go through the seed.
+function motifBar(track: Track, barIndex: number, rng: () => number, state: MelodyState, chordMidi: number[]): NoteEvent[] {
+  const phrases = track.phrases ?? [];
+  const events: NoteEvent[] = [];
+  const steps = barSteps(track);
+  const len = phrases[0]?.length ?? 1;
+  if (barIndex % len === 0 || state.phrase === undefined) state.phrase = Math.floor(rng() * phrases.length);
+  const phrase = phrases[state.phrase % Math.max(1, phrases.length)] ?? [];
+  const lead = track.lead ?? 'flute';
+  for (const [step, semi, dur] of phrase[barIndex % len] ?? []) {
+    events.push({ step, voice: lead, midi: track.tonic + 12 + semi, steps: dur });
+  }
+
+  if (track.pad !== false) for (const m of chordMidi) events.push({ step: 0, voice: 'pad', midi: m, steps });
+  const root = chordMidi[0] - 12 < 36 ? chordMidi[0] : chordMidi[0] - 12;
+  if (track.accomp === 'harpsi') {
+    // waltz: bass on beat 1, the third and fifth on beat 2, the fifth on beat 3
+    events.push({ step: 0, voice: 'harpsi', midi: root, steps: 2 });
+    events.push({ step: 2, voice: 'harpsi', midi: chordMidi[1], steps: 1 });
+    events.push({ step: 2, voice: 'harpsi', midi: chordMidi[2], steps: 1 });
+    events.push({ step: 4, voice: 'harpsi', midi: chordMidi[2], steps: 1 });
+  } else {
+    // harp: bass and a rising chord arpeggio, one note per quarter
+    events.push({ step: 0, voice: 'bass', midi: root, steps: 4 });
+    const arp = [chordMidi[0], chordMidi[1], chordMidi[2], chordMidi[0] + 12];
+    for (let i = 0; i < arp.length; i++) events.push({ step: i * 2 + 1, voice: 'harp', midi: arp[i], steps: 2 });
+    if (rng() < 0.25) {
+      const m = track.tonic + 36 + track.scale[Math.floor(rng() * track.scale.length)];
+      events.push({ step: 6, voice: 'bell', midi: m, steps: 2 });
+    }
+  }
   return events;
 }

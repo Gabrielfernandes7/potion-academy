@@ -56,7 +56,7 @@ Abra `http://localhost:5173` no seu navegador.
 * 🐕 **Quatro Transformações:** Roo Fire, Água, Terra e Ar, cada uma com habilidades e defesa próprias.
 * 🗺️ **Vinte Fases em Cinco Capítulos:** Vale, Torre, Biblioteca Proibida, Observatório e Retorno, com dezenas de inimigos e a Névoa, e um mapa que libera as fases conforme o progresso.
 * 🧙‍♀️ **Cinco Chefes com Avisos:** Quimera, Belladona, Leão Verde, Ouroboros e Mandrágora avisam no chão antes de cada ataque e ficam furiosos com metade da vida. Todos podem ser treinados na Arena.
-* 📖 **O Livro de Roo:** a história como manuscrito animado (`/livro.html`).
+* 📖 **O Livro de Roo:** a história como manuscrito animado (`/book.html`).
 * 🎶 **Trilha Sonora Procedural:** 6 faixas geradas em tempo real via WebAudio, uma para cada parte da história (cada fase tem a sua), e uma sala para ouvi-las.
 * 📜 **História em Passagens:** cartões entre as fases, com pistas do mestre desaparecido, e a confissão final de frei Anselmo.
 * 🎨 **Assets 100% Procedurais:** Sprites gerados em tempo real, sintetizadores de som e tipografia via `@fontsource`.

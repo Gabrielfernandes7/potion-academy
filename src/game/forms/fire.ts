@@ -1,12 +1,12 @@
-// Roo Fire (puro): o perfil, as Brasas, a Labareda e a Luz de chama. Transforma com T, segurando a poção de fogo.
-//   Degraus 4 e 3: resiste ao fogo, fraca à água. Degraus 2 e 1: esfriando, sem fraqueza nem resistência.
-//   Degrau 0: a Roo normal. Poções de fogo +50% no auge. só usa poção de fogo enquanto transformada.
-// Brasas: a explosão de fogo deixa brasas; queimam inimigos comuns (chefes são imunes), nunca machucam a Roo,
-//   duram menos a cada degrau, e a água as apaga.
-// Labareda (X): jato de fogo de 3 casas à frente; custa 2 s da forma, espera 3,5 s.
-// Onda de brasas (C): uma explosão de fogo num losango de 2 casas em volta da Roo (a casa dela não entra): fere o que
-//   estiver nele e deixa brasas no chão. É a saída de quem foi cercado. Custa 2 s da forma, espera 5 s.
-// Luz de chama: mais visão na névoa (+0,5 casa por degrau).
+// Fire Roo (pure): the profile, the Embers, the Blaze and the Flame Light. Transforms with T, holding the fire potion.
+//   Stages 4 and 3: resists fire, weak to water. Stages 2 and 1: cooling down, no weakness or resistance.
+//   Stage 0: normal Roo. Fire potions +50% at peak. only uses fire potions while transformed.
+// Embers: a fire explosion leaves embers; they burn common enemies (bosses are immune), never hurt Roo,
+//   last less at each stage, and water puts them out.
+// Blaze (X): a 3-tile jet of fire ahead; costs 2 s of the form, 3.5 s cooldown.
+// Ember Wave (C): a fire explosion in a 2-tile diamond around Roo (Roo's own tile is not included): hurts whatever
+//   is on it and leaves embers on the floor. It is the way out when surrounded. Costs 2 s of the form, 5 s cooldown.
+// Flame Light: more vision in the fog (+0.5 tile per stage).
 import { PROFILES } from '../entities/profiles';
 import { DamageProfile, damageTo } from '../entities/damage';
 import { DEFENSE_FIRE } from './defense';
@@ -17,16 +17,16 @@ const COOLING: DamageProfile = { element: 'fire', maxHp: PROFILES.roo.maxHp, wea
 
 export const FIRE_FORM: FormDef = {
   id: 'fire',
-  nome: 'Roo Fire',
+  name: 'Roo Fire',
   element: 'fire',
   profile: (stage: FormStage): DamageProfile => (stage >= 3 ? FULL : stage >= 1 ? COOLING : PROFILES.roo),
   boost: 0.5,
   defense: DEFENSE_FIRE,
-  ability: { id: 'flame', nome: 'Labareda', short: 'LABAREDA', costMs: 2000, cooldownMs: 3500, range: 3 },
-  ability2: { id: 'nova', nome: 'Onda de brasas', short: 'ONDA', costMs: 2000, cooldownMs: 5000, range: 2 },
+  ability: { id: 'flame', name: 'Labareda', short: 'LABAREDA', costMs: 2000, cooldownMs: 3500, range: 3 },
+  ability2: { id: 'nova', name: 'Onda de brasas', short: 'ONDA', costMs: 2000, cooldownMs: 5000, range: 2 },
 };
 
-/** As casas da Onda de brasas: as livres a até `radius` passos (Manhattan) de `at`, sem a casa dele. */
+/** The Ember Wave tiles: the free ones up to `radius` steps (Manhattan) from `at`, without its own tile. */
 export function novaTiles(at: { x: number; y: number }, radius: number, isOpen: (x: number, y: number) => boolean): Array<{ x: number; y: number }> {
   const out: Array<{ x: number; y: number }> = [];
   for (let dy = -radius; dy <= radius; dy++) {
@@ -38,24 +38,24 @@ export function novaTiles(at: { x: number; y: number }, radius: number, isOpen: 
   return out;
 }
 
-/** Luz de chama: casas a mais de visão na névoa, 0,5 por degrau (2 no auge). */
+/** Flame Light: extra tiles of vision in the fog, 0.5 per stage (2 at peak). */
 export function fireLight(stage: FormStage): number {
   return stage * 0.5;
 }
 
-/** Quanto tempo as brasas duram, por degrau (0 = sem brasas). */
+/** How long embers last, by stage (0 = no embers). */
 export function emberMs(stage: FormStage): number {
   return stage * 700;
 }
 
-export const EMBER_TICK_MS = 800; // intervalo entre queimaduras no mesmo alvo
+export const EMBER_TICK_MS = 800; // interval between burns on the same target
 
-/** Dano de uma queimadura de brasa num alvo (o dano de fogo da tabela dele, sem bônus). */
+/** Damage of an ember burn on a target (the fire damage from its table, without bonus). */
 export function emberDamage(target: DamageProfile): number {
   return damageTo(target, 'fire');
 }
 
-/** Casas do jato da Labareda: à frente de `from`, até `range` casas, parando na primeira que não for livre. */
+/** Blaze jet tiles: ahead of `from`, up to `range` tiles, stopping at the first that is not free. */
 export function flameTiles(
   from: { x: number; y: number }, dir: { x: number; y: number }, range: number,
   isOpen: (x: number, y: number) => boolean,
@@ -73,15 +73,15 @@ export function flameTiles(
 
 interface Ember { until: number }
 
-const NONE: Array<{ x: number; y: number; left: number }> = []; // lista vazia compartilhada: sem alocar a cada quadro
+const NONE: Array<{ x: number; y: number; left: number }> = []; // shared empty list: no allocation every frame
 
-/** Brasas no chão: casas com validade. Puro: quem chama dá o relógio. */
+/** Embers on the floor: tiles with an expiry. Pure: the caller provides the clock. */
 export class EmberField {
   private tiles = new Map<string, Ember>();
 
   private key = (x: number, y: number): string => `${x},${y}`;
 
-  /** Acende brasas nas casas, com a duração do degrau. Sem efeito se o degrau não deixa brasas. */
+  /** Lights embers on the tiles, with the stage's duration. No effect if the stage leaves no embers. */
   ignite(tiles: ReadonlyArray<{ x: number; y: number }>, now: number, stage: FormStage): void {
     const ms = emberMs(stage);
     if (ms <= 0) return;
@@ -93,14 +93,14 @@ export class EmberField {
     }
   }
 
-  /** A água apaga as brasas das casas que atingiu. Devolve quantas apagou. */
+  /** Water puts out the embers on the tiles it hit. Returns how many it put out. */
   douse(tiles: ReadonlyArray<{ x: number; y: number }>): number {
     let n = 0;
     for (const t of tiles) if (this.tiles.delete(this.key(t.x, t.y))) n++;
     return n;
   }
 
-  /** Quantas casas guardadas (inclui as vencidas que ainda não foram varridas por `active`). */
+  /** How many tiles are stored (includes expired ones not yet swept by `active`). */
   get size(): number {
     return this.tiles.size;
   }
@@ -110,7 +110,7 @@ export class EmberField {
     return !!e && e.until > now;
   }
 
-  /** Remove as vencidas e lista as acesas. */
+  /** Removes the expired ones and lists the lit ones. */
   active(now: number): Array<{ x: number; y: number; left: number }> {
     if (this.tiles.size === 0) return NONE;
     const out: Array<{ x: number; y: number; left: number }> = [];

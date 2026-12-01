@@ -1,4 +1,4 @@
-// Cena falsa para testar o PlayerController e o RooFormSystem sem Phaser nem navegador.
+// Fake scene to test PlayerController and RooFormSystem without Phaser or a browser.
 import { vi } from 'vitest';
 import { CONFIG, EMPTY, type BombId } from '../../src/config';
 

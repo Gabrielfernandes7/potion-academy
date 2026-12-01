@@ -3,8 +3,8 @@ import { canUseBomb, isBlockedBomb, setArenaLoadout, setFormElement } from '../s
 
 afterEach(() => { setArenaLoadout(false); setFormElement(null); });
 
-describe('poções que a Roo pode usar', () => {
-  it('na forma de água, só a Poção de Água funciona (mesmo na Arena); ao acabar, todas voltam', () => {
+describe('potions Roo can use', () => {
+  it('in water form, only the Water Potion works (even in the Arena); when it ends, all come back', () => {
     setArenaLoadout(true);
     expect(canUseBomb('mega')).toBe(true);
     setFormElement('water');
@@ -17,15 +17,15 @@ describe('poções que a Roo pode usar', () => {
     for (const t of ['normal', 'mega', 'pierce', 'remote'] as const) expect(canUseBomb(t), t).toBe(true);
   });
 
-  it('na forma de fogo, só a Poção de Fogo funciona', () => {
+  it('in fire form, only the Fire Potion works', () => {
     setArenaLoadout(true);
     setFormElement('fire');
     expect(canUseBomb('normal')).toBe(true);
     expect(canUseBomb('mega')).toBe(false);
   });
 
-  it('fora da Arena, a poção precisa ser aprendida e não pode estar bloqueada pela forma', () => {
-    expect(canUseBomb('remote')).toBe(false); // ainda não aprendida (o storage vazio só tem o fogo)
+  it('outside the Arena, the potion must be learned and cannot be blocked by the form', () => {
+    expect(canUseBomb('remote')).toBe(false); // not learned yet (empty storage only has fire)
     expect(canUseBomb('normal')).toBe(true);
   });
 });

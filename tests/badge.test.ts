@@ -5,20 +5,20 @@ import { PROFILES } from '../src/game/entities/profiles';
 
 const KINDS = Object.keys(ENEMY_TYPES) as EnemyKind[];
 
-describe('selo da fraqueza', () => {
-  it('mostra o primeiro elemento que fere o inimigo', () => {
+describe('weakness badge', () => {
+  it('shows the first element that hurts the enemy', () => {
     expect(weaknessBadge('ghost')).toBe('water');
     expect(weaknessBadge('slime')).toBe('earth');
     expect(weaknessBadge('sentinel')).toBe('fire');
     expect(weaknessBadge('mole')).toBe('air');
   });
 
-  it('quem não machuca (ratinho, salamandra) não leva selo', () => {
+  it('whoever does no harm (rat, salamander) gets no badge', () => {
     expect(weaknessBadge('rat')).toBeNull();
     expect(weaknessBadge('salamander')).toBeNull();
   });
 
-  it('todo inimigo que machuca tem selo, e ele é de fato uma fraqueza do perfil', () => {
+  it('every enemy that hurts has a badge, and it is truly a weakness of its profile', () => {
     for (const kind of KINDS) {
       const badge = weaknessBadge(kind);
       if (ENEMY_TYPES[kind].harmless) continue;

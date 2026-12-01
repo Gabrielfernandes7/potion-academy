@@ -1,5 +1,5 @@
-// Registra o service worker (public/sw.js) só em produção: em desenvolvimento ele atrapalharia o recarregamento do Vite.
-// Para desligar num aparelho: abra o jogo com `?nosw` (e limpe os dados do site).
+// Registers the service worker (public/sw.js) only in production: in development it would get in the way of Vite reloading.
+// To turn it off on a device: open the game with `?nosw` (and clear the site data).
 
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -9,10 +9,10 @@ export function registerServiceWorker(): void {
       .register(`${import.meta.env.BASE_URL}sw.js`)
       .then(() => navigator.serviceWorker.ready)
       .then(reg => {
-        // o que já foi baixado antes do service worker existir também vai para o cache (para abrir sem conexão)
+        // what was downloaded before the service worker existed also goes into the cache (to open offline)
         const urls = performance.getEntriesByType('resource').map(e => e.name).concat(location.href);
         reg.active?.postMessage({ type: 'warm', urls });
       })
-      .catch(() => { /* sem service worker o jogo funciona igual, só não abre offline */ });
+      .catch(() => { /* without a service worker the game works the same, it just does not open offline */ });
   });
 }

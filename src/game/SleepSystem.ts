@@ -1,5 +1,5 @@
-// Sono da Roo: depois de um tempo parada ela adormece e solta "z"; qualquer tecla ou toque acorda.
-// A regra do tempo está em game/sleepRules.ts (pura); aqui ficam só os efeitos na cena.
+// Roo's sleep: after standing still for a while Roo dozes off and lets out "z"s; any key or touch wakes up.
+// The timing rule lives in game/sleepRules.ts (pure); only the scene effects are here.
 import { CONFIG } from '../config';
 import { touch } from '../input/touch';
 import { SleepState, stepSleep } from './sleepRules';
@@ -10,7 +10,7 @@ export class SleepSystem {
 
   constructor(private readonly scene: MainScene) {}
 
-  // Qualquer tecla ou toque conta como atividade.
+  // Any key or touch counts as activity.
   inputActive(): boolean {
     const c = this.scene.cursors;
     const k = this.scene.keys;
@@ -28,13 +28,13 @@ export class SleepSystem {
     else if (event === 'zzz') this.spawnZzz();
   }
 
-  // O estado já foi atualizado por stepSleep; aqui só o sprite.
+  // The state was already updated by stepSleep; only the sprite here.
   private startSleep(): void {
     this.scene.refreshSprite('sleep');
   }
 
   private wake(): void {
-    // se o jogador começou a andar neste frame, mantém a animação de caminhada
+    // if the player started walking this frame, keep the walk animation
     this.scene.refreshSprite(this.scene.player.moving ? 'walk' : 'idle');
   }
 

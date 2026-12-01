@@ -1,12 +1,12 @@
-// Alcance de uma explosão (puro, testável). Em vez de uma lista pronta, é um gerador: o chamador
-// trata cada casa (reação em cadeia, quebrar bloco) antes de pedir a próxima, então uma casa que
-// uma reação mudou no meio do caminho é vista como já está (mesmo comportamento de antes).
+// Reach of an explosion (pure, testable). Instead of a ready list, it is a generator: the caller
+// handles each tile (chain reaction, breaking a block) before asking for the next, so a tile that
+// a reaction changed along the way is seen as it is now (same behavior as before).
 import { BLOCK, BRAZIER, DIRS, WALL } from '../config';
 
 export interface BlastTile {
   x: number;
   y: number;
-  tile: number; // o que havia na casa (BLOCK, EMPTY...); a casa de origem vem com `origin: true`
+  tile: number; // what was on the tile (BLOCK, EMPTY...); the origin tile comes with `origin: true`
   origin: boolean;
 }
 
@@ -25,8 +25,8 @@ export function* walkBlast(
       const tile = getTile(x, y);
       if (tile === null || tile === WALL) break; // parede e borda param o raio
       yield { x, y, tile, origin: false };
-      if (tile === BRAZIER) break; // o braseiro absorve a explosão (e é aceso por ela, se for fogo)
-      if (tile === BLOCK && !pierce) break; // bloco para o raio, salvo na poção telúrica
+      if (tile === BRAZIER) break; // the brazier absorbs the explosion (and is lit by it, if it is fire)
+      if (tile === BLOCK && !pierce) break; // a block stops the ray, except for the telluric potion
     }
   }
 }
