@@ -1,11 +1,11 @@
-// Efeitos de ser atingido por um elemento (inimigo ou Roo): partículas e cor própria de cada um.
+// Effects of being hit by an element (enemy or Roo): particles and a color of its own for each.
 import Phaser from 'phaser';
 import type { ElementId } from '../../config';
 import { fxPool } from '../fx/particlePool';
 
-// Efeito de quem é atingido, por elemento: o que sobra depois da explosão.
-// fogo: brasas e fumaça subindo; água: respingos que caem; terra: lascas de pedra e poeira;
-// ar: faíscas que giram no ar.
+// Effect on whoever is hit, by element: what remains after the explosion.
+// fire: embers and rising smoke; water: falling splashes; earth: stone chips and dust;
+// air: sparks swirling in the air.
 const HIT_FX: Record<ElementId, {
   texture: string; speed: { min: number; max: number }; angle: { min: number; max: number };
   gravity: number; life: { min: number; max: number }; size: number; count: number; tint: number[]; blend: string;
@@ -16,7 +16,7 @@ const HIT_FX: Record<ElementId, {
   air: { texture: 'menu_spark', speed: { min: 30, max: 90 }, angle: { min: 0, max: 360 }, gravity: -30, life: { min: 500, max: 900 }, size: 1.5, count: 12, tint: [0xffffff, 0xe0d8ff, 0xb3e5fc], blend: 'ADD' },
 };
 
-// Cor que tinge a Roo ao ser atingida por cada elemento.
+// Color that tints Roo when hit by each element.
 export const HIT_TINT: Record<ElementId, number> = {
   fire: 0xff7043,
   water: 0x4fc3f7,
@@ -24,7 +24,7 @@ export const HIT_TINT: Record<ElementId, number> = {
   air: 0xe0d8ff,
 };
 
-// Punhado de partículas do elemento: brasas (fogo), gotas (água), pedriscos (terra), brilhos (ar).
+// A handful of element particles: embers (fire), drops (water), pebbles (earth), sparkles (air).
 export function hitFx(scene: Phaser.Scene, px: number, py: number, element: ElementId): void {
   const c = HIT_FX[element];
   fxPool(scene).burst(`hit:${element}`, c.texture, {

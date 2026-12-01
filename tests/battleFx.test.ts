@@ -5,16 +5,16 @@ import { BLOCK_DEBRIS, HIT_FLASH_MS, POOF_MS, POOF_TINT } from '../src/game/fx/b
 import { BLOCK_TEXTURE } from '../src/game/stages/blockStyles';
 import { ELEMENTS } from '../src/config';
 
-describe('efeitos do campo de batalha', () => {
-  it('todo bloco tem cores de lascas', () => {
+describe('battlefield effects', () => {
+  it('every block has chip colors', () => {
     for (const style of Object.keys(BLOCK_TEXTURE)) expect(BLOCK_DEBRIS[style as keyof typeof BLOCK_DEBRIS]?.length).toBeGreaterThan(0);
   });
 
-  it('todo elemento tem a fumaça do sumiço', () => {
+  it('every element has a vanishing smoke', () => {
     for (const el of Object.keys(ELEMENTS)) expect(POOF_TINT[el as keyof typeof POOF_TINT]?.length).toBeGreaterThan(0);
   });
 
-  it('o clarão e o sumiço são curtos (não atrasam o jogo)', () => {
+  it('the flash and the vanishing are short (they do not slow the game)', () => {
     expect(HIT_FLASH_MS).toBeLessThanOrEqual(100);
     expect(POOF_MS).toBeLessThanOrEqual(300);
   });

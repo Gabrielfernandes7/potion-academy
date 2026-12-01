@@ -1,6 +1,6 @@
 /*
-   Livro da história (history.html). Não usa main.css: a página é só de leitura.
-   Os tokens repetem as cores do jogo (main.css :root).
+   Story book (history.html). Does not use main.css: the page is read-only.
+   The tokens repeat the game's colors (main.css :root).
  */
 :root {
   --bg: #0d1714;
@@ -15,7 +15,7 @@
   --note-bg: rgba(116, 185, 255, 0.08);
   --note-line: #74b9ff;
 
-  /* uma cor por etapa da Grande Obra */
+  /* one color per stage of the Great Work */
   --nigredo: #8a7fa8;
   --albedo: #cfd8dc;
   --citrinitas: #f0c674;
@@ -46,7 +46,7 @@ body {
   padding: 24px 16px 80px;
 }
 
-/* ---- índice ---- */
+/* ---- table of contents ---- */
 .toc {
   position: sticky;
   top: 16px;
@@ -85,7 +85,7 @@ body {
 .cover .sub { color: var(--muted); margin: 0 auto; max-width: 34em; font-style: italic; }
 .cover .how { margin: 24px auto 0; max-width: 36em; font-size: 0.9rem; color: var(--faint); font-style: normal; }
 
-/* bolha do livro: GIF da Roo bebê (fundo preto, some com mix-blend-mode: screen). Ver scripts/bubble-gif.mjs */
+/* book bubble: GIF of baby Roo (black background, removed with mix-blend-mode: screen). See scripts/bubble-gif.mjs */
 .bubble {
   display: block; width: 224px; height: 224px; margin: 0 auto 8px;
   mix-blend-mode: screen; image-rendering: pixelated;
@@ -122,7 +122,7 @@ blockquote {
 }
 blockquote cite { display: block; margin-top: 4px; font-style: normal; font-size: 0.85rem; color: var(--faint); }
 
-/* cena animada (nascimento da Roo) */
+/* animated scene (Roo's birth) */
 .scene { margin: 1.4em 0; text-align: center; }
 .scene canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 10px; background: #0d1714; }
 .scene figcaption { margin: 10px 0; min-height: 2.8em; font-style: italic; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
@@ -130,7 +130,7 @@ blockquote cite { display: block; margin-top: 4px; font-style: normal; font-size
 .scene button:hover:not(:disabled) { background: var(--gold-bright); }
 .scene button:disabled { opacity: 0.6; cursor: default; }
 
-/* nota de trabalho: onde isto entra no jogo */
+/* working note: where this comes into the game */
 .note {
   margin: 1.2em 0; padding: 12px 16px;
   background: var(--note-bg); border-left: 3px solid var(--note-line);

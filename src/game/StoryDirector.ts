@@ -1,7 +1,7 @@
-// A direção da história na partida (Phaser): o cartão de entrada de cada fase, a passagem entre fases, o final
-// com frei Anselmo e a despedida dos chefes. Os textos estão em game/story.ts e nas fases (stages/chapters);
-// o que cada chefe faz ao ser vencido está no registro (entities/bosses/defs.ts: `after` e `farewell`).
-// A MainScene cria um destes em create() e só delega.
+// Story direction during the match (Phaser): each stage's intro card, the passage between stages, the ending
+// with friar Anselmo and the bosses' farewells. The texts live in game/story.ts and in the stages (stages/chapters);
+// what each boss does when defeated is in the registry (entities/bosses/defs.ts: `after` and `farewell`).
+// MainScene creates one of these in create() and only delegates.
 import { audio } from '../audio/AudioEngine';
 import { SCENE_TRACKS } from '../audio/tracks';
 import { markArenaWin, markStageCompleted } from '../storage';
@@ -17,12 +17,12 @@ export class StoryDirector {
   private bannerOpen = false;
 
   constructor(private readonly scene: MainScene) {
-    // se a fase reinicia ou a partida vai ao menu com o cartão aberto, a gravura some junto
+    // if the stage restarts or the match goes to the menu with the card open, the engraving goes with it
     scene.events.once('shutdown', () => { this.bannerOpen = false; hideStageIntro(); });
   }
 
-  // Cartão de entrada da fase: número e lugar, nome, uma frase da história e (se houver) a dica.
-  // Fica na tela até a jogadora começar (ENTER ou toque): `dismissBanner()`. A fase espera por isso.
+  // Stage intro card: number and place, name, a line of story and (if any) the tip.
+  // Stays on screen until the player starts (ENTER or a tap): `dismissBanner()`. The stage waits for it.
   showBanner(): void {
     const s = this.scene;
     const def = s.def;
@@ -30,7 +30,7 @@ export class StoryDirector {
     this.bannerOpen = true;
     showStageIntro({
       textures: s.textures,
-      stage: s.arena ? 0 : s.stage, // a Arena e o duelo usam a gravura do duelo
+      stage: s.arena ? 0 : s.stage, // the Arena and the duel use the duel engraving
       head: `${head} · ${def.place.toUpperCase()}`,
       name: def.name,
       story: def.story,
@@ -39,35 +39,35 @@ export class StoryDirector {
     });
   }
 
-  // Fecha o cartão de entrada: a fase começa.
+  // Closes the intro card: the stage begins.
   dismissBanner(): void {
     if (!this.bannerOpen) return;
     this.bannerOpen = false;
     hideStageIntro();
   }
 
-  // Passagem entre fases: a Roo lê ou ouve algo (se a fase tem cartões) e só então segue.
+  // Passage between stages: Roo reads or hears something (if the stage has cards) and only then moves on.
   passage(): void {
     const cards = PASSAGE_CARDS[this.scene.stage];
     if (cards) void this.talk(cards).then(() => this.scene.advanceStage());
     else this.scene.advanceStage();
   }
 
-  // Cartões de conversa: a cena fica parada durante a conversa (nada acontece com a Roo).
+  // Conversation cards: the scene stays still during the conversation (nothing happens to Roo).
   private async talk(cards: StoryCard[], button = 'SEGUIR'): Promise<void> {
     this.scene.scene.pause();
     await showDialogue(cards, button);
     this.scene.scene.resume();
   }
 
-  // Final: frei Anselmo confessa e devolve o frasco vazio; depois a última cena no Caldeirão e a tela de fim.
+  // Ending: friar Anselmo confesses and returns the empty flask; then the last scene in the Cauldron and the end screen.
   async ending(): Promise<void> {
     const s = this.scene;
     audio.playTrack(SCENE_TRACKS.ending);
     const portrait = s.textures.getBase64('anselmo_retrato') || undefined;
     s.scene.pause();
     await showDialogue(ENDING_CARDS.map(c => ({ ...c, portrait: c.speaker === ANSELMO ? portrait : undefined })), 'FIM');
-    // última cena: a Roo de volta ao Caldeirão (a partida segue pausada por baixo); só depois vem "Jornada cumprida"
+    // last scene: Roo back at the Cauldron (the match stays paused underneath); only then comes "Jornada cumprida"
     s.game.events.once('end:done', () => {
       s.scene.resume();
       s.won = true;
@@ -76,15 +76,15 @@ export class StoryDirector {
     s.scene.launch('End');
   }
 
-  // Chegou ao portão da última fase: frei Anselmo espera e a confissão fecha a história.
+  // Reached the last stage's gate: friar Anselmo waits and the confession closes the story.
   gateReached(): void {
     const s = this.scene;
     s.floatingText(s.player.gridX, s.player.gridY, 'O PORTÃO SE ABRE', '#9be564');
     s.time.delayedCall(900, () => { void this.ending(); });
   }
 
-  // Um chefe foi derrotado. Na Arena: só guarda a vitória e mostra o resultado (sem despedida). Na campanha:
-  // a queda dele, a despedida em cartões e então 'next' (segue para a fase seguinte) ou 'gate' (abre o portão).
+  // A boss was defeated. In the Arena: only records the win and shows the result (no farewell). In the campaign:
+  // the fall, the farewell in cards and then 'next' (on to the next stage) or 'gate' (opens the gate).
   bossDefeated(): void {
     const s = this.scene;
     if (s.gameOver || s.transitioning) return;
@@ -99,20 +99,20 @@ export class StoryDirector {
     const boss = s.def.boss ? BOSS_DEFS[s.def.boss] : null;
     s.floatingText(gridX, gridY, `${s.boss?.name ?? 'CHEFE'} DERROTADA!`, '#9be564');
     if (boss?.after === 'gate') {
-      // o último chefe: depois da despedida o portão (onde Anselmo espera) se abre
+      // the last boss: after the farewell the gate (where Anselmo waits) opens
       s.time.delayedCall(1600, () => {
         void this.talk(boss.farewell).then(() => { s.transitioning = false; s.openDoor(); });
       });
       return;
     }
     markStageCompleted(s.stage);
-    // espera a queda dele terminar; então ele se despede (cartões) e a Roo segue para a próxima fase
+    // waits for the fall to finish; then the boss says farewell (cards) and Roo moves on to the next stage
     s.time.delayedCall(1600, () => {
       void this.talk(boss?.farewell ?? []).then(() => s.advanceStage());
     });
   }
 
-  /** A fase já é a última? (o portão dela fecha a história) */
+  /** Is this the last stage? (its gate closes the story) */
   get isLastStage(): boolean {
     return this.scene.stage >= LAST_STAGE;
   }

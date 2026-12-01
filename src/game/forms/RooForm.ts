@@ -1,6 +1,6 @@
-// A máquina de estados das transformações (pura): uma forma por vez, 20 s, esfriando em 4 degraus, com uma
-// espera comum depois que acaba, e a habilidade da forma (X) gastando um pedaço do tempo. Quem define
-// o que cada forma faz é o FormDef (fire.ts, water.ts); aqui só há tempo e estado.
+// The transformation state machine (pure): one form at a time, 20 s, cooling down in 4 stages, with a
+// shared cooldown after it ends, and the form's ability (X) spending a chunk of the time. What
+// each form does is defined by FormDef (fire.ts, water.ts); here there is only time and state.
 import type { ElementId } from '../../config';
 import { FORM_COOLDOWN_MS, FORM_MS, formStage } from './stages';
 import { FORMS } from './registry';
@@ -13,9 +13,9 @@ export class RooForm {
   private abilityCd = 0;
   private ability2Cd = 0;
   private defenseCd = 0;
-  private pinned = false; // a Arena pode fixar uma forma: não esfria, não gasta tempo (para testar o equilíbrio)
+  private pinned = false; // the Arena can lock a form: it does not cool down or spend time (to test balance)
 
-  /** A forma ativa (ou null). */
+  /** The active form (or null). */
   get id(): FormId | null { return this.kind; }
   get def(): FormDef | null { return this.kind ? FORMS[this.kind] : null; }
   get active(): boolean { return this.remaining > 0; }
@@ -27,12 +27,12 @@ export class RooForm {
   get defenseReady(): boolean { return this.active && this.defenseCd <= 0; }
   get ready(): boolean { return !this.active && this.cooldown <= 0; }
   get abilityReady(): boolean { return this.active && this.abilityCd <= 0; }
-  /** A segunda habilidade (tecla C) existe nesta forma e está pronta? */
+  /** Does the second ability (C key) exist in this form, and is it ready? */
   get ability2Ready(): boolean { return this.active && !!this.def?.ability2 && this.ability2Cd <= 0; }
-  /** O elemento que a forma usa agora (só as poções dele funcionam enquanto ela dura), ou null. */
+  /** The element the form uses now (only its potions work while it lasts), or null. */
   get formElement(): ElementId | null { return this.active ? this.def?.element ?? null : null; }
 
-  /** Transforma na forma pedida, se der (nenhuma ativa e sem espera). Devolve se transformou. */
+  /** Transforms into the requested form, if possible (none active and no cooldown). Returns whether it transformed. */
   start(id: FormId): boolean {
     if (!this.ready) return false;
     this.kind = id;
@@ -43,7 +43,7 @@ export class RooForm {
     return true;
   }
 
-  /** A Arena fixa a forma no auge, sem fim: o tempo não passa e as habilidades não o gastam. */
+  /** The Arena locks the form at peak, with no end: time does not pass and abilities do not spend it. */
   pin(id: FormId): void {
     this.kind = id;
     this.remaining = FORM_MS;
@@ -56,7 +56,7 @@ export class RooForm {
 
   get isPinned(): boolean { return this.pinned; }
 
-  /** Habilidade da forma: só transformada e fora da espera. Gasta parte da transformação (pode encerrá-la). */
+  /** Form ability: only when transformed and off cooldown. Spends part of the transformation (may end it). */
   useAbility(): boolean {
     const d = this.def;
     if (!d || !this.abilityReady) return false;
@@ -65,7 +65,7 @@ export class RooForm {
     return true;
   }
 
-  /** Defesa (V): gasta tempo da forma e começa a espera. Devolve a defesa, ou null se não der. */
+  /** Defense (V): spends form time and starts the cooldown. Returns the defense, or null if not possible. */
   useDefense(): FormDef['defense'] | null {
     const d = this.def?.defense;
     if (!d || !this.defenseReady) return null;
@@ -74,7 +74,7 @@ export class RooForm {
     return d;
   }
 
-  /** Segunda habilidade (C): como a primeira, com espera própria. Devolve false se a forma não tem. */
+  /** Second ability (C): like the first, with its own cooldown. Returns false if the form has none. */
   useAbility2(): boolean {
     const d = this.def?.ability2;
     if (!d || !this.ability2Ready) return false;
@@ -83,7 +83,7 @@ export class RooForm {
     return true;
   }
 
-  /** Gasta tempo da transformação; se zerar, ela acaba e começa a espera. */
+  /** Spends transformation time; if it reaches zero, the form ends and the cooldown starts. */
   spend(ms: number): void {
     if (this.remaining <= 0 || this.pinned) return;
     this.remaining = Math.max(0, this.remaining - ms);
@@ -103,16 +103,16 @@ export interface FormView {
   form: FormId | null; // a forma ativa
   active: boolean;
   stage: FormStage;
-  ratio: number; // quanto resta da transformação (1 a 0)
-  cooldownRatio: number; // quanto falta para poder transformar de novo (1 a 0)
+  ratio: number; // how much of the transformation is left (1 to 0)
+  cooldownRatio: number; // how long until it can transform again (1 to 0)
   abilityReady: boolean;
-  ability2Ready: boolean; // a habilidade da tecla C (Raiz, Salto de vento)
-  defenseReady: boolean; // a defesa (tecla V) está pronta
-  guarding: boolean; // a defesa está de pé agora
-  element: ElementId | null; // o elemento da forma agora (só essa poção funciona)
+  ability2Ready: boolean; // the C key ability (Root, Wind Leap)
+  defenseReady: boolean; // the defense (V key) is ready
+  guarding: boolean; // the defense is up now
+  element: ElementId | null; // the form's element now (only that potion works)
 }
 
-/** O que a HUD precisa saber da transformação. */
+/** What the HUD needs to know about the transformation. */
 export function formView(f: RooForm): FormView {
   return {
     form: f.active ? f.id : null,
@@ -123,7 +123,7 @@ export function formView(f: RooForm): FormView {
     abilityReady: f.abilityReady,
     ability2Ready: f.ability2Ready,
     defenseReady: f.defenseReady,
-    guarding: false, // a RooFormSystem preenche (a defesa é estado de jogo, não da máquina de tempo)
+    guarding: false, // RooFormSystem fills it in (the defense is game state, not part of the timing machine)
     element: f.formElement,
   };
 }

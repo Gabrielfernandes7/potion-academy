@@ -1,4 +1,4 @@
-// Falas curtas da Quimera de Mercúrio (legenda sobre ela; como as dos outros chefes, não pausam o jogo).
+// Short lines of the Mercury Chimera (caption over it; like the other bosses', they do not pause the game).
 export type ChimeraLine = 'spit' | 'drops' | 'slide' | 'wave' | 'hurt' | 'furious' | 'defeat';
 
 export const CHIMERA_LINES: Record<ChimeraLine, readonly string[]> = {

@@ -1,4 +1,4 @@
-// Leitura de pixels bloqueada pelo navegador (Safari com proteção de impressão digital): o jogo tem de abrir mesmo assim.
+// Pixel reads blocked by the browser (Safari with fingerprinting protection): the game has to open anyway.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 class FakeImageData { constructor(readonly width: number, readonly height: number) {} readonly data = new Uint8ClampedArray(4); }
@@ -20,7 +20,7 @@ describe('canvasGuard', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
-  it('com a leitura bloqueada, devolve uma imagem vazia em vez de lançar, e avisa uma vez', async () => {
+  it('with reading blocked, returns an empty image instead of throwing, and warns once', async () => {
     vi.stubGlobal('CanvasRenderingContext2D', FakeContext);
     const guard = await import('../src/canvasGuard');
     const ctx = new FakeContext() as unknown as CanvasRenderingContext2D;
@@ -33,7 +33,7 @@ describe('canvasGuard', () => {
     expect(console.warn).toHaveBeenCalledTimes(1);
   });
 
-  it('não escreve a imagem vazia de volta (o desenho que já está no canvas fica)', async () => {
+  it('does not write the empty image back (the drawing already on the canvas stays)', async () => {
     vi.stubGlobal('CanvasRenderingContext2D', FakeContext);
     await import('../src/canvasGuard');
     const ctx = new FakeContext();
@@ -42,7 +42,7 @@ describe('canvasGuard', () => {
     expect(ctx.puts).toBe(0);
   });
 
-  it('com a leitura funcionando, não muda nada (lê e escreve normalmente)', async () => {
+  it('with reading working, changes nothing (reads and writes normally)', async () => {
     vi.stubGlobal('CanvasRenderingContext2D', WorkingContext);
     const guard = await import('../src/canvasGuard');
     const ctx = new WorkingContext();
@@ -52,7 +52,7 @@ describe('canvasGuard', () => {
     expect(ctx.puts).toBe(1);
   });
 
-  it('sem canvas (ambiente sem DOM), o módulo só carrega', async () => {
+  it('without a canvas (an environment without DOM), the module just loads', async () => {
     vi.stubGlobal('CanvasRenderingContext2D', undefined);
     await expect(import('../src/canvasGuard')).resolves.toBeDefined();
   });

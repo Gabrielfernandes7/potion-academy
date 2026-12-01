@@ -1,18 +1,18 @@
-// Roo Água (a transformação de água): recolore a capa da Roo para azul e pinta bolhas de sabão, gotas e ondas
-// por cima das texturas prontas. Mesmo molde de rooFire.ts: o estágio vai de 1 (capa azul) a 4 (bolhas
-// iridescentes e ondas aos pés); a fase do tremor (0 a 7) faz as bolhas girarem e as gotas caírem.
-// Sem Phaser: só canvas 2D.
+// Water Roo (the water transformation): recolors Roo's cape to blue and paints soap bubbles, drops and waves
+// over the ready textures. Same mold as rooFire.ts: the stage goes from 1 (blue cape) to 4 (iridescent
+// bubbles and waves at the feet); the flicker phase (0 to 7) makes the bubbles turn and the drops fall.
+// No Phaser: canvas 2D only.
 import { iridescent } from '../game/forms/water';
 import type { FireDir } from './rooFire';
 
 export interface WaterOpts {
   dir: FireDir;
   frame: number; // 0 a 3 (caminhada)
-  tick?: number; // fase do tremor (0 a 7)
-  stage?: number; // 0 = original; 1 = capa azul; 2 = gotas; 3 = bolhas; 4 = mais bolhas e ondas (padrão)
+  tick?: number; // flicker phase (0 to 7)
+  stage?: number; // 0 = original; 1 = blue cape; 2 = drops; 3 = bubbles; 4 = more bubbles and waves (default)
 }
 
-// Degradê azul da capa, do topo (claro) à barra (escuro): cada faixa é um degrau de pixel.
+// Blue gradient of the cape, from the top (light) to the hem (dark): each band is one pixel step.
 const CLOAK_GRADIENT = [0x4fc3f7, 0x29a1e6, 0x1e88e5, 0x1565c0, 0x0d47a1] as const;
 const DETAIL_LIGHT = 0xe8fbff;
 const DETAIL_WARM = 0xb7ecff;
@@ -24,7 +24,7 @@ function shade(x: number, y: number, r: number, top: number, span: number): numb
   const last = CLOAK_GRADIENT.length - 1;
   const t = Math.min(1, Math.max(0, (y - top) / span)) * last;
   let idx = Math.floor(t);
-  if (t - idx > 0.5 && (x + y) % 2 === 0 && idx < last) idx++; // xadrez na fronteira: sem degradê suave
+  if (t - idx > 0.5 && (x + y) % 2 === 0 && idx < last) idx++; // checkerboard on the border: no smooth gradient
   if (r < 75) idx = Math.min(last, idx + 1);
   else if (r > 110) idx = Math.max(0, idx - 1);
   return CLOAK_GRADIENT[idx];
@@ -58,8 +58,8 @@ const px = (c: Ctx, x: number, y: number, color: string): void => { c.fillStyle 
 
 const rgba = (c: number, a: number): string => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`;
 
-// Bolha de sabão iridescente em pixels: o anel é dividido em trechos de cores diferentes (rosa, amarelo, ciano,
-// violeta, verde) que giram com a fase do tremor; o miolo leva uma película colorida bem leve e há um brilho no alto.
+// Iridescent soap bubble in pixels: the ring is split into segments of different colors (pink, yellow, cyan,
+// violet, green) that turn with the flicker phase; the core gets a very light colored film and there is a highlight on top.
 function bubble(c: Ctx, cx: number, cy: number, r: number, tick: number): void {
   for (let dy = -r; dy <= r; dy++) {
     for (let dx = -r; dx <= r; dx++) {
@@ -94,7 +94,7 @@ export function makeWaterRoo(
 
   const tick = (o.tick ?? o.frame) % 8;
   const cx = w / 2;
-  // gotas que caem dos lados (estágio 2 em diante)
+  // drops falling from the sides (stage 2 onward)
   if (stage >= 2) {
     for (let i = 0; i < 3; i++) {
       const x = [7, cx + 1, w - 8][i];
@@ -102,7 +102,7 @@ export function makeWaterRoo(
       px(ctx, x, y, '#7fd6ff'); px(ctx, x, y + 1, '#bff0ff'); px(ctx, x, y + 2, '#4fb8f0');
     }
   }
-  // bolhas que giram em volta do corpo (estágio 3 em diante)
+  // bubbles turning around the body (stage 3 onward)
   if (stage >= 3) {
     const n = stage === 3 ? 2 : 3;
     for (let i = 0; i < n; i++) {
@@ -110,7 +110,7 @@ export function makeWaterRoo(
       bubble(ctx, cx + Math.cos(a) * 16, h * 0.56 + Math.sin(a) * 11, i === 0 ? 3 : 2, tick + i * 2);
     }
   }
-  // estágio 4: ondas aos pés e brilhos
+  // stage 4: waves at the feet and sparkles
   if (stage >= 4) {
     const ripple = 11 + (tick % 4) * 1.5;
     for (let a = 0; a < Math.PI * 2; a += 0.28) px(ctx, cx + Math.cos(a) * ripple, h - 4 + Math.sin(a) * 2.2, 'rgba(176,236,255,0.8)');

@@ -1,11 +1,11 @@
-// Reação entre poções: o que acontece quando a explosão de uma poção alcança outra poção armada.
-// Regra pura (sem Phaser), para testar e para mudar num lugar só. Ver docs/06-decisoes.md.
+// Reaction between potions: what happens when one potion's explosion reaches another armed potion.
+// Pure rule (no Phaser), to test and to change in one place only. See docs/06-decisoes.md.
 //
-// - Fogo acende: a explosão de fogo faz explodir as poções que alcança.
-// - Água apaga: a explosão de água neutraliza uma poção de fogo armada (ela se desfaz em vapor, sem
-//   explodir). A explosão de água continua machucando quem estiver no caminho.
-// - Terra é estável: nunca é acesa nem neutralizada; só explode pelo próprio fusível.
-// - Água, terra e ar não acendem outras poções.
+// - Fire ignites: a fire explosion detonates the potions it reaches.
+// - Water extinguishes: a water explosion neutralizes an armed fire potion (it dissolves into steam, without
+//   exploding). The water explosion still hurts whoever is in the way.
+// - Earth is stable: it is never ignited or neutralized; it only explodes by its own fuse.
+// - Water, earth and air do not ignite other potions.
 import type { ElementId } from '../config';
 
 export type ChainOutcome = 'trigger' | 'neutralize' | 'ignore';

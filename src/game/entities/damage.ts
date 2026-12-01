@@ -1,13 +1,13 @@
-// Dano por elemento (regra pura, sem Phaser): cada personagem tem um atributo principal, uma
-// barra de vida, fraquezas, resistências e imunidades. Toda poção da Roo causa o mesmo dano-base;
-// o que muda é o multiplicador do personagem atingido. Ver docs/10-equilibrio.md.
+// Damage by element (pure rule, no Phaser): each character has a main attribute, a
+// life bar, weaknesses, resistances and immunities. Every Roo potion deals the same base damage;
+// what changes is the multiplier of the character hit. See docs/10-equilibrio.md.
 import type { ElementId } from '../../config';
 
 export interface DamageProfile {
   element: ElementId;   // atributo principal
-  maxHp: number;        // pontos da barra de vida
+  maxHp: number;        // life bar points
   weak: ElementId[];    // fraqueza: dano maior
-  resist: ElementId[];  // resistência: dano menor
+  resist: ElementId[];  // resistance: less damage
   immune: ElementId[];  // imune: nenhum dano
 }
 
@@ -21,13 +21,13 @@ export function multiplierFor(profile: DamageProfile, element: ElementId): numbe
   return MULT.neutral;
 }
 
-// Dano em pontos de vida: nunca menos de 1, a não ser que seja imune (0).
+// Damage in hit points: never less than 1, unless immune (0).
 export function damageTo(profile: DamageProfile, element: ElementId): number {
   const m = multiplierFor(profile, element);
   return m === 0 ? 0 : Math.max(1, Math.round(BASE_HIT * m));
 }
 
-// Quantos golpes do elemento são precisos para zerar a vida (Infinity se imune).
+// How many hits of the element are needed to bring life to zero (Infinity if immune).
 export function hitsToKill(profile: DamageProfile, element: ElementId): number {
   const d = damageTo(profile, element);
   return d === 0 ? Infinity : Math.ceil(profile.maxHp / d);

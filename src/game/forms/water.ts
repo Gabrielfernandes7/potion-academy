@@ -1,13 +1,13 @@
-// Roo Água (puro): o perfil e a Bolha de sabão. Transforma com T, segurando a poção de água.
-//   Degraus 4 e 3: IMUNE à água (mas segue fraca ao fogo). Degraus 2 e 1: esfriando, resiste à água e sem
-//   fraqueza. Degrau 0: a Roo normal. Poções de água +50% no auge. Só usa poções de água enquanto transformada.
-// Poça (C): a água se espalha numa área de 3x3, duas casas à frente, por até 4 s (menos ao esfriar). Quem pisa nela anda
-//   a menos da metade da velocidade, as brasas se apagam e as poções de fogo que caírem nela se desfazem em vapor. Custa
-//   2 s da forma, espera 5 s.
-// Bolha de sabão (X): a Roo sopra uma bolha que flutua devagar até 4 casas à frente. Se alcança um inimigo
-//   comum, o prende dentro dela: ele não anda, não machuca e não chicoteia, até a bolha estourar (mais tempo
-//   nos degraus altos). Chefes são imunes (a bolha só estoura). Custa 2 s da forma, espera 3,5 s. A Roo nasceu
-//   de uma bolha: é a habilidade mais dela.
+// Water Roo (pure): the profile and the Soap Bubble. Transforms with T, holding the water potion.
+//   Stages 4 and 3: IMMUNE to water (but still weak to fire). Stages 2 and 1: cooling down, resists water and no
+//   weakness. Stage 0: normal Roo. Water potions +50% at peak. Only uses water potions while transformed.
+// Puddle (C): water spreads over a 3x3 area, two tiles ahead, for up to 4 s (less while cooling down). Whoever steps on it walks
+//   at less than half speed, embers go out and fire potions that land on it dissolve into steam. Costs
+//   2 s of the form, 5 s cooldown.
+// Soap Bubble (X): Roo blows a bubble that floats slowly up to 4 tiles ahead. If it reaches a common
+//   enemy, it traps it inside: it does not walk, hurt or lash until the bubble pops (longer
+//   in the high stages). Bosses are immune (the bubble just pops). Costs 2 s of the form, 3.5 s cooldown. Roo was born
+//   from a bubble: it is Roo's most personal ability.
 import { PROFILES } from '../entities/profiles';
 import type { DamageProfile } from '../entities/damage';
 import { DEFENSE_WATER } from './defense';
@@ -18,26 +18,26 @@ const COOLING: DamageProfile = { element: 'water', maxHp: PROFILES.roo.maxHp, we
 
 export const WATER_FORM: FormDef = {
   id: 'water',
-  nome: 'Roo Água',
+  name: 'Roo Água',
   element: 'water',
   profile: (stage: FormStage): DamageProfile => (stage >= 3 ? FULL : stage >= 1 ? COOLING : PROFILES.roo),
   boost: 0.5,
   defense: DEFENSE_WATER,
-  ability: { id: 'bubble', nome: 'Bolha de sabão', short: 'BOLHA', costMs: 2000, cooldownMs: 3500, range: 4 },
-  ability2: { id: 'puddle', nome: 'Poça', short: 'POÇA', costMs: 2000, cooldownMs: 5000, range: 2 },
+  ability: { id: 'bubble', name: 'Bolha de sabão', short: 'BOLHA', costMs: 2000, cooldownMs: 3500, range: 4 },
+  ability2: { id: 'puddle', name: 'Poça', short: 'POÇA', costMs: 2000, cooldownMs: 5000, range: 2 },
 };
 
-/** Quanto a poça dura, por degrau (4 s no auge; 0 = sem poça). */
+/** How long the puddle lasts, by stage (4 s at peak; 0 = no puddle). */
 export function puddleMs(stage: FormStage): number {
   return stage <= 0 ? 0 : 1000 + 750 * stage;
 }
 
-/** Quanto do tempo normal o inimigo vive dentro da poça (0,4 = bem mais devagar). */
+/** How much of the normal time the enemy lives inside the puddle (0.4 = much slower). */
 export const PUDDLE_SLOW = 0.4;
 
 /**
- * As casas da poça: 3x3 com o centro `range` casas à frente da Roo (se o centro não é livre, uma casa antes; se nenhum,
- * nada). Só as casas livres entram.
+ * The puddle's tiles: 3x3 with the center `range` tiles ahead of Roo (if the center is not free, one tile before; if none,
+ * nothing). Only free tiles are included.
  */
 export function puddleTiles(
   from: { x: number; y: number }, dir: { x: number; y: number }, range: number,
@@ -57,7 +57,7 @@ export function puddleTiles(
 
 const NONE: Array<{ x: number; y: number; left: number }> = []; // lista vazia compartilhada
 
-/** As poças no chão: casas com validade. Puro: quem chama dá o relógio. */
+/** The puddles on the floor: tiles with an expiry. Pure: the caller provides the clock. */
 export class PuddleField {
   private tiles = new Map<string, number>();
 
@@ -94,25 +94,25 @@ export class PuddleField {
   }
 }
 
-// A iridescência da bolha de sabão: a cor do anel muda com o ângulo e com o tempo, como a película de sabão
-// reflete a luz (rosa, amarelo, ciano, violeta, verde). Usada na bolha lançada, na que prende o inimigo e
-// nas que giram em volta da Roo Água (textures/rooWater.ts).
+// The soap bubble's iridescence: the ring color changes with angle and time, the way a soap film
+// reflects light (pink, yellow, cyan, violet, green). Used in the thrown bubble, in the one that traps the enemy and
+// in those orbiting Water Roo (textures/rooWater.ts).
 export const IRIDESCENT: readonly number[] = [0xffa8e0, 0xfff1a0, 0x9ff0ff, 0xc9b0ff, 0xa8ffd0];
 
-/** A cor iridescente do trecho `index` do anel, deslocada por `shift` (que anda com o tempo). Aceita negativos. */
+/** The iridescent color of ring segment `index`, shifted by `shift` (which moves with time). Accepts negatives. */
 export function iridescent(index: number, shift = 0): number {
   const n = IRIDESCENT.length;
   return IRIDESCENT[(((Math.floor(index) + Math.floor(shift)) % n) + n) % n];
 }
 
-export const BUBBLE_STEP_MS = 330; // tempo para a bolha andar uma casa
+export const BUBBLE_STEP_MS = 330; // time for the bubble to move one tile
 
-/** Quanto tempo a bolha segura um inimigo, por degrau (mais forte no auge). */
+/** How long the bubble holds an enemy, by stage (stronger at peak). */
 export function trapMs(stage: FormStage): number {
   return stage <= 0 ? 0 : 1000 + 750 * stage;
 }
 
-/** O caminho da bolha: as casas à frente de `from`, até `range`, parando antes de parede ou caixote. */
+/** The bubble's path: the tiles ahead of `from`, up to `range`, stopping before a wall or crate. */
 export function bubblePath(
   from: { x: number; y: number }, dir: { x: number; y: number }, range: number,
   isOpen: (x: number, y: number) => boolean,
@@ -129,8 +129,8 @@ export function bubblePath(
 }
 
 /**
- * Anda com a bolha pelo caminho: em que casa ela está depois de `elapsedMs`, e se já chegou ao fim.
- * Índice 0 = a primeira casa à frente da Roo.
+ * Moves the bubble along the path: which tile it is on after `elapsedMs`, and whether it has reached the end.
+ * Index 0 = the first tile ahead of Roo.
  */
 export function bubbleAt(pathLength: number, elapsedMs: number): { index: number; done: boolean } {
   if (pathLength <= 0) return { index: 0, done: true };

@@ -1,5 +1,5 @@
-// Regras da grade (puro, sem Phaser): que casa é muralha, onde nasce o caixote, onde fica a porta
-// e quando a Roo pode entrar numa casa. A MainScene desenha o que estes valores decidem.
+// Grid rules (pure, no Phaser): which tile is a wall, where crates spawn, where the door is
+// and when Roo can enter a tile. MainScene draws what these values decide.
 import { BLOCK, EMPTY, WALL } from '../config';
 import { random } from './rng';
 
@@ -11,13 +11,13 @@ export interface Cell {
   y: number;
 }
 
-// Muralha: a borda e as casas de coordenadas pares (x e y pares), como nos jogos de bomba clássicos.
+// Wall: the border and the tiles with even coordinates (x and y even), as in classic bomb games.
 export function isWallCell(x: number, y: number, cols: number, rows: number): boolean {
   return x === 0 || y === 0 || x === cols - 1 || y === rows - 1 || (x % 2 === 0 && y % 2 === 0);
 }
 
-// Área livre em volta do nascimento, para sempre haver rota de fuga.
-// Com chefe, o canto dele também fica livre (Belladona embaixo, Mandrágora em cima).
+// Free area around the spawn, so there is always an escape route.
+// With a boss, its corner also stays free (Belladonna at the bottom, Mandrake at the top).
 export function isSpawnSafe(
   x: number,
   y: number,
@@ -35,11 +35,11 @@ export function isSpawnSafe(
 
 export interface BuiltTiles {
   tiles: Tiles;
-  // chaves "x,y" dos caixotes gerados (a MainScene cria um sprite para cada uma)
+  // "x,y" keys of the generated crates (MainScene creates a sprite for each one)
   blockKeys: string[];
 }
 
-// Monta a grade. `roll` devolve um número em [0, 1): injetável para o teste ser determinístico.
+// Builds the grid. `roll` returns a number in [0, 1): injectable so the test is deterministic.
 export function buildTiles(
   cols: number,
   rows: number,
@@ -65,7 +65,7 @@ export function buildTiles(
   return { tiles, blockKeys };
 }
 
-// Casa da porta (canto de baixo à direita, dentro da muralha). Sem porta, devolve -1,-1.
+// Door tile (bottom right corner, inside the wall). Without a door, returns -1,-1.
 export function doorCell(cols: number, rows: number, hasDoor: boolean): Cell {
   return hasDoor ? { x: cols - 2, y: rows - 2 } : { x: -1, y: -1 };
 }
@@ -74,18 +74,18 @@ export function isInside(x: number, y: number, cols: number, rows: number): bool
   return x >= 0 && x < cols && y >= 0 && y < rows;
 }
 
-// Tipo da casa, ou null fora da grade.
+// Tile type, or null outside the grid.
 export function tileAt(tiles: Tiles, cols: number, rows: number, x: number, y: number): number | null {
   if (!isInside(x, y, cols, rows)) return null;
   return tiles[y][x];
 }
 
-// O que pode impedir a Roo de entrar numa casa (já resolvido pela cena: são fatos, não geometria).
+// What can stop Roo from entering a tile (already resolved by the scene: these are facts, not geometry).
 export interface Occupancy {
-  tile: number | null; // tipo da casa (null = fora)
-  bomb: boolean; // há uma bomba na casa
-  doorClosed: boolean; // é a porta e ela ainda está fechada
-  rootedEnemy: boolean; // há um inimigo preso ao chão (flor, sapo parado) na casa
+  tile: number | null; // tile type (null = outside)
+  bomb: boolean; // there is a bomb on the tile
+  doorClosed: boolean; // it is the door and it is still closed
+  rootedEnemy: boolean; // there is a ground-bound enemy (flower, idle frog) on the tile
 }
 
 export function isPassable(o: Occupancy): boolean {
@@ -93,13 +93,13 @@ export function isPassable(o: Occupancy): boolean {
   return !o.bomb && !o.doorClosed && !o.rootedEnemy;
 }
 
-// Chave "x,y" usada nos mapas de caixotes e de sprites.
+// "x,y" key used in the crate and sprite maps.
 export function cellKey(x: number, y: number): string {
   return `${x},${y}`;
 }
 
-// Mantém um texto centrado em `center` (largura `width`) dentro de [0, limit]: um aviso largo perto da borda da
-// grade não sai da tela. Se o texto for mais largo que o espaço, fica centrado.
+// Keeps a text centered on `center` (width `width`) within [0, limit]: a wide warning near the edge of the
+// grid does not leave the screen. If the text is wider than the space, it stays centered.
 export function clampCenter(center: number, width: number, limit: number, margin = 3): number {
   const half = width / 2 + margin;
   if (half * 2 >= limit) return limit / 2;

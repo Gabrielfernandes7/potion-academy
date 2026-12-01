@@ -1,9 +1,9 @@
-// Cena de gameplay: grade, bombas, inimigos, itens, porta e entrada.
+// Gameplay scene: grid, bombs, enemies, items, door and input.
 // Regras importantes:
-// - player/enemy.gridX/gridY mudam quando o movimento COMEÇA; o sprite interpola depois.
-// - Dano usa a posição visual do sprite (o que o jogador vê bate com o que acontece).
-// - Pickups, bombas e vitória usam coordenadas de grade.
-// - update() espera o cartão de entrada da fase (ENTER ou toque) e, após gameOver/won, só trata a tecla R.
+// - player/enemy.gridX/gridY change when the movement STARTS; the sprite interpolates afterwards.
+// - Damage uses the sprite's visual position (what the player sees matches what happens).
+// - Pickups, bombs and victory use grid coordinates.
+// - update() waits for the stage intro card (ENTER or a tap) and, after gameOver/won, only handles the R key.
 import Phaser from 'phaser';
 import { BLOCK, BOMB_ORDER, BombId, BRAZIER, CANVAS, CONFIG, ElementId, EMPTY, WALL } from '../config';
 import { audio, SfxName } from '../audio/AudioEngine';
@@ -48,19 +48,19 @@ import { carryForward, doorOutcome, startingState } from '../game/stageFlow';
 
 type MainKeys = Record<'space' | 'x' | 'c' | 'v' | 't' | 'd' | 'r' | 'one' | 'two' | 'three' | 'four' | 'enter', Phaser.Input.Keyboard.Key>;
 
-// Aparência de cada fase: texturas do chão, da muralha, do caixote e da porta (e um tom, se houver).
+// Look of each stage: textures of the floor, wall, crate and door (and a tint, if any).
 interface Look {
   floor1: string; floor2: string; wall: string; block: string; door: [string, string];
   floorTint?: number; wallTint?: number; blockTint?: number;
 }
 const LOOKS: Record<StageTheme, Look> = {
   stone: { floor1: 'floor1', floor2: 'floor2', wall: 'wall', block: 'block', door: ['door_closed', 'door_open'] },
-  // salão dos fantasmas: a mesma pedra, mais fria e azulada
+  // hall of ghosts: the same stone, colder and bluish
   crypt: {
     floor1: 'floor1', floor2: 'floor2', wall: 'wall', block: 'block', door: ['door_closed', 'door_open'],
     floorTint: 0x8f96d4, wallTint: 0x8a88c0, blockTint: 0xb9aadb,
   },
-  // observatório: a mesma pedra, azul-noite
+  // observatory: the same stone, night blue
   observatory: {
     floor1: 'floor1', floor2: 'floor2', wall: 'wall', block: 'block', door: ['door_closed', 'door_open'],
     floorTint: 0xa8b6f0, wallTint: 0x7886c8, blockTint: 0xc8d0ee,
@@ -88,13 +88,13 @@ export class MainScene extends Phaser.Scene {
   timeLeft = 0;
   overtimeDamageTimer = 0;
   blocksDestroyed = 0;
-  enemyThresholds = new Map<EnemyKind, number>(); // caixotes quebrados para o próximo inimigo de cada tipo
+  enemyThresholds = new Map<EnemyKind, number>(); // crates broken toward the next enemy of each kind
   look: Look = LOOKS.stone;
   lastTimerSec: number | null = null;
   powerupsCollected: PowerupCounts = { bomb_up: 0, fire_up: 0, speed_up: 0, time_up: 0 };
   isPaused = false;
   gemBlocks = new Set<string>();
-  // objetivo da fase (game/objective.ts): braseiros acesos, tempo resistido, ondas já chegadas e inimigos a caçar
+  // stage objective (game/objective.ts): lit braziers, time survived, waves already arrived and enemies to hunt
   litBraziers = new Set<string>();
   brazierSprites = new Map<string, Phaser.GameObjects.Image>();
   surviveMs = 0;
@@ -106,27 +106,27 @@ export class MainScene extends Phaser.Scene {
   playerSprite!: Phaser.GameObjects.Sprite;
   cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   keys!: MainKeys;
-  stage = 1; // 1 laboratório, 2 salão dos fantasmas, 3 duelo com a Belladona, 4 jardim (ver STAGES em config.ts)
+  stage = 1; // 1 laboratory, 2 hall of ghosts, 3 duel with Belladonna, 4 garden (see STAGES in config.ts)
   boss: BossBase | null = null;
-  fog: Fog | null = null; // névoa da fase (se a fase tiver `fog`)
-  transitioning = false; // passando de fase: ignora entrada
-  introOpen = false; // o cartão de entrada da fase está na tela
+  fog: Fog | null = null; // the stage's fog (if the stage has `fog`)
+  transitioning = false; // moving to the next stage: ignores input
+  introOpen = false; // the stage intro card is on screen
   private helpPaused = false;
-  // As transformações da Roo (T: a forma da poção na mão; X: a habilidade da forma). Criado em create().
+  // Roo's transformations (T: the form of the potion in hand; X: the form's ability). Created in create().
   forms!: RooFormSystem;
-  // A direção da história (cartão de fase, passagens, final, despedida dos chefes). Criado em create().
+  // Story direction (stage card, passages, ending, bosses' farewells). Created in create().
   story!: StoryDirector;
 
   constructor() {
     super('Main');
   }
 
-  // Treino na Arena: o chefe escolhido (ou null na campanha). A luta é uma fase montada na hora (game/arena.ts).
+  // Arena training: the chosen boss (or null in the campaign). The fight is a stage built on the fly (game/arena.ts).
   arena: BossId | null = null;
-  // Duelo de chefes na Arena (game/duel.ts): o segundo chefe (o primeiro é `arena`). A Roo só assiste.
+  // Arena boss duel (game/duel.ts): the second boss (the first is `arena`). Roo only watches.
   duel: BossId | null = null;
   boss2: BossBase | null = null;
-  arenaForm: FormId | null = null; // Arena: a transformação fixa em que a Roo luta (sem fim)
+  arenaForm: FormId | null = null; // Arena: the locked transformation Roo fights in (endless)
   private duelDone = false;
   private arenaDef: StageDef | null = null;
 
@@ -135,7 +135,7 @@ export class MainScene extends Phaser.Scene {
     return stageDef(this.stage);
   }
 
-  // Dados explícitos para recomeçar (o Phaser reaproveita os do último reinício): a Arena recomeça a luta; a campanha, na fase em que a Roo perdeu.
+  // Explicit data for restarting (Phaser reuses the data from the last restart): the Arena restarts the fight; the campaign, on the stage where Roo lost.
   restartData(): StageData {
     return retryData(this.stage, this.arena, ARENA_STAGE, this.duel, this.arenaForm);
   }
@@ -145,7 +145,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   init(data?: StageData): void {
-    // a semente vale para o mapa e os sorteios da fase: `?seed=123` na URL repete a mesma fase (bugs e equilíbrio)
+    // the seed applies to the map and the stage's rolls: `?seed=123` in the URL repeats the same stage (bugs and balance)
     startRun(data?.seed ?? seedFromUrl(window.location.search));
     if (import.meta.env.DEV) console.info(`[semente] ${currentSeed()}`);
     this.arena = data?.arena ?? null;
@@ -154,7 +154,7 @@ export class MainScene extends Phaser.Scene {
     this.arenaForm = this.arena && !this.duel ? data?.form ?? null : null;
     this.duelDone = false;
     this.arenaDef = null;
-    setArenaLoadout(!!this.arena); // na Arena, todas as poções estão liberadas
+    setArenaLoadout(!!this.arena); // in the Arena, all potions are unlocked
     this.stage = this.arena ? ARENA_STAGE : (data?.stage ?? 1);
     this.boss = null;
     this.fog = null;
@@ -162,7 +162,7 @@ export class MainScene extends Phaser.Scene {
     this.helpPaused = false;
     this.grid = [];
     this.blockSprites = new Map();
-    // o que ela conquistou na fase anterior continua aqui (game/stageFlow.ts)
+    // what Roo earned on the previous stage carries over here (game/stageFlow.ts)
     const start = startingState(data?.carry, CONFIG.maxHp);
     this.gems = 0;
     this.bombType = start.bombType;
@@ -176,12 +176,12 @@ export class MainScene extends Phaser.Scene {
       upgrades: start.upgrades,
       speedUp: start.speedUp,
     };
-    // sem porta na fase do chefe (-1 nunca coincide com uma casa)
+    // no door on the boss stage (-1 never matches a tile)
     const door = doorCell(CONFIG.cols, CONFIG.rows, this.def.door);
     this.doorX = door.x;
     this.doorY = door.y;
     this.doorOpen = false;
-    // o chão e a muralha vêm do tema; o bloco é o da fase (cada fase tem o seu: game/stages/blockStyles.ts)
+    // the floor and wall come from the theme; the block is the stage's (each stage has its own: game/stages/blockStyles.ts)
     this.look = { ...LOOKS[this.def.theme], block: blockTextureOf(this.def), blockTint: undefined };
     this.timeLeft = this.def.time;
     this.overtimeDamageTimer = CONFIG.overtimeDamageInterval;
@@ -193,7 +193,7 @@ export class MainScene extends Phaser.Scene {
     this.lastTimerSec = null;
     touch.releaseAll();
     touch.clearJust();
-    audio.playTrack(this.def.track); // cada fase tem a sua faixa
+    audio.playTrack(this.def.track); // each stage has its own track
     this.powerupsCollected = { bomb_up: 0, fire_up: 0, speed_up: 0, time_up: 0 };
     this.isPaused = false;
     this.gemBlocks = new Set();
@@ -218,7 +218,7 @@ export class MainScene extends Phaser.Scene {
     this.buildGrid();
     if (this.def.door) {
       this.placeDoor();
-      if (!this.isBossStage && this.objective.type === 'gems') this.assignHiddenGems(); // chefe com porta: ela abre quando ele cai
+      if (!this.isBossStage && this.objective.type === 'gems') this.assignHiddenGems(); // boss with a door: it opens when the boss falls
     }
     this.enemySystem.spawnEnemies();
     const o = this.objective;
@@ -231,12 +231,12 @@ export class MainScene extends Phaser.Scene {
     this.enemySystem.createLashGfx();
     this.forms = new RooFormSystem(this);
     this.story = new StoryDirector(this);
-    if (this.arenaForm) this.forms.pinForm(this.arenaForm); // Arena: transformada desde o começo
+    if (this.arenaForm) this.forms.pinForm(this.arenaForm); // Arena: transformed from the start
     if (this.def.fog) this.fog = new Fog(this, CONFIG.cols * CONFIG.tile, CONFIG.rows * CONFIG.tile, this.def.fog.radius, CONFIG.tile);
     if (this.def.boss) this.boss = createBoss(this.def.boss, this);
     if (this.duel && this.boss) this.setupDuel(this.boss, createBoss(this.duel, this));
     if (this.stage > 1) this.cameras.main.fadeIn(600, 8, 14, 12);
-    // a grade é desenhada abaixo da faixa da HUD (cena 'Hud', por cima)
+    // the grid is drawn below the HUD strip (the 'Hud' scene, on top)
     this.cameras.main.setViewport(0, CONFIG.hudHeight, CANVAS.width, CONFIG.rows * CONFIG.tile);
     this.setupInput();
     this.game.events.on(HUD_SELECT_BOMB, this.setBomb, this);
@@ -246,7 +246,7 @@ export class MainScene extends Phaser.Scene {
     this.updateHud();
     this.playIdle();
     this.story.showBanner();
-    // a fase espera a jogadora começar (ENTER ou toque no cartão de entrada)
+    // the stage waits for the player to start (ENTER or a tap on the intro card)
     this.introOpen = true;
     const onTap = (): void => this.endIntro();
     this.input.on('pointerdown', onTap);
@@ -254,7 +254,7 @@ export class MainScene extends Phaser.Scene {
     if (!this.scene.isActive('Hud')) this.scene.launch('Hud');
   }
 
-  // ---------- Animação do herói ----------
+  // ---------- Hero animation ----------
 
   createHeroAnims(): void {
     if (this.anims.exists('roo_walk_down')) return;
@@ -266,7 +266,7 @@ export class MainScene extends Phaser.Scene {
         repeat: -1,
       });
     };
-    // idle: respiração + tremor da orelha entre os frames 0 e 1
+    // idle: breathing + ear twitch between frames 0 and 1
     const idle = (key: string, prefix: string): void => {
       this.anims.create({
         key,
@@ -281,7 +281,7 @@ export class MainScene extends Phaser.Scene {
     idle('roo_idle_down', 'roo_down_');
     idle('roo_idle_up', 'roo_up_');
     idle('roo_idle_side', 'roo_side_');
-    // sono: respiração lenta entre os frames 0 e 1
+    // sleep: slow breathing between frames 0 and 1
     for (const dir of ['down', 'up', 'side']) {
       this.anims.create({
         key: 'roo_sleep_' + dir,
@@ -292,15 +292,15 @@ export class MainScene extends Phaser.Scene {
     }
   }
 
-  // Direção do sprite: 'side' espelha para a esquerda; 'up' e 'down' são as outras faces.
+  // Sprite direction: 'side' mirrors to the left; 'up' and 'down' are the other faces.
   private spriteDirection(): 'side' | 'up' | 'down' {
     const f: Facing = this.player.facing;
     return f === 'left' || f === 'right' ? 'side' : f;
   }
 
-  // Poses da Roo (textures/poses.ts, derivadas dos quadros que já existem): uma fila curta de quadros que congela a
-  // animação enquanto dura (levou dano, pôs a poção, pegou um item, chegou à porta, desabou). Transformada, o sprite é o da
-  // forma (RooFormSystem) e as poses não valem.
+  // Roo poses (textures/poses.ts, derived from the existing frames): a short queue of frames that freezes the
+  // animation while it lasts (took damage, placed the potion, picked up an item, reached the door, collapsed). When transformed, the sprite is the
+  // form's (RooFormSystem) and the poses do not apply.
   private poseQueue: Array<{ key: string; ms: number }> = [];
   private poseLeft = 0;
   private poseFlip = false;
@@ -339,7 +339,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   refreshSprite(mode: 'walk' | 'idle' | 'sleep'): void {
-    if (this.poseQueue.length && mode !== 'sleep') return; // uma pose em curso não é cortada pelo passo
+    if (this.poseQueue.length && mode !== 'sleep') return; // a pose in progress is not cut off by the step
     const f: Facing = this.player.facing;
     const direction = this.spriteDirection();
     if (mode !== 'walk') this.playerSprite.anims.timeScale = 1;
@@ -352,9 +352,9 @@ export class MainScene extends Phaser.Scene {
   playIdle(): void { this.refreshSprite('idle'); }
   playWalk(): void { this.refreshSprite('walk'); }
 
-  // ---------- Bombas e poções ----------
+  // ---------- Bombs and potions ----------
 
-  // Próximo tipo de frasco que a jogadora possui (botão TROCAR no toque; os slots da HUD são pequenos demais para o dedo).
+  // Next flask type the player owns (TROCAR button on touch; the HUD slots are too small for a finger).
   cycleBomb(): void {
     const owned = BOMB_ORDER.filter(t => canUseBomb(t));
     if (owned.length === 0) return;
@@ -364,7 +364,7 @@ export class MainScene extends Phaser.Scene {
 
   setBomb(type: BombId): void {
     if (!canUseBomb(type)) {
-      // a chama recusa a água; as outras poções só estão bloqueadas por não terem sido compradas
+      // the flame refuses water; the other potions are only blocked because they have not been bought
       this.floatingText(this.player.gridX, this.player.gridY, isBlockedBomb(type) ? 'SÓ A POÇÃO DA FORMA' : 'BLOQUEADA', '#bfae8a', 12, 900);
       return;
     }
@@ -372,12 +372,12 @@ export class MainScene extends Phaser.Scene {
     this.updateHud();
   }
 
-  // A água apagou uma poção de fogo: ela se desfaz em vapor, sem explodir.
+  // Water put out a fire potion: it dissolves into steam, without exploding.
   // ---------- Grade, blocos e porta ----------
 
-  // Sorteio e regras da grade em game/grid.ts; aqui só cria os sprites.
+  // Roll and grid rules in game/grid.ts; here it only creates the sprites.
   buildGrid(): void {
-    // no duelo, os dois cantos de frente um para o outro ficam livres: a Roo (que só assiste) e o canto de baixo
+    // in the duel, the two facing corners stay free: Roo's (who only watches) and the bottom corner
     const bossSpawn = this.duel ? 'bottom' : this.def.boss ? BOSS_DEFS[this.def.boss].spawn : undefined;
     const { tiles } = buildTiles(
       CONFIG.cols, CONFIG.rows, this.def.blockChance,
@@ -407,7 +407,7 @@ export class MainScene extends Phaser.Scene {
     return objectiveOf(this.def);
   }
 
-  // Fase de braseiros: sorteia as casas (com a semente da partida), tira o caixote que houver e põe o braseiro apagado.
+  // Braziers stage: rolls the tiles (with the match seed), removes any crate there and places the unlit brazier.
   private placeBraziers(): void {
     const o = this.objective;
     if (o.type !== 'braziers') return;
@@ -421,7 +421,7 @@ export class MainScene extends Phaser.Scene {
     }
   }
 
-  /** Uma explosão de fogo alcançou a casa: se há um braseiro apagado nela, acende. */
+  /** A fire explosion reached the tile: if there is an unlit brazier on it, light it. */
   lightBrazier(x: number, y: number): void {
     const key = cellKey(x, y);
     const sprite = this.brazierSprites.get(key);
@@ -434,7 +434,7 @@ export class MainScene extends Phaser.Scene {
     this.updateHud();
   }
 
-  // O objetivo foi cumprido? Então a porta abre (uma vez só). As gemas abrem a porta no PickupSystem.
+  // Is the objective done? Then the door opens (only once). Gems open the door in PickupSystem.
   checkObjective(): void {
     const o = this.objective;
     if (this.objectiveDone || !this.def.door || this.isBossStage || o.type === 'gems') return;
@@ -445,13 +445,13 @@ export class MainScene extends Phaser.Scene {
     if (!this.doorOpen) this.openDoor();
   }
 
-  /** Um inimigo caiu: na caçada, pode ter sido o último. */
+  /** An enemy fell: in the hunt, it may have been the last one. */
   onEnemyKilled(): void {
     this.checkObjective();
     this.updateHud();
   }
 
-  // Sobreviver: conta o tempo e chama as ondas. Braseiros acesos tremem (dois quadros, a cada 250 ms).
+  // Survive: counts time and calls the waves. Lit braziers flicker (two frames, every 250 ms).
   private updateObjective(delta: number): void {
     const o = this.objective;
     if (o.type === 'survive' && !this.objectiveDone) {
@@ -492,7 +492,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   assignHiddenGems(): void {
-    // garante gemas suficientes para abrir a porta
+    // makes sure there are enough gems to open the door
     const keys = Phaser.Utils.Array.Shuffle([...this.blockSprites.keys()]);
     this.gemBlocks = new Set(keys.slice(0, CONFIG.gemsForDoor));
   }
@@ -528,7 +528,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   isFree(x: number, y: number): boolean {
-    if (this.forms?.isSaltWall(x, y)) return false; // muro de sal da Roo Terra
+    if (this.forms?.isSaltWall(x, y)) return false; // Earth Roo salt wall
     return isPassable({
       tile: this.getTile(x, y),
       bomb: this.hasBomb(x, y),
@@ -546,7 +546,7 @@ export class MainScene extends Phaser.Scene {
     });
     this.cameras.main.flash(220, 100, 200, 100);
     this.play('door');
-    // o aviso nasce sobre a porta, onde a jogadora precisa ir, e fica mais tempo na tela
+    // the notice appears over the door, where the player needs to go, and stays on screen longer
     if (this.def.kind === 'garden') {
       this.floatingText(this.doorX, this.doorY, 'FREI ANSELMO ESPERA NO PORTÃO', '#f0c674', 12, 1800);
       this.spawnAnselmoAtGate();
@@ -555,19 +555,19 @@ export class MainScene extends Phaser.Scene {
     }
   }
 
-  // Frei Anselmo aparece no portão do jardim quando ele se abre; respira em dois quadros.
+  // Friar Anselmo appears at the garden gate when it opens; he breathes in two frames.
   spawnAnselmoAtGate(): void {
     const T = CONFIG.tile;
     const monk = this.add.sprite(this.doorX * T + T / 2, this.doorY * T + T / 2 + 15, 'anselmo_front_0')
       .setOrigin(0.5, 47 / 50).setDepth(3.5).setAlpha(0);
     this.tweens.add({ targets: monk, alpha: 1, duration: 700 });
     let f = 0;
-    let blessing = true; // enquanto abençoa, a respiração espera
+    let blessing = true; // while blessing, the breathing waits
     this.time.addEvent({
       delay: 650, loop: true,
       callback: () => { f = 1 - f; if (!blessing) monk.setTexture(f ? 'anselmo_front_1' : 'anselmo_front_0'); },
     });
-    // ao ver a Roo, ele ergue a mão e abençoa: o braço sobe em três quadros, fica um instante e desce
+    // on seeing Roo, he raises his hand and blesses: the arm rises in three frames, holds for an instant and comes down
     const gesture = ['anselmo_bless_0', 'anselmo_bless_1', 'anselmo_bless_2', 'anselmo_bless_2', 'anselmo_bless_2', 'anselmo_bless_1', 'anselmo_bless_0'];
     gesture.forEach((key, i) => this.time.delayedCall(900 + i * 260, () => { if (monk.active) monk.setTexture(key); }));
     this.time.delayedCall(900 + gesture.length * 260, () => { blessing = false; if (monk.active) monk.setTexture('anselmo_front_0'); });
@@ -580,14 +580,14 @@ export class MainScene extends Phaser.Scene {
     }
   }
 
-  // Chegou à porta. Nas fases intermediárias leva o que conquistou para a seguinte; na última, vence.
+  // Reached the door. On the intermediate stages, carries what was earned to the next one; on the last, wins.
   stageClear(): void {
     if (this.transitioning || !this.def.door) return;
     this.transitioning = true;
     this.playPose('win');
     this.play('door');
     if (doorOutcome(this.stage, LAST_STAGE) === 'finish') {
-      this.story.gateReached(); // portão do jardim: frei Anselmo espera e a confissão fecha a história
+      this.story.gateReached(); // garden gate: friar Anselmo waits and the confession closes the story
       return;
     }
     markStageCompleted(this.stage);
@@ -595,7 +595,7 @@ export class MainScene extends Phaser.Scene {
     this.story.passage();
   }
 
-  // Fade e recomeço da cena na fase seguinte, levando vida, power-ups e o frasco escolhido.
+  // Fade and restart of the scene on the next stage, carrying life, power-ups and the chosen flask.
   advanceStage(): void {
     this.enemySystem.clearLash();
     this.cameras.main.fadeOut(900, 8, 14, 12);
@@ -611,15 +611,15 @@ export class MainScene extends Phaser.Scene {
     });
   }
 
-  // Um chefe foi derrotado (chamado pelo controlador dele): a direção da história decide o resto.
+  // A boss was defeated (called by its controller): the story direction decides the rest.
   onBossDefeated(): void {
     this.story.bossDefeated();
   }
 
-  // Casa onde a jogadora está de fato (posição do sprite, como o dano).
+  // Tile where the player actually is (sprite position, like damage).
   playerTile(): { x: number; y: number } { return this.playerCtl.tile(); }
 
-  // ---------- Explosões e dano (game/PlayerController.ts) ----------
+  // ---------- Explosions and damage (game/PlayerController.ts) ----------
 
   damagePlayer(bypassInvuln = false, element?: ElementId): void { this.playerCtl.damage(bypassInvuln, element); }
 
@@ -650,12 +650,12 @@ export class MainScene extends Phaser.Scene {
   movePlayerTo(nx: number, ny: number, duration: number): void { this.playerCtl.moveToTile(nx, ny, duration); }
   tryMove(dx: number, dy: number): void { this.playerCtl.tryMove(dx, dy); }
 
-  // Começa a fase: fecha o cartão de entrada (ver StoryDirector.showBanner).
+  // Starts the stage: closes the intro card (see StoryDirector.showBanner).
   endIntro(): void {
     if (!this.introOpen) return;
     this.introOpen = false;
     this.story.dismissBanner();
-    this.forms.onStageBegin(); // lições que vêm ao começar a fase (Roo Terra, antes da Quimera)
+    this.forms.onStageBegin(); // lessons that come when the stage starts (Earth Roo, before the Chimera)
   }
 
   setupInput(): void {
@@ -663,7 +663,7 @@ export class MainScene extends Phaser.Scene {
     if (!keyboard) throw new Error('Teclado não disponível');
     this.cursors = keyboard.createCursorKeys();
     const K = Phaser.Input.Keyboard.KeyCodes;
-    const km = getKeymap(); // as teclas das ações podem ter sido trocadas em AJUSTES
+    const km = getKeymap(); // the action keys may have been remapped in AJUSTES
     this.keys = keyboard.addKeys({
       space: km.bomb, x: km.ability, c: km.ability2, v: km.defense, t: km.transform, d: km.detonate, r: K.R,
       one: K.ONE, two: K.TWO, three: K.THREE, four: K.FOUR,
@@ -696,7 +696,7 @@ export class MainScene extends Phaser.Scene {
       return;
     }
 
-    // teclado ou toque: ambos alimentam as mesmas regras
+    // keyboard or touch: both feed the same rules
     const justUp = JD(c.up) || touch.consumeDir('up');
     const justDown = JD(c.down) || touch.consumeDir('down');
     const justLeft = JD(c.left) || touch.consumeDir('left');
@@ -706,7 +706,7 @@ export class MainScene extends Phaser.Scene {
     const left = c.left.isDown || touch.held.left;
     const right = c.right.isDown || touch.held.right;
 
-    // mirando a Raiz da Roo Terra: as setas movem o cursor, C confirma, X ou V cancelam
+    // aiming Earth Roo's Root: the arrows move the cursor, C confirms, X or V cancel
     if (this.forms.isAiming()) {
       const confirm = JD(this.keys.c) || touch.consumeAction('ability2');
       const cancel = JD(this.keys.x) || JD(this.keys.v) || touch.consumeAction('ability') || touch.consumeAction('defense');
@@ -735,7 +735,7 @@ export class MainScene extends Phaser.Scene {
 
   // ---------- HUD e tempo ----------
 
-  // Estado enviado à cena da HUD (também lido por ela ao iniciar).
+  // State sent to the HUD scene (also read by it on start).
   buildHudState(): HudState {
     return {
       hp: this.player.hp,
@@ -769,7 +769,7 @@ export class MainScene extends Phaser.Scene {
     this.game.events.emit(HUD_UPDATE, state);
   }
 
-  // O cronômetro só reenvia o estado quando o segundo exibido muda.
+  // The timer only re-sends the state when the displayed second changes.
   updateTimerHud(): void {
     const sec = Math.max(0, Math.ceil(this.timeLeft / 1000));
     if (sec === this.lastTimerSec) return;
@@ -796,13 +796,13 @@ export class MainScene extends Phaser.Scene {
     setPauseVisible(false);
     if (this.won) this.playerSprite.setVisible(false);
     else {
-      // derrotada, a Roo desaba antes de sumir
+      // defeated, Roo collapses before disappearing
       this.playPose('fall');
       this.time.delayedCall(900, () => { if (this.playerSprite?.active) this.playerSprite.setVisible(false); });
     }
     this.enemySystem.clearLash();
     if (this.won) {
-      // sem fanfarra: as "Vésperas" da confissão seguem tocando no fim
+      // no fanfare: the confession's "Vésperas" keeps playing at the end
       if (!this.arena) markStageCompleted(this.stage);
     } else {
       audio.playGameOverMusic();
@@ -820,19 +820,19 @@ export class MainScene extends Phaser.Scene {
     });
   }
 
-  // Aviso que sobe e some. Fica parado (hold) antes de subir para dar tempo de ler.
-  // Os textos são reaproveitados (ver fx/objectPool.ts): criar um texto cria uma textura de canvas, e os avisos são
-  // dezenas por minuto.
+  // Notice that rises and fades. It holds still before rising so there is time to read it.
+  // Texts are reused (see fx/objectPool.ts): creating a text creates a canvas texture, and there are
+  // dozens of notices per minute.
   private readonly textPool = new ObjectPool(() => this.add.text(0, 0, '', { fontFamily: 'monospace' }).setOrigin(0.5).setDepth(20));
 
   floatingText(gx: number, gy: number, text: string, color: string, size = 12, hold = 650): void {
     const t = this.textPool.acquire();
-    // contorno escuro: o aviso lê sobre qualquer chão (o verde do jardim apagava o +1 e o -2)
+    // dark outline: the notice reads over any floor (the garden green washed out the +1 and the -2)
     t.setStyle({ fontFamily: 'monospace', fontSize: `${size}px`, color, fontStyle: 'bold', stroke: '#14100c', strokeThickness: Math.max(3, Math.round(size / 4)) });
     t.setText(text).setPosition(gx * CONFIG.tile + CONFIG.tile / 2, gy * CONFIG.tile + CONFIG.tile / 2).setAlpha(1);
-    // um aviso largo perto da borda não sai da grade (o 'APRENDEU: ROO TERRA' da primeira coluna saía cortado)
+    // a wide notice near the edge does not leave the grid (the 'APRENDEU: ROO TERRA' in the first column got cut off)
     t.setX(clampCenter(t.x, t.width, CONFIG.cols * CONFIG.tile));
-    // sobe e some só depois da permanência
+    // rises and fades only after the hold
     this.tweens.add({
       targets: t, y: t.y - 24, alpha: 0,
       duration: 450, delay: hold, ease: 'Quad.easeIn',
@@ -844,21 +844,21 @@ export class MainScene extends Phaser.Scene {
     audio.play(name, variant);
   }
 
-  // ---------- Roo Fire, Aqua, Terra e Ar (as transformações: ver game/RooFormSystem.ts) ----------
+  // ---------- Fire, Water, Earth and Air Roo (the transformations: see game/RooFormSystem.ts) ----------
 
-  // Bônus de dano da forma para as explosões da Roo (poção e Labareda); chamado por inimigos e chefes.
+  // The form's damage bonus for Roo's explosions (potion and Blaze); called by enemies and bosses.
   boostBlast(base: number, element: ElementId): number {
     return this.forms.boost(base, element);
   }
 
-  // Uma explosão da Roo: o fogo acende brasas (forma de fogo) e a água as apaga.
+  // A Roo explosion: fire lights embers (fire form) and water puts them out.
   onRooBlast(tiles: Array<{ x: number; y: number }>, element: ElementId): void {
     this.forms.onBlast(tiles, element);
   }
 
-  // ---------- Duelo de chefes (Arena) ----------
+  // ---------- Boss duel (Arena) ----------
 
-  // Os dois chefes nos cantos opostos, cada um mirando no outro; a Roo some da tela.
+  // The two bosses in opposite corners, each aiming at the other; Roo disappears from the screen.
   private setupDuel(a: BossBase, b: BossBase): void {
     a.foe = b;
     b.foe = a;
@@ -882,11 +882,11 @@ export class MainScene extends Phaser.Scene {
     const a = this.boss;
     const b = this.boss2;
     if (!a || !b) return;
-    // um nocaute espera a queda (1,5 s) e chama onDuelEnd; o tempo esgotado decide na hora
+    // a knockout waits for the fall (1.5 s) and calls onDuelEnd; time running out decides right away
     if (this.timeLeft <= 0) this.onDuelEnd(true);
   }
 
-  /** O duelo terminou (um chefe caiu ou o tempo acabou): mostra quem venceu. */
+  /** The duel is over (a boss fell or time ran out): shows who won. */
   onDuelEnd(timeUp = false): void {
     const a = this.boss;
     const b = this.boss2;
@@ -907,16 +907,16 @@ export class MainScene extends Phaser.Scene {
     });
   }
 
-  // ---------- Janela de ajuda ----------
+  // ---------- Help window ----------
 
-  // Com a janela "Como jogar" aberta, o jogo congela por inteiro (tempo, animações e entrada).
+  // With the "Como jogar" window open, the game freezes completely (time, animations and input).
   private holdForHelp(): void {
     if (!this.helpPaused) {
       this.helpPaused = true;
       this.tweens.pauseAll();
       this.anims.pauseAll();
     }
-    this.input.keyboard?.resetKeys(); // teclas apertadas com a janela aberta não valem depois
+    this.input.keyboard?.resetKeys(); // keys pressed with the window open do not count afterwards
     touch.clearJust();
   }
 
@@ -940,7 +940,7 @@ export class MainScene extends Phaser.Scene {
     if (Phaser.Input.Keyboard.JustDown(this.keys.r)) {
       hideGameOver();
       setPauseVisible(false);
-      // dados explícitos: sem eles o Phaser reaproveita os do último reinício (e voltaria à fase 2)
+      // explicit data: without it Phaser reuses the data from the last restart (and would go back to stage 2)
       this.scene.restart(this.restartData());
       return;
     }

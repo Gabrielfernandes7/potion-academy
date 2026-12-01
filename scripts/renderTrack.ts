@@ -1,19 +1,19 @@
-// Renderiza uma faixa em WAV para escutar fora do jogo.
-// Uso: npx vite-node scripts/renderTrack.ts <id-da-faixa> <arquivo.wav> [compassos] [semente]
+// Renders a track to WAV to listen outside the game.
+// Usage: npx vite-node scripts/renderTrack.ts <track-id> <file.wav> [bars] [seed]
 // Ex.: npx vite-node scripts/renderTrack.ts torre /caminho/torre.wav 16 7
 //
-// Aproximação para escuta, não o som do jogo: pad e baixo são senoides simples, a corda pinçada
-// usa o mesmo pluckSamples do jogo, e NÃO há reverb nem o filtro da cadeia de saída. Para julgar o
-// som de verdade, toque no jogo; para comparar faixas e ritmos, este WAV basta.
+// An approximation for listening, not the game sound: pad and bass are simple sines, the plucked string
+// uses the same pluckSamples as the game, and there is NO reverb nor the output chain filter. To judge the
+// real sound, play it in the game; to compare tracks and rhythms, this WAV is enough.
 import { writeFileSync } from 'node:fs';
-import { pluckSamples } from '../src/audio/instruments';
-import { STEPS_PER_BAR, generateBar, midiToHz, mulberry32, trackById, type Track } from '../src/audio/tracks';
+import { PLUCK_TIMBRES, pluckSamples } from '../src/audio/instruments';
+import { barSteps, generateBar, midiToHz, mulberry32, trackById, type Track } from '../src/audio/tracks';
 
 const SR = 44100;
 
 function renderTrack(track: Track, bars: number, seed: number): Float32Array {
   const stepDur = 60 / track.bpm / 2;
-  const total = Math.ceil(bars * STEPS_PER_BAR * stepDur * SR) + SR; // uma cauda de 1 s
+  const total = Math.ceil(bars * barSteps(track) * stepDur * SR) + SR; // a 1 s tail
   const out = new Float32Array(total);
   const rng = mulberry32(seed);
   const melody = { idx: 3 };
@@ -26,26 +26,31 @@ function renderTrack(track: Track, bars: number, seed: number): Float32Array {
   for (let bar = 0; bar < bars; bar++) {
     const events = generateBar(track, bar, rng, melody);
     for (const ev of events) {
-      const t = (bar * STEPS_PER_BAR + ev.step) * stepDur;
+      const t = (bar * barSteps(track) + ev.step) * stepDur;
       const freq = midiToHz(ev.midi);
       const dur = ev.steps * stepDur;
       if (ev.voice === 'pluck') {
         add(t, pluckSamples(freq, SR, dur * 1.5, { rng }), 0.5);
-      } else if (ev.voice === 'pad' || ev.voice === 'bass') {
-        const n = Math.round(dur * 1.1 * SR);
+      } else if (ev.voice === 'harp') {
+        add(t, pluckSamples(freq, SR, Math.max(1.2, dur * 2), { ...PLUCK_TIMBRES.harp, rng }), 0.4);
+      } else if (ev.voice === 'harpsi') {
+        add(t, pluckSamples(freq, SR, Math.max(0.35, dur * 1.2), { ...PLUCK_TIMBRES.harpsi, rng }), 0.45);
+        if (ev.midi < 84) add(t, pluckSamples(freq * 2, SR, Math.max(0.3, dur), { ...PLUCK_TIMBRES.harpsi, rng }), 0.12);
+      } else if (ev.voice === 'pad' || ev.voice === 'bass' || ev.voice === 'flute') {
+        const n = Math.round(dur * (ev.voice === 'flute' ? 1.6 : 1.1) * SR);
         const s = new Float32Array(n);
-        const attack = ev.voice === 'pad' ? 0.9 : 0.06;
+        const attack = ev.voice === 'pad' ? 0.9 : ev.voice === 'flute' ? 0.09 : 0.06;
         for (let i = 0; i < n; i++) {
           const env = Math.min(1, i / (attack * SR)) * Math.pow(1 - i / n, 1.5);
           s[i] = Math.sin((2 * Math.PI * freq * i) / SR) * env;
         }
-        add(t, s, ev.voice === 'pad' ? 0.12 : 0.35);
+        add(t, s, ev.voice === 'pad' ? 0.12 : ev.voice === 'flute' ? 0.4 : 0.35);
       }
-      // melodia, flauta e sinos não entram nesta aproximação (a Torre não usa)
+      // melody and bells are not part of this approximation
     }
   }
 
-  // normaliza para -1 dBFS (pico) sem clipar
+  // normalizes to -1 dBFS (peak) without clipping
   let peak = 0;
   for (const x of out) peak = Math.max(peak, Math.abs(x));
   const gain = peak > 0 ? 0.89 / peak : 1;
@@ -86,4 +91,4 @@ if (!track || !file) {
 const bars = Number(barsArg ?? 16);
 const seed = Number(seedArg ?? 1);
 writeFileSync(file, toWav(renderTrack(track, bars, seed), SR));
-console.log(`${track.name}: ${bars} compassos, semente ${seed}, ${(bars * STEPS_PER_BAR * 60 / track.bpm / 2).toFixed(1)} s -> ${file}`);
+console.log(`${track.name}: ${bars} compassos, semente ${seed}, ${(bars * barSteps(track) * 60 / track.bpm / 2).toFixed(1)} s -> ${file}`);

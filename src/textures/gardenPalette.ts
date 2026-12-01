@@ -1,19 +1,19 @@
-// Paleta do jardim (fase 4), em um arquivo puro (sem Phaser) para ser testada.
-// Regra: chão claro e pouco saturado, sebe escura, flor do mal em cor quente.
-// Tests em tests/gardenContrast.test.ts garantem contraste mínimo entre eles.
+// Garden palette (stage 4), in a pure file (no Phaser) so it can be tested.
+// Rule: light, low-saturation floor, dark hedge, evil flower in a warm color.
+// Tests in tests/gardenContrast.test.ts guarantee a minimum contrast between them.
 
 export const GARDEN_PALETTE = {
-  // chão: verde-musgo pálido, quase um caminho de grama seca
+  // floor: pale moss green, almost a dry-grass path
   floorBase: 0x9db07a,
   floorBladeDark: 0x6f8553,
   floorBladeLight: 0xc1d19a,
   floorBaseAlt: 0x92a872,
-  // sebe: muito escura, para parecer obstáculo sólido
+  // hedge: very dark, to look like a solid obstacle
   hedgeBase: 0x14261a,
   hedgeMid: 0x24422b,
   hedgeLight: 0x3a6240,
   hedgeEdge: 0x4f7d52,
-  // flor do mal: pétalas magenta-quentes, contorno quase preto
+  // evil flower: warm magenta petals, near-black outline
   petalA: 0x9c1046,
   petalB: 0x8f1a1a,
   petalOutline: 0x2a0a2e,
@@ -22,7 +22,7 @@ export const GARDEN_PALETTE = {
   stemDark: 0x1b3d14,
 } as const;
 
-// Razão de contraste WCAG entre duas cores (1 a 21).
+// WCAG contrast ratio between two colors (1 to 21).
 function luminance(color: number): number {
   const channel = (c: number): number => {
     const s = c / 255;

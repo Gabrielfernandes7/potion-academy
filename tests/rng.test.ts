@@ -4,8 +4,8 @@ import { buildTiles } from '../src/game/grid';
 
 afterEach(() => clearSeed());
 
-describe('fonte de sorteios com semente', () => {
-  it('a mesma semente repete a sequência; sementes diferentes divergem', () => {
+describe('seeded roll source', () => {
+  it('the same seed repeats the sequence; different seeds diverge', () => {
     startRun(42); const a = [random(), random(), random()];
     startRun(42); const b = [random(), random(), random()];
     startRun(43); const c = [random(), random(), random()];
@@ -13,23 +13,23 @@ describe('fonte de sorteios com semente', () => {
     expect(a).not.toEqual(c);
     expect(currentSeed()).toBe(43);
   });
-  it('sem semente pedida, sorteia uma e a devolve (para repetir depois)', () => {
+  it('without a requested seed, rolls one and returns it (to repeat later)', () => {
     const s = startRun();
     expect(Number.isInteger(s)).toBe(true);
     const x = random(); startRun(s);
     expect(random()).toBe(x);
   });
-  it('mulberry32 é o mesmo gerador das músicas', async () => {
+  it('mulberry32 is the same generator as the music', async () => {
     const t = await import('../src/audio/tracks');
     expect(t.mulberry32).toBe(mulberry32);
   });
-  it('lê ?seed= da URL e ignora valores inválidos', () => {
+  it('reads ?seed= from the URL and ignores invalid values', () => {
     expect(seedFromUrl('?seed=849201')).toBe(849201);
     expect(seedFromUrl('?seed=abc')).toBeNull();
     expect(seedFromUrl('?x=1')).toBeNull();
     expect(seedFromUrl('')).toBeNull();
   });
-  it('o mapa da fase é o mesmo com a mesma semente', () => {
+  it('the stage map is the same with the same seed', () => {
     const gen = (seed: number) => { startRun(seed); return buildTiles(15, 13, 0.6, () => false).tiles; };
     expect(gen(7)).toEqual(gen(7));
     expect(gen(7)).not.toEqual(gen(8));

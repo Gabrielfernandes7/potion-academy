@@ -1,12 +1,12 @@
-// Movimento da Roo (puro, sem Phaser). A MainScene anda casa a casa: o tempo que sobra ao chegar
-// numa casa (`carry`) vai para o passo seguinte, então andar em linha reta tem velocidade constante.
+// Roo's movement (pure, no Phaser). MainScene walks tile by tile: the time left over on reaching
+// a tile (`carry`) goes to the next step, so walking in a straight line has constant speed.
 import type { Facing } from './types';
 
-// Quanto tempo extra pode ser guardado de um passo para o outro (evita um salto após uma pausa longa).
+// How much extra time can be carried from one step to the next (avoids a jump after a long pause).
 export const MAX_CARRY_MS = 34;
 
-// Velocidade gradual: cada ponto de velocidade encurta a casa em 12% (antes, 55%, e o primeiro
-// power-up já parecia outra personagem).
+// Gradual speed: each speed point shortens the tile by 12% (before, 55%, and the first
+// power-up already felt like another character).
 export const SPEED_STEP = 0.12;
 
 export function moveDurationMs(baseMs: number, speedUp: number): number {
@@ -14,9 +14,9 @@ export function moveDurationMs(baseMs: number, speedUp: number): number {
 }
 
 export interface StepState {
-  elapsed: number; // ms já andados neste passo (inclui o que sobrou do anterior)
-  length: number; // duração total do passo
-  carry: number; // ms que sobraram ao terminar (vão para o próximo passo)
+  elapsed: number; // ms already walked in this step (includes what was left from the previous one)
+  length: number; // total step duration
+  carry: number; // ms left over at the end (they go to the next step)
 }
 
 export function beginStep(carry: number, length: number): StepState {
@@ -24,12 +24,12 @@ export function beginStep(carry: number, length: number): StepState {
 }
 
 export interface StepTick {
-  t: number; // progresso de 0 a 1
+  t: number; // progress from 0 to 1
   finished: boolean;
   state: StepState;
 }
 
-// Avança o passo por `delta` ms. Ao terminar, guarda o excedente (limitado) em `carry`.
+// Advances the step by `delta` ms. On finishing, stores the (limited) excess in `carry`.
 export function advanceStep(state: StepState, delta: number): StepTick {
   const elapsed = state.elapsed + delta;
   const t = Math.min(1, elapsed / state.length);
@@ -42,12 +42,12 @@ export function lerp(from: number, to: number, t: number): number {
   return from + (to - from) * t;
 }
 
-// Velocidade da animação de caminhada: um ciclo de 4 quadros a cada 2 casas (passo esquerdo e direito).
+// Walk animation speed: a 4-frame cycle every 2 tiles (left and right step).
 export function walkTimeScale(stepLengthMs: number): number {
   return 4 / (2 * (stepLengthMs / 1000)) / 12;
 }
 
-// Direção olhada depois de tentar andar. Parado (0,0) mantém a direção anterior.
+// Direction faced after trying to walk. Standing still (0,0) keeps the previous direction.
 export function facingFor(dx: number, dy: number, previous: Facing): Facing {
   if (dx < 0) return 'left';
   if (dx > 0) return 'right';
@@ -56,7 +56,7 @@ export function facingFor(dx: number, dy: number, previous: Facing): Facing {
   return previous;
 }
 
-// Centro, em pixels, de uma casa da grade.
+// Center, in pixels, of a grid tile.
 export function tileCenter(gridCoord: number, tile: number): number {
   return gridCoord * tile + tile / 2;
 }

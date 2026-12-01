@@ -1,9 +1,9 @@
-// Texturas do cenário: chão, muralha, bloco, porta e explosão.
+// Scenery textures: floor, wall, block, door and explosion.
 import type { MakeFn } from './make';
 
 export function drawTerrain(make: MakeFn): void {
   make('floor1', (g, T) => {
-    // Lajota de pedra úmida com musgo
+    // Damp stone tile with moss
     g.fillStyle(0x3b4a42); g.fillRect(0, 0, T, T);
     g.fillStyle(0x2b3731); g.fillRect(0, T / 2 - 1, T, 2); g.fillRect(T / 2 - 1, 0, 2, T / 2);
     g.fillStyle(0x4f6a58); g.fillCircle(T * 0.3, T * 0.75, 2); g.fillCircle(T * 0.7, T * 0.85, 1.5);
@@ -16,7 +16,7 @@ export function drawTerrain(make: MakeFn): void {
   });
 
   make('wall', (g, T) => {
-    // Muralha de pedra de castelo antigo
+    // Old castle stone wall
     g.fillStyle(0x3d3e47); g.fillRect(0, 0, T, T);
     g.fillStyle(0x2a2b33);
     for (let r = 0; r < 4; r++) {
@@ -31,8 +31,8 @@ export function drawTerrain(make: MakeFn): void {
   });
 
   make('block', (g, T) => {
-    // Bloco de madeira/magia (destrutível)
-    // tábuas horizontais e pregos (nada que forme uma cruz: o bloco é destruído nas explosões)
+    // Wood/magic block (destructible)
+    // horizontal planks and nails (nothing forming a cross: the block is destroyed in explosions)
     g.fillStyle(0x8b7355); g.fillRect(0, 0, T, T);
     g.fillStyle(0xa89968); g.fillRect(3, 3, T - 6, T - 6);
     g.fillStyle(0x6b5a3e); g.fillRect(3, T / 3 + 1, T - 6, 2); g.fillRect(3, (2 * T) / 3 - 1, T - 6, 2);

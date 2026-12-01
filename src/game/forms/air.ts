@@ -1,14 +1,14 @@
-// Roo Ar (puro): o perfil, a leveza, a visão de cima, o Sopro e o Salto de vento. Transforma com T, segurando a poção de ar.
-//   Degraus 4 e 3: resiste ao ar, fraca à terra. Degraus 2 e 1: esfriando, sem fraqueza nem resistência.
-//   Degrau 0: a Roo normal. Poções de ar +50% no auge.
-// A leveza: transformada, a Roo anda 20% mais rápido (o contrário do peso da Terra). O preço é a fraqueza à terra.
-// A visão de cima: a névoa não esconde nada da Roo transformada.
-// Sopro (X): um vento em linha de 4 casas empurra para a frente os inimigos comuns (2 casas no auge, 1 nos degraus
-//   baixos) e também as poções do chão, que deslizam e podem ser postas contra um alvo. Atordoa quem foi empurrado.
-//   Flores (presas ao chão) e chefes não saem do lugar. Apaga as brasas. Custa 2 s da forma, espera 3,5 s.
-// Salto de vento (C): um pulo de até 3 casas à frente, por cima de inimigos, poções e muros de sal, invulnerável
-//   enquanto dura (0,25 s). Não atravessa parede nem caixote: para na última casa livre antes deles. Custa 1,5 s da
-//   forma, espera 2,5 s. É a esquiva: tira a Roo do aviso de uma explosão ou do corredor cercado.
+// Air Roo (pure): the profile, lightness, the view from above, the Gust and the Wind Leap. Transforms with T, holding the air potion.
+//   Stages 4 and 3: resists air, weak to earth. Stages 2 and 1: cooling down, no weakness or resistance.
+//   Stage 0: normal Roo. Air potions +50% at peak.
+// Lightness: transformed, Roo walks 20% faster (the opposite of Earth's weight). The price is the weakness to earth.
+// The view from above: the fog hides nothing from the transformed Roo.
+// Gust (X): a 4-tile wind in a line pushes common enemies forward (2 tiles at peak, 1 in the
+//   low stages) and also potions on the floor, which slide and can be pushed against a target. Stuns whoever was pushed.
+//   Flowers (rooted to the ground) and bosses do not move. Puts out embers. Costs 2 s of the form, 3.5 s cooldown.
+// Wind Leap (C): a jump of up to 3 tiles ahead, over enemies, potions and salt walls, invulnerable
+//   while it lasts (0.25 s). Does not cross walls or crates: stops at the last free tile before them. Costs 1.5 s of the
+//   form, 2.5 s cooldown. It is the dodge: gets Roo out of an explosion warning or a boxed-in corridor.
 import { PROFILES } from '../entities/profiles';
 import type { DamageProfile } from '../entities/damage';
 import { DEFENSE_AIR } from './defense';
@@ -19,31 +19,31 @@ const COOLING: DamageProfile = { element: 'air', maxHp: PROFILES.roo.maxHp, weak
 
 export const AIR_FORM: FormDef = {
   id: 'air',
-  nome: 'Roo Ar',
+  name: 'Roo Ar',
   element: 'air',
   profile: (stage: FormStage): DamageProfile => (stage >= 3 ? FULL : stage >= 1 ? COOLING : PROFILES.roo),
   boost: 0.5,
   defense: DEFENSE_AIR,
-  ability: { id: 'gust', nome: 'Sopro', short: 'SOPRO', costMs: 2000, cooldownMs: 3500, range: 4 },
-  ability2: { id: 'leap', nome: 'Salto de vento', short: 'SALTO', costMs: 1500, cooldownMs: 2500, range: 3 },
+  ability: { id: 'gust', name: 'Sopro', short: 'SOPRO', costMs: 2000, cooldownMs: 3500, range: 4 },
+  ability2: { id: 'leap', name: 'Salto de vento', short: 'SALTO', costMs: 1500, cooldownMs: 2500, range: 3 },
 };
 
-/** A leveza do ar: o passo demora 20% menos (0,8). Sem forma, 1. */
+/** Air's lightness: the step takes 20% less (0.8). Without a form, 1. */
 export function airWalkFactor(stage: FormStage): number {
   return stage > 0 ? 0.8 : 1;
 }
 
-export const LEAP_MS = 250; // duração do salto (a Roo é invulnerável)
+export const LEAP_MS = 250; // jump duration (Roo is invulnerable)
 
-/** Quanto tempo o Sopro atordoa o inimigo empurrado, por degrau (0 = não atordoa). */
+/** How long the Gust stuns the pushed enemy, by stage (0 = no stun). */
 export function gustStunMs(stage: FormStage): number {
   return stage <= 0 ? 0 : stage >= 3 ? 1400 : 700;
 }
 
 /**
- * Onde o salto termina: a casa livre mais distante da linha (até `range`). O vento passa por cima de inimigos,
- * poções e muros de sal (`canFly`), mas para na primeira casa que não deixa passar (parede, caixote, borda).
- * Devolve null se não houver onde pousar.
+ * Where the jump ends: the farthest free tile on the line (up to `range`). The wind passes over enemies,
+ * potions and salt walls (`canFly`), but stops at the first tile that does not let it through (wall, crate, edge).
+ * Returns null if there is nowhere to land.
  */
 export function leapTarget(
   from: { x: number; y: number }, dir: { x: number; y: number }, range: number,
@@ -60,20 +60,20 @@ export function leapTarget(
   return best;
 }
 
-/** A névoa não esconde a Roo enquanto a forma dura (qualquer degrau acima de 0). */
+/** The fog does not hide Roo while the form lasts (any stage above 0). */
 export function airSeesThroughFog(stage: FormStage): boolean {
   return stage > 0;
 }
 
-/** Visão na névoa da forma de ar: grande o bastante para cobrir a grade inteira. */
+/** Fog vision of the air form: big enough to cover the whole grid. */
 export const AIR_SIGHT_RADIUS = 40;
 
-/** Quantas casas o Sopro empurra cada inimigo: 2 no auge, 1 nos degraus baixos. */
+/** How many tiles the Gust pushes each enemy: 2 at peak, 1 in the low stages. */
 export function gustPush(stage: FormStage): number {
   return stage <= 0 ? 0 : stage >= 3 ? 2 : 1;
 }
 
-/** As casas da linha do vento: à frente de `from`, até `range`, parando na primeira que não for livre. */
+/** The tiles of the wind's line: ahead of `from`, up to `range`, stopping at the first that is not free. */
 export function gustTiles(
   from: { x: number; y: number }, dir: { x: number; y: number }, range: number,
   isOpen: (x: number, y: number) => boolean,
@@ -89,7 +89,7 @@ export function gustTiles(
   return out;
 }
 
-/** Onde o inimigo para depois do sopro: anda até `steps` casas na direção, parando antes da primeira ocupada. */
+/** Where the enemy stops after the gust: moves up to `steps` tiles in the direction, stopping before the first occupied one. */
 export function gustTarget(
   from: { x: number; y: number }, dir: { x: number; y: number }, steps: number,
   canEnter: (x: number, y: number) => boolean,

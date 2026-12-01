@@ -2,7 +2,7 @@
 
 > **Em uma frase:** em vez de sortear notas dentro de uma escala, cada trilha passa a ser um motivo composto e escrito como dados, com variação controlada e timbres próprios. O piloto cobre Torre, Retorno e Belladona.
 
-Este documento é a proposta para aprovação. Nenhum código foi alterado.
+Proposta aprovada; o piloto está implementado (ver "Ordem de entrega").
 
 ## Diagnóstico (verificado no código)
 
@@ -46,16 +46,18 @@ Os três são diferentes em andamento, em compasso, em timbre e em contorno mel�
 ## Arquivos que serão tocados
 
 - Novos: `src/audio/instruments.ts`, `scripts/renderTrack.ts`, `docs/27-trilhas-piloto.md` (este).
-- Alterados: `src/audio/tracks.ts`, `src/audio/sounds.ts` (apenas o timbre escolhido), `src/game/stages/chapters/torre.ts`, `src/game/stages/chapters/retorno.ts`, `src/game/entities/bosses/` (faixa da Belladona), `tests/tracks.test.ts`.
+- Alterados: `src/audio/tracks.ts`, `src/audio/sounds.ts` (apenas o timbre escolhido), `src/game/stages/chapters/tower.ts`, `src/game/stages/chapters/return.ts`, `src/game/entities/bosses/` (faixa da Belladona), `tests/tracks.test.ts`.
 - Não alterados nesta rodada: `AudioEngine.ts` (agendador), `synth.ts`.
 
 ## Ordem de entrega
 
 1. Aprovação deste documento. (feito)
 2. Karplus-Strong e a trilha da Torre, com o WAV para você ouvir. Feito; aguarda a sua escuta.
-3. Retorno (harpa e flauta).
-4. Belladona (cravo).
-5. Medição de vozes no celular e teste de contrato.
+3. Retorno (harpa e flauta): feito. Faixa `retorno` (72 BPM, fá maior, estilo `motif` com duas frases escritas que sobem e pousam na tônica), nas fases 17 a 20. A flauta é a mesma do menu.
+4. Belladona (cravo): feito. Faixa `belladona` (88 BPM, 3/4 com `meter: 6`, ré menor harmônico, tema de 8 compassos com subida cromática), no Duelo da Torre e na Arena contra ela.
+5. Teste de contrato: feito (`tests/tracks.test.ts`, "piloto"; vozes e notas por segundo em `tests/audioLoad.test.ts`, que agora respeita o compasso). **Falta só a medição num celular de verdade.**
+
+Como ficou: o cravo é a corda de Karplus-Strong com `stretch` baixo (brilho que dura) e queda curta, mais uma oitava acima mais fraca (registro de 4 pés); a harpa é a mesma corda com queda longa (`PLUCK_TIMBRES` em `audio/instruments.ts`). O estilo `motif` não sorteia notas: a semente só escolhe qual frase toca em cada volta. WAVs de referência em `docs/audio/`. A faixa `jardim` saiu das fases e fica no código para a próxima rodada.
 
 ## O que só você decide
 

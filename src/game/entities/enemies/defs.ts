@@ -1,26 +1,26 @@
-// Dados dos inimigos comuns (sem lógica de jogo): movimento, textura e se bloqueia a casa.
-// Vida, fraquezas, resistências e imunidades ficam em ../profiles.ts. Para um inimigo novo:
-// acrescente o tipo em EnemyKind, uma linha em ENEMY_TYPES, o perfil em profiles.ts, a textura
-// em src/textures/ e o movimento em enemies/EnemySystem.ts (MOTION). Ver docs/14-estrutura-do-codigo.md.
+// Common enemy data (no game logic): movement, texture and whether it blocks the tile.
+// Life, weaknesses, resistances and immunities live in ../profiles.ts. For a new enemy:
+// add the kind to EnemyKind, a line to ENEMY_TYPES, the profile to profiles.ts, the texture
+// in src/textures/ and the movement in enemies/EnemySystem.ts (MOTION). See docs/14-estrutura-do-codigo.md.
 import type { ElementId } from '../../../config';
 import { PROFILES } from '../profiles';
 
 export type EnemyKind = 'frog' | 'ghost' | 'flower' | 'lantern' | 'clock' | 'mole' | 'owl' | 'slime' | 'sentinel' | 'rat' | 'salamander';
 
-// Como o inimigo age: 'wander' anda ao acaso; 'stalk' anda ao acaso, mas persegue a Roo quando ela está perto
-// (enemyRules.stalkDir); 'patrol' anda em linha reta e volta ao bater; 'burrow' afunda e brota perto da Roo;
-// 'dive' marca a casa da Roo e mergulha nela; 'rooted' fica fixo (a flor).
+// How the enemy acts: 'wander' walks at random; 'stalk' walks at random but chases Roo when Roo is close
+// (enemyRules.stalkDir); 'patrol' walks in a straight line and turns back on hitting something; 'burrow' sinks and sprouts near Roo;
+// 'dive' marks Roo's tile and dives onto it; 'rooted' stays fixed (the flower).
 export type EnemyBehavior = 'wander' | 'stalk' | 'patrol' | 'burrow' | 'dive' | 'rooted' | 'thief' | 'friend';
 
 export interface EnemyDef {
   name: string;
   texture: string;
-  moveInterval: number; // ms entre passos (Infinity: não se move)
-  stepMs: number; // duração da animação de um passo
-  passWalls: boolean; // atravessa muralhas, caixotes e poções
-  rooted: boolean; // fixo no chão: bloqueia a casa onde está
+  moveInterval: number; // ms between steps (Infinity: does not move)
+  stepMs: number; // duration of one step's animation
+  passWalls: boolean; // passes through walls, crates and potions
+  rooted: boolean; // fixed to the ground: blocks the tile it is on
   behavior: EnemyBehavior;
-  harmless?: boolean; // não machuca ao encostar (ratinho, salamandra)
+  harmless?: boolean; // does not hurt on contact (rat, salamander)
 }
 
 export const ENEMY_TYPES: Record<EnemyKind, EnemyDef> = {
@@ -37,7 +37,7 @@ export const ENEMY_TYPES: Record<EnemyKind, EnemyDef> = {
   owl:     { name: 'Coruja do scriptorium', texture: 'enemy_owl',   moveInterval: 1100, stepMs: 400, passWalls: true,  rooted: false, behavior: 'dive' },
 };
 
-// Imunidade vem da tabela de personagens (profiles.ts).
+// Immunity comes from the character table (profiles.ts).
 export function isImmune(kind: EnemyKind, element: ElementId): boolean {
   return PROFILES[kind].immune.includes(element);
 }

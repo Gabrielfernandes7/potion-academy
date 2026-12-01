@@ -1,8 +1,8 @@
-// Mapa do Vale das Fórmulas: um pergaminho com o caminho da história. No mapa do vale, cada
-// capítulo longo (A Torre / Duelo, O Retorno) é um lugar só; ao tocá-lo, abre o mapa do capítulo
-// com as fases dele. Mostra o que já foi vencido, onde a Roo está e o que ainda está selado.
-// Cada mapa tem o seu papel: o do vale é pergaminho; ao entrar num capítulo, o fundo muda (charneca com
-// névoa, pedra fria da Torre, jardim do mosteiro). Fases e capítulos: game/stages (STAGES, CHAPTERS, CHAPTER_LIST).
+// Map of the Valley of Formulas: a parchment with the story's path. On the valley map, each
+// long chapter (The Tower / Duel, The Return) is a single place; tapping it opens the chapter map
+// with its stages. Shows what has been won, where Roo is and what is still sealed.
+// Each map has its own paper: the valley's is parchment; on entering a chapter, the background changes (moor with
+// fog, the Tower's cold stone, the monastery garden). Stages and chapters: game/stages (STAGES, CHAPTERS, CHAPTER_LIST).
 import Phaser from 'phaser';
 import { CANVAS } from '../config';
 import { readTheme } from '../ui/theme';
@@ -16,7 +16,7 @@ import { voynichLines } from '../game/voynich';
 
 const isUnlocked = (stage: number): boolean => unlocked(stage, isStageCompleted);
 
-// Cores do pergaminho (só deste mapa; o restante do jogo usa as variáveis CSS).
+// Parchment colors (this map only; the rest of the game uses the CSS variables).
 const INK = 0x3a2814;
 const INK_CSS = '#3a2814';
 const INK_SOFT_CSS = '#6b5232';
@@ -25,8 +25,8 @@ const PARCH = 0xe8d6a8;
 const PARCH_DARK = 0xcfb782;
 const SEAL = 0x7a2f22;
 
-// Papel de cada mapa. O pergaminho do vale é o padrão; cada capítulo troca a cor e o desenho de fundo.
-// A tinta (INK) é a mesma em todos, para o texto ler igual. Os desenhos são blocos de pixels inteiros.
+// Paper of each map. The valley parchment is the default; each chapter changes the color and the background drawing.
+// The ink (INK) is the same everywhere, so the text reads the same. The drawings are whole pixel blocks.
 type MapPattern = 'parchment' | 'moor' | 'stone' | 'library' | 'astral' | 'garden';
 interface MapLook { paper: number; paperDark: number; pattern: MapPattern; mark: number; markLight: number }
 const LOOKS: Record<string, MapLook> = {
@@ -37,33 +37,33 @@ const LOOKS: Record<string, MapLook> = {
   observatorio: { paper: 0xc9cee4, paperDark: 0x8e97c0, pattern: 'astral', mark: 0x4f5a92, markLight: 0xf1eccd },
   retorno: { paper: 0xd8e3b6, paperDark: 0xaac488, pattern: 'garden', mark: 0x5f9a4a, markLight: 0xf4e6c0 },
 };
-// Ícone do lugar de cada capítulo no mapa do vale.
+// Icon of each chapter's place on the valley map.
 const CHAPTER_ICON: Record<string, string> = { vale: 'lab', torre: 'boss', biblioteca: 'library', observatorio: 'observatory', retorno: 'garden' };
 
-// Número pseudo-aleatório fixo por posição: o fundo é o mesmo toda vez que o mapa abre.
+// Fixed pseudo-random number per position: the background is the same every time the map opens.
 function hash(x: number, y: number): number {
   let h = (x * 374761393 + y * 668265263) | 0;
   h = (h ^ (h >>> 13)) * 1274126177;
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-// Um lugar do mapa: uma fase, ou um capítulo inteiro (no mapa do vale).
+// A place on the map: a stage, or a whole chapter (on the valley map).
 interface Spot { stage: number; x: number; y: number; chapter?: ChapterDef; upcoming?: UpcomingChapter }
 
-// Posição de cada lugar, em fração do canvas: zigue-zague da esquerda para a direita, qualquer que
-// seja a quantidade de lugares (o mapa do vale tem um por capítulo; o de um capítulo, um por fase).
+// Position of each place, as a fraction of the canvas: zigzag from left to right, whatever
+// the number of places (the valley map has one per chapter; a chapter's, one per stage).
 function zigzag(i: number, n: number): { fx: number; fy: number } {
-  const fx = n === 1 ? 0.5 : 0.13 + (i * 0.67) / (n - 1); // margem para os rótulos largos nas pontas
+  const fx = n === 1 ? 0.5 : 0.13 + (i * 0.67) / (n - 1); // margin for the wide labels at the ends
   return { fx, fy: i % 2 === 0 ? 0.64 : 0.42 };
 }
 
-// Sufixo do subtítulo do vale conforme quantos capítulos ainda estão selados.
+// Suffix of the valley subtitle depending on how many chapters are still sealed.
 const sealedNote = (n: number): string => (n === 0 ? '' : n === 1 ? ', e um capítulo ainda selado' : `, e ${n} capítulos ainda selados`);
 const chapterById = (id: string): ChapterDef | undefined => CHAPTERS.find(c => c.id === id);
 
 export class MapScene extends Phaser.Scene {
   spots: Spot[] = [];
-  private chapter: ChapterDef | null = null; // null = mapa do vale
+  private chapter: ChapterDef | null = null; // null = valley map
   private toast?: Phaser.GameObjects.Text;
 
   private get look(): MapLook {
@@ -109,8 +109,8 @@ export class MapScene extends Phaser.Scene {
     this.bindKeys();
   }
 
-  // Placa de papel atrás de um texto: o desenho do mapa (tijolos, estantes, névoa) nunca cobre um nome. Fica uma
-  // camada abaixo do texto e acompanha o tamanho dele (com uma folga). Devolve o retângulo, para quem precisar.
+  // Paper plate behind a text: the map drawing (bricks, shelves, fog) never covers a name. It sits one
+  // layer below the text and follows its size (with some slack). Returns the rectangle, for whoever needs it.
   private plate(texts: Phaser.GameObjects.Text[], depth: number, padX = 8, padY = 3): Phaser.Geom.Rectangle {
     const box = texts.map(t => t.getBounds()).reduce((a, b) => Phaser.Geom.Rectangle.Union(a, b, new Phaser.Geom.Rectangle()));
     const g = this.add.graphics().setDepth(depth);
@@ -120,9 +120,9 @@ export class MapScene extends Phaser.Scene {
     return new Phaser.Geom.Rectangle(x, y, w, h);
   }
 
-  // ---------- lugares e capítulos ----------
+  // ---------- places and chapters ----------
 
-  // Lugares da tela atual: no mapa do vale, duas fases e dois capítulos; num capítulo, as fases dele.
+  // Places on the current screen: on the valley map, two stages and two chapters; in a chapter, its stages.
   private buildSpots(): Spot[] {
     const at = (i: number, n: number): { x: number; y: number } => {
       const p = zigzag(i, n);
@@ -133,7 +133,7 @@ export class MapScene extends Phaser.Scene {
       const n = c.last - c.first + 1;
       return Array.from({ length: n }, (_, i) => ({ stage: c.first + i, ...at(i, n) }));
     }
-    // vale: um lugar por capítulo agrupado e um por fase dos capítulos soltos
+    // valley: one place per grouped chapter and one per stage of the loose chapters
     const items: Array<Omit<Spot, 'x' | 'y'>> = [];
     let stage = 1;
     for (const spec of CHAPTER_LIST) {
@@ -142,12 +142,12 @@ export class MapScene extends Phaser.Scene {
       else spec.stages.forEach((_, i) => items.push({ stage: stage + i }));
       stage += spec.stages.length;
     }
-    // capítulos ainda selados: aparecem no fim do caminho, sem fases (stage 0) e sem acesso
+    // chapters still sealed: they appear at the end of the path, with no stages (stage 0) and no access
     for (const upcoming of UPCOMING_CHAPTERS) items.push({ stage: 0, upcoming });
     return items.map((it, i) => ({ ...it, ...at(i, items.length) }));
   }
 
-  // Um lugar contém a fase? (um capítulo contém as fases dele)
+  // Does a place contain the stage? (a chapter contains its stages)
   private containsStage(spot: Spot, stage: number): boolean {
     if (spot.upcoming) return false;
     if (spot.chapter) return stage >= spot.chapter.first && stage <= spot.chapter.last;
@@ -173,7 +173,7 @@ export class MapScene extends Phaser.Scene {
     const look = this.look;
     g.fillStyle(look.paper, 1).fillRoundedRect(10, 10, w - 20, h - 20, 10);
     this.drawPattern(g, w, h, look);
-    // bordas escurecidas, como papel envelhecido
+    // darkened edges, like aged paper
     for (let i = 0; i < 7; i++) {
       g.lineStyle(7, look.paperDark, 0.1 + i * 0.03).strokeRoundedRect(12 + i * 5, 12 + i * 5, w - 24 - i * 10, h - 24 - i * 10, 8);
     }
@@ -184,7 +184,7 @@ export class MapScene extends Phaser.Scene {
       g.fillStyle(SEAL, 1).fillCircle(cx, cy, 5);
       g.lineStyle(1, INK, 0.8).strokeCircle(cx, cy, 5);
     }
-    // rosa dos ventos
+    // compass rose
     const rx = w - 56, ry = h - 84;
     g.lineStyle(1.5, INK, 0.8).strokeCircle(rx, ry, 20);
     g.fillStyle(INK, 0.85);
@@ -197,11 +197,11 @@ export class MapScene extends Phaser.Scene {
       .setOrigin(0.5).setDepth(10);
   }
 
-  // Textura do papel de cada mapa, em blocos de pixels (sem degradê).
+  // Paper texture of each map, in pixel blocks (no gradient).
   private drawPattern(g: Phaser.GameObjects.Graphics, w: number, h: number, look: MapLook): void {
     const x0 = 14, y0 = 14, x1 = w - 14, y1 = h - 14;
     if (look.pattern === 'stone') {
-      // tijolos de pedra fria, em fileiras deslocadas
+      // cold stone bricks, in offset rows
       const bw = 56, bh = 28;
       for (let row = 0, y = y0; y < y1; row++, y += bh) {
         const off = row % 2 === 0 ? 0 : bw / 2;
@@ -214,7 +214,7 @@ export class MapScene extends Phaser.Scene {
         }
       }
     } else if (look.pattern === 'moor') {
-      // faixas de névoa em degraus, tufos de capim e flores de urze
+      // stepped fog bands, tufts of grass and heather flowers
       for (let y = y0 + 40; y < y1; y += 76) {
         for (let x = x0; x < x1; x += 8) {
           const step = Math.round(Math.sin(x / 70 + y / 40) * 2) * 4;
@@ -231,12 +231,12 @@ export class MapScene extends Phaser.Scene {
         }
       }
     } else if (look.pattern === 'library') {
-      // prateleiras em fileiras: tábua escura e lombadas de livros em alturas diferentes
+      // shelves in rows: dark plank and book spines of different heights
       const spines = [0x8c3b52, 0x3a6a8c, 0xc9812a, 0x4d8a7a, 0x7a2f22, 0xd9a21b];
       for (let y = y0 + 52; y < y1; y += 68) {
         for (let x = x0 + 4; x < x1 - 8; x += 8) {
           const r = hash(x, y);
-          if (r > 0.82) continue; // vão na prateleira
+          if (r > 0.82) continue; // gap on the shelf
           const bh = 16 + Math.floor(r * 20);
           g.fillStyle(spines[Math.floor(hash(y, x) * spines.length)], 0.22).fillRect(x, y - bh, 6, bh);
         }
@@ -244,8 +244,8 @@ export class MapScene extends Phaser.Scene {
         g.fillStyle(INK, 0.14).fillRect(x0, y + 4, x1 - x0, 2);
       }
     } else if (look.pattern === 'astral') {
-      // céu de manuscrito: pontos de estrelas, algumas em cruz de quatro pontas (sem cruz de fé: são estrelas de raios
-      // diagonais), e arcos de órbita em degraus
+      // manuscript sky: star dots, some as four-pointed crosses (no faith cross: they are stars with diagonal
+      // rays), and stepped orbit arcs
       for (let y = y0 + 6; y < y1; y += 22) {
         for (let x = x0 + 6; x < x1; x += 22) {
           const r = hash(x, y);
@@ -258,7 +258,7 @@ export class MapScene extends Phaser.Scene {
         g.lineStyle(2, look.mark, 0.22).strokeCircle(fx * (x0 + x1), fy * (y0 + y1), rr);
       }
     } else if (look.pattern === 'garden') {
-      // treliça de folhas pequenas e uma videira em cada borda
+      // a lattice of small leaves and a vine on each edge
       for (let y = y0 + 6; y < y1; y += 28) {
         for (let x = x0 + 6; x < x1; x += 28) {
           const odd = (Math.floor(y / 28) + Math.floor(x / 28)) % 2 === 0;
@@ -270,7 +270,7 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  // Diagrama circular de astros, como os dos manuscritos astronômicos: anéis, raios e estrelas.
+  // Circular star diagram, like those of astronomical manuscripts: rings, rays and stars.
   private drawCelestialDiagram(g: Phaser.GameObjects.Graphics, cx: number, cy: number): void {
     g.lineStyle(1.5, INK, 0.55);
     for (const r of [30, 21, 11]) g.strokeCircle(cx, cy, r);
@@ -283,13 +283,13 @@ export class MapScene extends Phaser.Scene {
     for (const a of [0.4, 1.9, 3.5, 5.0]) g.fillCircle(cx + Math.cos(a) * 25.5, cy + Math.sin(a) * 25.5, 2.6);
   }
 
-  // Cenário de um capítulo: charneca com pedras de pé, torre ao fundo, ou sebes e flores.
+  // A chapter's scenery: a moor with standing stones, a tower in the background, or hedges and flowers.
   private drawChapterScenery(g: Phaser.GameObjects.Graphics, w: number, h: number): void {
     const look = this.look;
     const free = (x: number, y: number, r = 70): boolean =>
       !this.spots.some(s => Math.abs(s.x - x) < r && y > s.y - 60 && y < s.y + 95) && !(x > w - 120 && y > h - 170) && y < h - 120;
     if (look.pattern === 'stone') {
-      // torre ao fundo, no alto à direita, com ameias e uma janela acesa
+      // tower in the background, top right, with battlements and a lit window
       const tx = w * 0.91, ty = h * 0.1;
       g.fillStyle(look.mark, 0.85).fillRect(tx - 24, ty - 10, 48, 150);
       g.fillStyle(look.mark, 0.85).fillRect(tx - 28, ty - 26, 12, 18).fillRect(tx - 6, ty - 26, 12, 18).fillRect(tx + 16, ty - 26, 12, 18);
@@ -305,7 +305,7 @@ export class MapScene extends Phaser.Scene {
         g.fillStyle(look.paperDark, 1).fillRect(x - 6, y - 8, 12, 4);
       }
     } else if (look.pattern === 'moor') {
-      // colinas baixas e pedras de pé na charneca; árvores secas
+      // low hills and standing stones on the moor; dry trees
       for (const [fx, fy, s] of [[0.62, 0.24, 120], [0.84, 0.14, 70], [0.15, 0.3, 90]] as Array<[number, number, number]>) {
         const x = fx * w, y = fy * h;
         g.fillStyle(look.mark, 0.4).fillEllipse(x, y, s * 1.6, s * 0.5);
@@ -319,7 +319,7 @@ export class MapScene extends Phaser.Scene {
         g.fillStyle(INK, 0.85).fillRect(x - 9, y + 12, 18, 3);
       }
     } else if (look.pattern === 'astral') {
-      // cúpula do observatório ao fundo e astrolábios no chão, longe dos caminhos
+      // observatory dome in the background and astrolabes on the ground, away from the paths
       const dx = w * 0.9, dy = h * 0.14;
       g.fillStyle(look.mark, 0.85).fillRect(dx - 26, dy, 52, 70);
       g.fillStyle(0x56648a, 1).beginPath().arc(dx, dy, 26, Math.PI, 0, false).closePath().fillPath();
@@ -334,7 +334,7 @@ export class MapScene extends Phaser.Scene {
         g.beginPath().moveTo(x - 14, y).lineTo(x + 14, y).moveTo(x, y - 14).lineTo(x, y + 14).strokePath();
       }
     } else if (look.pattern === 'library') {
-      // estantes altas com correntes e velas de cera entre elas
+      // tall shelves with chains and wax candles between them
       for (const [fx, fy] of [[0.07, 0.5], [0.3, 0.3], [0.52, 0.34], [0.74, 0.58], [0.9, 0.62], [0.34, 0.8], [0.6, 0.82], [0.14, 0.3]]) {
         const x = fx * w, y = fy * h;
         if (!free(x, y, 60)) continue;
@@ -351,7 +351,7 @@ export class MapScene extends Phaser.Scene {
         g.fillStyle(0xf0c674, 1).fillRect(x - 2, y - 10, 4, 6);
       }
     } else {
-      // sebes e canteiros de flores ao longo do caminho
+      // hedges and flowerbeds along the path
       for (const [fx, fy] of [[0.07, 0.5], [0.12, 0.34], [0.3, 0.32], [0.5, 0.34], [0.56, 0.46], [0.74, 0.6], [0.92, 0.6], [0.34, 0.8], [0.6, 0.82], [0.2, 0.84], [0.76, 0.3], [0.9, 0.34]]) {
         const x = fx * w, y = fy * h;
         if (!free(x, y, 60)) continue;
@@ -363,7 +363,7 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  // Serra ao fundo e pinheiros: só enfeite, longe dos caminhos.
+  // Mountains in the background and pines: decoration only, away from the paths.
   private drawScenery(g: Phaser.GameObjects.Graphics, w: number, h: number): void {
     if (this.chapter) { this.drawChapterScenery(g, w, h); return; }
     this.drawCelestialDiagram(g, w * 0.12, h * 0.22);
@@ -384,10 +384,10 @@ export class MapScene extends Phaser.Scene {
     ];
     for (const [fx, fy] of trees) {
       const x = fx * w, y = fy * h;
-      // sem árvore em cima dos lugares, dos rótulos ou da rosa dos ventos
+      // no tree on top of the places, the labels or the compass rose
       if (this.spots.some(s => Math.abs(s.x - x) < 70 && y > s.y - 60 && y < s.y + 95)) continue;
       if (x > w - 120 && y > h - 170) continue;
-      if (y > h - 120) continue; // faixa do rodapé (dica e botão)
+      if (y > h - 120) continue; // footer strip (tip and button)
       g.fillStyle(0x8c9a5b, 0.95).fillTriangle(x - 8, y + 4, x, y - 14, x + 8, y + 4);
       g.fillTriangle(x - 10, y + 12, x, y - 6, x + 10, y + 12);
       g.fillStyle(INK, 0.8).fillRect(x - 1.5, y + 12, 3, 5);
@@ -395,7 +395,7 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  // Caminho pontilhado entre os lugares: cheio e vermelho onde a Roo já passou, apagado adiante.
+  // Dotted path between the places: solid and red where Roo has already passed, faded ahead.
   private drawPaths(g: Phaser.GameObjects.Graphics): void {
     for (let i = 0; i < this.spots.length - 1; i++) {
       const a = this.spots[i], b = this.spots[i + 1];
@@ -428,7 +428,7 @@ export class MapScene extends Phaser.Scene {
     const open = this.spotOpen(spot);
     const kind = up ? up.icon : c ? (CHAPTER_ICON[c.id] ?? 'garden') : def.kind;
     const name = up ? up.name : c ? c.name : def.name;
-    // o lugar selado aparece em escrita ilegível, como num manuscrito que ninguém decifra
+    // the sealed place appears in illegible script, like a manuscript nobody deciphers
     const place = up ? voynichLines(up.id, 1, 3)[0] : c ? c.place : def.place;
     const { x, y } = spot;
     const R = 34;
@@ -441,7 +441,7 @@ export class MapScene extends Phaser.Scene {
     g.lineStyle(1, INK, 0.7).strokeCircle(x, y, R - 5);
     this.drawIcon(g, kind, x, y);
 
-    // número da fase, ou faixa de fases do capítulo, em um selo de cera
+    // stage number, or the chapter's stage range, on a wax seal
     const badge = up ? '?' : c ? `${c.first}–${c.last}` : String(spot.stage);
     g.fillStyle(SEAL, 1).fillCircle(x - R + 4, y - R + 4, 11);
     g.lineStyle(1.5, INK, 0.9).strokeCircle(x - R + 4, y - R + 4, 11);
@@ -450,14 +450,14 @@ export class MapScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(6);
 
     // nome e lugar
-    // o nome e o lugar ficam sobre uma placa de papel e nunca esmaecem (só o ícone esmaece se está trancado)
+    // the name and the place sit on a paper plate and never fade (only the icon fades when locked)
     const label = this.add.text(x, y + R + 10, name, {
       fontFamily: theme.fontDisplay, fontSize: '14px', color: INK_CSS, fontStyle: '700', align: 'center', wordWrap: { width: 150 },
     }).setOrigin(0.5, 0).setDepth(6).setAlpha(open ? 1 : 0.82);
     const placeText = this.add.text(x, label.y + label.height + 2, place, {
       fontFamily: theme.fontBody, fontSize: '12px', color: INK_CSS, fontStyle: 'italic',
     }).setOrigin(0.5, 0).setDepth(6).setAlpha(open ? 1 : 0.82);
-    // dentro da moldura: o rótulo de um lugar perto da borda desliza para dentro
+    // inside the frame: the label of a place near the edge slides inward
     const half = Math.max(label.width, placeText.width) / 2 + 8;
     const cx = Math.min(CANVAS.width - 30 - half, Math.max(30 + half, x));
     label.setX(cx);
@@ -465,7 +465,7 @@ export class MapScene extends Phaser.Scene {
     this.plate([label, placeText], 5.5);
 
     if (done) {
-      // selo de "vencida"
+      // "won" seal
       const m = this.add.graphics().setDepth(7);
       m.fillStyle(0x3f7a3a, 1).fillCircle(x + R - 4, y - R + 4, 11);
       m.lineStyle(1.5, INK, 0.9).strokeCircle(x + R - 4, y - R + 4, 11);
@@ -490,11 +490,11 @@ export class MapScene extends Phaser.Scene {
     hit.on('pointerdown', () => this.activate(spot));
   }
 
-  // Ícone de cada lugar, desenhado em formas simples.
+  // Icon of each place, drawn in simple shapes.
   private drawIcon(g: Phaser.GameObjects.Graphics, kind: string, x: number, y: number): void {
     g.lineStyle(1.5, INK, 1);
     if (kind === 'lab') {
-      // caldeirão sobre a chama, com bolhas
+      // cauldron over the flame, with bubbles
       g.fillStyle(0xe98b2d, 1).fillTriangle(x - 7, y + 17, x, y + 6, x + 7, y + 17);
       g.fillStyle(0x34303a, 1).fillEllipse(x, y + 4, 30, 22);
       g.strokeEllipse(x, y + 4, 30, 22);
@@ -502,7 +502,7 @@ export class MapScene extends Phaser.Scene {
       g.strokeEllipse(x, y - 5, 24, 7);
       g.fillStyle(0x9ff5c0, 1).fillCircle(x - 4, y - 12, 2.5).fillCircle(x + 5, y - 15, 2);
     } else if (kind === 'crypt') {
-      // salão de arcos
+      // hall of arches
       g.fillStyle(0x8f8f9c, 1).fillRect(x - 16, y - 12, 32, 28);
       g.strokeRect(x - 16, y - 12, 32, 28);
       g.fillStyle(0x2a2a38, 1);
@@ -512,7 +512,7 @@ export class MapScene extends Phaser.Scene {
       }
       g.fillStyle(0xdfe2ea, 0.9).fillCircle(x, y - 17, 3);
     } else if (kind === 'boss') {
-      // torre de Belladona, com telhado pontudo e janela acesa
+      // Belladonna's tower, with a pointed roof and a lit window
       g.fillStyle(0x6c5a8c, 1).fillRect(x - 9, y - 8, 18, 26);
       g.strokeRect(x - 9, y - 8, 18, 26);
       g.fillStyle(0x4a3a6c, 1).fillTriangle(x - 13, y - 8, x, y - 26, x + 13, y - 8);
@@ -520,7 +520,7 @@ export class MapScene extends Phaser.Scene {
       g.fillStyle(0xf0c674, 1).fillRect(x - 2.5, y - 2, 5, 8);
       g.fillStyle(0xf0c674, 1).fillCircle(x, y - 28, 2);
     } else if (kind === 'library') {
-      // estante de livros, acorrentada
+      // bookcase, chained
       g.fillStyle(0x6b4a30, 1).fillRect(x - 17, y - 15, 34, 31);
       g.strokeRect(x - 17, y - 15, 34, 31);
       const books = [0x8c3b52, 0x3a6a8c, 0xc9812a, 0x4d8a7a, 0x7a2f22, 0xd9a21b, 0x6b5232];
@@ -531,7 +531,7 @@ export class MapScene extends Phaser.Scene {
       g.lineStyle(2.5, 0x2a2a38, 1).beginPath().moveTo(x - 17, y - 8).lineTo(x + 17, y + 8).strokePath();
       g.lineStyle(2.5, 0x2a2a38, 1).beginPath().moveTo(x - 17, y + 8).lineTo(x + 17, y - 8).strokePath();
     } else if (kind === 'observatory') {
-      // cúpula com fenda e um astrolábio
+      // dome with a slit and an astrolabe
       g.fillStyle(0x7a86a8, 1).fillRect(x - 16, y + 3, 32, 14);
       g.strokeRect(x - 16, y + 3, 32, 14);
       g.fillStyle(0x56648a, 1).beginPath().arc(x, y + 3, 16, Math.PI, 0, false).closePath().fillPath();
@@ -543,7 +543,7 @@ export class MapScene extends Phaser.Scene {
       g.beginPath().moveTo(x + 15, y - 22).lineTo(x + 15, y - 6).moveTo(x + 7, y - 14).lineTo(x + 23, y - 14).strokePath();
       g.fillStyle(INK, 0.8).fillCircle(x - 18, y - 18, 1.5).fillCircle(x - 9, y - 22, 1.5).fillCircle(x + 2, y - 24, 1.5);
     } else {
-      // mosteiro com cruz e pórtico
+      // monastery with a cross and a portico
       g.fillStyle(0xc9b48a, 1).fillRect(x - 17, y - 4, 34, 20);
       g.strokeRect(x - 17, y - 4, 34, 20);
       g.fillStyle(0x7a5538, 1).fillTriangle(x - 20, y - 4, x, y - 17, x + 20, y - 4);
@@ -554,7 +554,7 @@ export class MapScene extends Phaser.Scene {
     }
   }
 
-  // Roo na fase atual e frei Anselmo no mosteiro.
+  // Roo on the current stage and friar Anselmo at the monastery.
   private buildTokens(now: number): void {
     const cur = this.spots.find(s => this.containsStage(s, now));
     if (cur && this.textures.exists('roo_down_0')) {
@@ -590,7 +590,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private bindKeys(): void {
-    // guardados para remover ao sair: senão cada visita soma um atalho a mais
+    // kept to be removed on leaving: otherwise every visit adds one more shortcut
     const now = nextStage(isStageCompleted);
     const keys: Array<[string, () => void]> = [
       ['keydown-ESC', () => (this.chapter ? this.openWorld() : this.backToMenu())],
@@ -607,14 +607,14 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
-  // ---------- navegação ----------
+  // ---------- navigation ----------
 
   private activateIndex(i: number): void {
     const spot = this.spots[i];
     if (spot) this.activate(spot);
   }
 
-  // Enter: entra na fase da Roo (no mapa do vale, abre o capítulo dela).
+  // Enter: enters Roo's stage (on the valley map, opens Roo's chapter).
   private enterCurrent(now: number): void {
     if (this.chapter) {
       if (this.containsStage(this.spotOf(now), now)) this.tryLoad(now);
@@ -674,7 +674,7 @@ export class MapScene extends Phaser.Scene {
     game.scene.start('Main', { stage });
   }
 
-  // Volta ao menu: a cena do menu e o menu em DOM precisam voltar juntos.
+  // Back to the menu: the menu scene and the DOM menu must come back together.
   private backToMenu(): void {
     const game = this.game;
     game.scene.stop('Map');

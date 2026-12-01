@@ -1,4 +1,4 @@
-// Helpers de DOM. Toda a interface fora do canvas (HUD, overlays, menus) passa por aqui.
+// DOM helpers. All the interface outside the canvas (HUD, overlays, menus) goes through here.
 
 export function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   const el = document.getElementById(id);

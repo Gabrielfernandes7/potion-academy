@@ -5,20 +5,20 @@ import { FORMS } from '../src/game/forms';
 import { FORM_LESSONS, LEARNED_AFTER_STAGE, LESSON_FORMS, formLearned, learnedAfter, lessonReached, lessonsAtStart, lessonsForHit } from '../src/game/learning';
 import { STAGES } from '../src/game/stages/index';
 
-describe('poções aprendidas na jornada', () => {
-  it('o fogo é o primeiro elemento: a inicial não precisa ser aprendida', () => {
+describe('potions learned on the journey', () => {
+  it('fire is the first element: the starting one does not need to be learned', () => {
     expect(BOMB_ORDER[0]).toBe('normal');
     expect(Object.values(LEARNED_AFTER_STAGE)).not.toContain('normal');
   });
 
-  it('cada poção de elemento é aprendida uma única vez, numa fase que existe', () => {
+  it('each element potion is learned only once, on a stage that exists', () => {
     const learned = Object.values(LEARNED_AFTER_STAGE);
     expect(new Set(learned).size).toBe(learned.length);
     expect(new Set(learned)).toEqual(new Set(['mega', 'pierce', 'remote']));
     for (const s of Object.keys(LEARNED_AFTER_STAGE)) expect(STAGES.length).toBeGreaterThanOrEqual(Number(s));
   });
 
-  it('a água vem antes do fogo da Torre, a terra antes do Poço e o ar depois do Poço', () => {
+  it('water comes before the Tower fire, earth before the Well and air after the Well', () => {
     expect(learnedAfter(1)).toBe('mega');
     expect(learnedAfter(3)).toBe('pierce');
     expect(learnedAfter(4)).toBe('remote');
@@ -26,11 +26,11 @@ describe('poções aprendidas na jornada', () => {
   });
 });
 
-describe('transformações: lições na jornada', () => {
+describe('transformations: lessons on the journey', () => {
   const none = (): boolean => false;
   const only = (...ids: string[]) => (f: string): boolean => ids.includes(f);
 
-  it('o fogo está liberado desde o começo; na Arena, tudo', () => {
+  it('fire is unlocked from the start; in the Arena, everything', () => {
     expect(formLearned('fire', none, false)).toBe(true);
     for (const f of ['water', 'earth', 'air'] as const) {
       expect(formLearned(f, none, false)).toBe(false);
@@ -38,12 +38,12 @@ describe('transformações: lições na jornada', () => {
     }
   });
 
-  it('as outras formas só valem depois da lição', () => {
+  it('the other forms only work after the lesson', () => {
     expect(formLearned('water', only('water') as never, false)).toBe(true);
     expect(formLearned('earth', only('water') as never, false)).toBe(false);
   });
 
-  it('cada forma vem na fase seguinte à da poção (ou antes do chefe), nunca junto com a poção', () => {
+  it('each form comes in the stage after its potion (or before the boss), never together with the potion', () => {
     for (const f of LESSON_FORMS) {
       const lesson = FORM_LESSONS[f];
       const potionStage = Number(Object.entries(LEARNED_AFTER_STAGE).find(([, p]) => p === lesson.potion)![0]);
@@ -53,7 +53,7 @@ describe('transformações: lições na jornada', () => {
     }
   });
 
-  it('água no meio da fase 2, terra ao entrar na fase 4 (antes da Quimera) e ar no meio da fase 5', () => {
+  it('water in the middle of stage 2, earth on entering stage 4 (before the Chimera) and air in the middle of stage 5', () => {
     expect(FORM_LESSONS.water).toMatchObject({ stage: 2, trigger: 'hits' });
     expect(FORM_LESSONS.earth).toMatchObject({ stage: 4, trigger: 'start' });
     expect(FORM_LESSONS.air).toMatchObject({ stage: 5, trigger: 'hits' });
@@ -62,13 +62,13 @@ describe('transformações: lições na jornada', () => {
     expect(STAGES[4].boss).toBeUndefined();
   });
 
-  it('só as lições "ao começar" vêm de graça, na fase certa', () => {
+  it('only the "on start" lessons come for free, on the right stage', () => {
     expect(lessonsAtStart(4)).toEqual(['earth']);
     expect(lessonsAtStart(2)).toEqual([]);
     expect(lessonsAtStart(5)).toEqual([]);
   });
 
-  it('um golpe do elemento ensina a forma da fase, e só depois de golpes suficientes', () => {
+  it('a hit of the element teaches the stage form, and only after enough hits', () => {
     expect(lessonsForHit(2, 'water')).toEqual(['water']);
     expect(lessonsForHit(2, 'fire')).toEqual([]);
     expect(lessonsForHit(3, 'water')).toEqual([]);

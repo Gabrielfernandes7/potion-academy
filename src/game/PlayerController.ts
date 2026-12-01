@@ -1,5 +1,5 @@
-// O controle da Roo na partida: passo à mão, escolha de direção, dano e acerto de explosão.
-// A MainScene guarda o estado (player, sprite) e delega aqui; a matemática está em movement.ts,
+// Roo's control during the match: hand-driven stepping, direction choice, damage and explosion hits.
+// MainScene holds the state (player, sprite) and delegates here; the math lives in movement.ts,
 // playerInput.ts e entities/roo.ts.
 import { buzz } from '../ui/haptics';
 import { CONFIG, ElementId } from '../config';
@@ -13,15 +13,15 @@ import { chooseMove, nextLastDir, type Dir, type DirFlags } from './playerInput'
 
 export class PlayerController {
   lastDir: Dir = { x: 0, y: 0 };
-  lastCause: DeathCause | null = null; // o que machucou a Roo por último (dica da tela de derrota)
+  lastCause: DeathCause | null = null; // what hurt Roo last (hint on the defeat screen)
   private moveFrom = { x: 0, y: 0 };
   private moveTo = { x: 0, y: 0 };
   private step: StepState = beginStep(0, 220);
-  private stepCount = 0; // a poeira sai a cada dois passos
+  private stepCount = 0; // dust comes out every two steps
 
   constructor(private readonly scene: MainScene) {}
 
-  /** Zera o estado de uma nova partida. */
+  /** Resets the state for a new match. */
   reset(): void {
     this.lastDir = { x: 0, y: 0 };
     this.lastCause = null;
@@ -32,7 +32,7 @@ export class PlayerController {
     return deathTip(this.lastCause);
   }
 
-  // Casa onde a jogadora está de fato (posição do sprite, como o dano).
+  // Tile where the player actually is (sprite position, like damage).
   tile(): { x: number; y: number } {
     const T = CONFIG.tile;
     const s = this.scene.playerSprite;
@@ -44,15 +44,15 @@ export class PlayerController {
     return moveDurationMs(CONFIG.baseMoveDuration, s.player.speedUp) * (s.forms?.walkFactor() ?? 1); // Roo Terra: o peso
   }
 
-  // Movimento feito à mão (não por tween): o tempo que sobra ao chegar numa casa vai para o passo
-  // seguinte, então andar em linha reta tem velocidade constante, sem pausa entre casas.
+  // Hand-driven movement (not a tween): the time left over on reaching a tile goes to the next
+  // step, so walking in a straight line has constant speed, with no pause between tiles.
   moveToTile(nx: number, ny: number, duration: number): void {
     const s = this.scene;
     s.player.gridX = nx;
     s.player.gridY = ny;
     s.player.moving = true;
     this.moveFrom = { x: s.playerSprite.x, y: s.playerSprite.y };
-    // poeirinha nos pés a cada dois passos; a Roo Ar flutua e não levanta pó
+    // a little dust at the feet every two steps; Air Roo floats and raises no dust
     if (++this.stepCount % 2 === 0 && s.forms?.form?.formElement !== 'air') stepDust(s, this.moveFrom.x, this.moveFrom.y + CONFIG.tile * 0.35);
     this.moveTo = { x: tileCenter(nx, CONFIG.tile), y: tileCenter(ny, CONFIG.tile) };
     this.step = beginStep(this.step.carry, duration);
@@ -60,7 +60,7 @@ export class PlayerController {
     s.playerSprite.anims.timeScale = walkTimeScale(duration);
   }
 
-  // Avança o passo atual; ao chegar, guarda o excedente de tempo e libera o próximo passo.
+  // Advances the current step; on arrival, keeps the leftover time and frees the next step.
   advance(delta: number): void {
     const s = this.scene;
     if (!s.player.moving) return;
@@ -69,7 +69,7 @@ export class PlayerController {
     s.playerSprite.x = lerp(this.moveFrom.x, this.moveTo.x, tick.t);
     s.playerSprite.y = lerp(this.moveFrom.y, this.moveTo.y, tick.t);
     if (!tick.finished) return;
-    // sem playIdle aqui: se a tecla segue pressionada, o próximo passo continua o mesmo ciclo
+    // no playIdle here: if the key is still held, the next step continues the same cycle
     s.player.moving = false;
     s.pickupSystem.checkPickups();
     s.checkWin();
@@ -89,7 +89,7 @@ export class PlayerController {
     this.moveToTile(nx, ny, this.moveDuration());
   }
 
-  /** Entrada de direção de um quadro: atualiza a última seta e dá o passo, se estiver parada. */
+  /** Direction input for one frame: updates the last arrow and takes a step, if standing still. */
   steer(just: DirFlags, held: DirFlags): void {
     this.lastDir = nextLastDir(this.lastDir, just);
     if (this.scene.player.moving) return;
@@ -97,7 +97,7 @@ export class PlayerController {
     if (d) this.tryMove(d.x, d.y);
   }
 
-  /** Fim do quadro: se não começou outro passo, o tempo sobrando não vale e a caminhada vira parada. */
+  /** End of frame: if no new step started, the leftover time is dropped and walking turns into standing. */
   settle(): void {
     const s = this.scene;
     if (s.player.moving) return;
@@ -108,14 +108,14 @@ export class PlayerController {
     }
   }
 
-  // Dano à Roo; o efeito do elemento vive em game/entities/hitEffects.ts.
+  // Damage to Roo; the element effect lives in game/entities/hitEffects.ts.
   damage(bypassInvuln = false, element?: ElementId): void {
     const s = this.scene;
-    if (s.duel) return; // a Roo só assiste ao duelo
+    if (s.duel) return; // Roo only watches the duel
     if (!bypassInvuln && s.player.invulnerable > 0) return;
     this.lastCause = bypassInvuln ? 'overtime' : element ?? 'contact';
-    const raw = damageToRoo(element, s.forms.profile()); // transformada, o que a machuca muda
-    const amount = s.forms.reduceDamage(raw); // com a defesa da forma de pé, o dano cai pela metade
+    const raw = damageToRoo(element, s.forms.profile()); // when transformed, what hurts Roo changes
+    const amount = s.forms.reduceDamage(raw); // with the form's defense up, damage is halved
     if (amount < raw) s.floatingText(s.player.gridX, s.player.gridY - 1, 'DEFENDIDO', '#bfe6ff', 11, 700);
     s.player.hp -= amount;
     s.player.invulnerable = CONFIG.invulnTime;

@@ -1,19 +1,19 @@
-// Manuscrito do Alquimista (/manuscrito.html): uma página-carta por personagem, no estilo de um manuscrito
-// de alquimista. Os dados vêm de game/manuscrito.ts; os desenhos, das mesmas texturas procedurais do jogo.
-import '../canvasGuard'; // primeiro de todos: sem leitura de pixels, o Phaser cai ao carregar (ver canvasGuard.ts)
+// The Alchemist's Manuscript (/manuscript.html): one card page per character, in the style of an alchemist's
+// manuscript. The data comes from game/manuscript.ts; the drawings, from the same procedural textures as the game.
+import '../canvasGuard'; // first of all: without pixel reads, Phaser crashes on load (see canvasGuard.ts)
 import '@fontsource/cinzel/700.css';
-// IM Fell English (OFL): a letra de imprensa dos séculos XVI e XVII, no lugar do Nunito. Só o latim, redondo e itálico.
+// IM Fell English (OFL): the printing type of the 16th and 17th centuries, in place of Nunito. Only the Latin, roman and italic.
 import '@fontsource/im-fell-english/latin-400.css';
 import '@fontsource/im-fell-english/latin-400-italic.css';
-import '../styles/manuscrito.css';
+import '../styles/manuscript.css';
 import Phaser from 'phaser';
 import { ELEMENTS, ElementId } from '../config';
 import { FORM_PREVIEW, bootPage, prepareTextures } from './shared';
 import { arenaWins, isStageCompleted } from '../storage';
 import { isStageUnlocked } from '../game/stages/mapRules';
 
-// Textura de papel (grão e fibras), gerada uma vez em canvas e guardada como imagem. Antes ela era um
-// filtro SVG (feTurbulence) no CSS, que o navegador refazia a cada rolagem; no celular isso pesava.
+// Paper texture (grain and fibers), generated once on a canvas and kept as an image. It used to be an
+// SVG filter (feTurbulence) in the CSS, which the browser redid on every scroll; on phones that was heavy.
 function paperGrain(w: number, h: number, alpha: number, streaks: boolean, rgb: [number, number, number]): string | null {
   const cv = document.createElement('canvas');
   cv.width = w;
@@ -21,7 +21,7 @@ function paperGrain(w: number, h: number, alpha: number, streaks: boolean, rgb: 
   const ctx = cv.getContext('2d');
   if (!ctx) return null;
   const img = ctx.createImageData(w, h);
-  // ruído por linhas (fibras) ou por pixel (grão), suavizado para não ficar chapado
+  // noise by rows (fibers) or by pixel (grain), smoothed so it does not look flat
   let prev = 0;
   for (let y = 0; y < h; y++) {
     const row = Math.random();
@@ -47,15 +47,15 @@ function setPaperGrain(): void {
   if (wash) root.setProperty('--grain-wash', wash);
 }
 setPaperGrain();
-import { MANUSCRITO, ManuscritoEntry, GRUPOS, entryById, isEntryOpen, statsOf } from '../game/manuscrito';
+import { MANUSCRIPT, ManuscriptEntry, GROUPS, entryById, isEntryOpen, statsOf } from '../game/manuscript';
 import { LATIN, elementIconSvg } from '../ui/elementIcons';
-import { SECOES, folioLabel, voynichLines } from '../game/voynich';
+import { SECTIONS, folioLabel, voynichLines } from '../game/voynich';
 import { ornamentSvg, starBullet } from '../ui/ornaments';
 
-const ALL = new URLSearchParams(location.search).has('all'); // ?all abre todas as páginas (para conferir)
+const ALL = new URLSearchParams(location.search).has('all'); // ?all opens every page (for checking)
 const reached = (stage: number): boolean => ALL || isStageUnlocked(stage, isStageCompleted);
-const beaten = arenaWins(); // chefes vencidos na Arena também abrem a página
-const open = (e: ManuscritoEntry): boolean => ALL || isEntryOpen(e, reached, beaten);
+const beaten = arenaWins(); // bosses beaten in the Arena also open the page
+const open = (e: ManuscriptEntry): boolean => ALL || isEntryOpen(e, reached, beaten);
 
 const ELEMENT_ORDER: ElementId[] = ['fire', 'water', 'earth', 'air'];
 
@@ -66,14 +66,14 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return n;
 }
 
-// Ícone SVG do atributo (desenhado por nós em ui/elementIcons.ts; só strings fixas).
+// SVG icon of the attribute (drawn by us in ui/elementIcons.ts; only fixed strings).
 function icon(element: ElementId, size: number): HTMLElement {
   const s = el('span', 'ico');
   s.innerHTML = elementIconSvg(element, size);
   return s;
 }
 
-// Chip de elemento: o ícone e o nome.
+// Element chip: the icon and the name.
 function chip(element: ElementId, extra?: string): HTMLElement {
   const def = ELEMENTS[element];
   const c = el('span', 'chip');
@@ -86,13 +86,13 @@ function mult(m: number): string {
   return `×${String(m).replace('.', ',')}`;
 }
 
-// Desenho do personagem em tela, ampliado sem suavizar; com dois quadros ou mais, ele se mexe.
+// Drawing of the character on screen, scaled up without smoothing; with two or more frames, it moves.
 let timer: number | undefined;
-function drawSprite(scene: Phaser.Scene, entry: ManuscritoEntry, locked: boolean): HTMLElement {
+function drawSprite(scene: Phaser.Scene, entry: ManuscriptEntry, locked: boolean): HTMLElement {
   const frames = entry.sprite.frames.map(k => scene.textures.get(k).getSourceImage() as CanvasImageSource & { width: number; height: number });
   const w = frames[0].width * entry.sprite.zoom;
   const h = frames[0].height * entry.sprite.zoom;
-  const canvas = el('canvas', locked ? 'sprite fechado' : 'sprite');
+  const canvas = el('canvas', locked ? 'sprite closed' : 'sprite');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
@@ -109,39 +109,39 @@ function drawSprite(scene: Phaser.Scene, entry: ManuscritoEntry, locked: boolean
   return canvas;
 }
 
-function page(scene: Phaser.Scene, entry: ManuscritoEntry): HTMLElement {
+function page(scene: Phaser.Scene, entry: ManuscriptEntry): HTMLElement {
   const locked = !open(entry);
   const stats = statsOf(entry);
-  const root = el('article', `folha grupo-${entry.grupo}${locked ? ' trancada' : ''}`);
+  const root = el('article', `leaf group-${entry.group}${locked ? ' locked' : ''}`);
 
-  const head = el('header', 'folha-topo');
+  const head = el('header', 'leaf-top');
   if (stats && !locked) {
-    const seal = el('div', 'selo');
-    seal.append(icon(stats.atributo.elemento, 54));
-    seal.title = `${stats.atributo.nome} (${stats.atributo.alquimia})`;
+    const seal = el('div', 'seal');
+    seal.append(icon(stats.attribute.element, 54));
+    seal.title = `${stats.attribute.name} (${stats.attribute.alchemy})`;
     head.append(seal);
   } else {
-    const vazio = el('div', 'selo vazio');
-    if (locked) vazio.textContent = '?';
-    else vazio.innerHTML = starBullet(34);
-    head.append(vazio);
+    const empty = el('div', 'seal empty');
+    if (locked) empty.textContent = '?';
+    else empty.innerHTML = starBullet(34);
+    head.append(empty);
   }
   const titles = el('div');
-  titles.append(el('p', 'grupo', GRUPOS[entry.grupo]), el('h2', undefined, locked ? '???' : entry.nome), el('p', 'titulo', locked ? 'Página ainda em branco' : entry.titulo));
+  titles.append(el('p', 'group', GROUPS[entry.group]), el('h2', undefined, locked ? '???' : entry.name), el('p', 'title', locked ? 'Página ainda em branco' : entry.title));
   head.append(titles);
-  // lado direito da folha, como nos códices: fólio (numerado depois, em outra tinta), seção e o desenho dela
-  const side = el('div', 'folha-lado');
-  const orn = el('span', 'ornamento-caixa');
-  orn.innerHTML = ornamentSvg(entry.secao, 88);
-  side.append(el('span', 'folio', folioLabel(MANUSCRITO.indexOf(entry) + 12)), orn, el('span', 'secao', SECOES[entry.secao].nome));
+  // right side of the leaf, as in codices: folio (numbered later, in another ink), section and its drawing
+  const side = el('div', 'leaf-side');
+  const orn = el('span', 'ornament-box');
+  orn.innerHTML = ornamentSvg(entry.section, 88);
+  side.append(el('span', 'folio', folioLabel(MANUSCRIPT.indexOf(entry) + 12)), orn, el('span', 'section', SECTIONS[entry.section].name));
   head.append(side);
   root.append(head);
 
-  const body = el('div', 'folha-corpo');
-  const fig = el('figure', 'retrato');
-  const medal = el('div', 'medalhao');
+  const body = el('div', 'leaf-body');
+  const fig = el('figure', 'portrait');
+  const medal = el('div', 'medallion');
   medal.append(drawSprite(scene, entry, locked));
-  // legenda em voynichês: como as etiquetas ao lado das plantas do códice, não diz nada
+  // Voynichese caption: like the labels next to the plants in the codex, it says nothing
   const eva = el('div', 'eva');
   for (const line of voynichLines(locked ? `selado-${entry.id}` : entry.id, 3, 3)) {
     const p = el('p');
@@ -150,88 +150,88 @@ function page(scene: Phaser.Scene, entry: ManuscritoEntry): HTMLElement {
     eva.append(p);
   }
   eva.append(el('small', undefined, 'legenda em escrita ainda não decifrada'));
-  fig.append(medal, el('figcaption', undefined, locked ? 'Visto em: ?' : `Visto em: ${entry.visto}`), eva);
+  fig.append(medal, el('figcaption', undefined, locked ? 'Visto em: ?' : `Visto em: ${entry.seenIn}`), eva);
   body.append(fig);
 
-  const cards = el('section', 'cartas');
+  const cards = el('section', 'cards');
   if (locked) {
-    cards.append(el('p', 'em-branco', entry.selado
+    cards.append(el('p', 'blank', entry.sealed
       ? 'Esta página está selada, como o lugar de onde este chefe vem. Ela só se completa quando você o vencer na Arena de treino.'
       : 'Esta página se completa quando a Roo chegar a este personagem. Siga a jornada, e as anotações aparecem.'));
   } else if (stats) {
     // ATRIBUTO
-    const atr = el('div', 'carta');
-    const a = el('div', 'atributo');
+    const attr = el('div', 'card');
+    const a = el('div', 'attribute');
     const at = el('div');
-    at.append(el('b', undefined, `${stats.atributo.nome} · ${stats.atributo.alquimia}`), el('em', undefined, LATIN[stats.atributo.elemento]));
-    a.append(icon(stats.atributo.elemento, 46), at);
-    atr.append(el('h3', undefined, 'Atributo'), a);
+    at.append(el('b', undefined, `${stats.attribute.name} · ${stats.attribute.alchemy}`), el('em', undefined, LATIN[stats.attribute.element]));
+    a.append(icon(stats.attribute.element, 46), at);
+    attr.append(el('h3', undefined, 'Atributo'), a);
     // VIDA
-    const vida = el('div', 'carta');
-    const bar = el('div', 'barra');
+    const life = el('div', 'card');
+    const bar = el('div', 'bar');
     bar.append(el('i'));
-    vida.append(el('h3', undefined, 'Vida'), bar, el('p', 'valor', `${stats.vida} pontos`));
-    // FORÇA
-    const forca = el('div', 'carta');
-    forca.append(el('h3', undefined, 'Força'));
+    life.append(el('h3', undefined, 'Vida'), bar, el('p', 'value', `${stats.life} pontos`));
+    // STRENGTH
+    const strength = el('div', 'card');
+    strength.append(el('h3', undefined, 'Força'));
     const f = el('div', 'chips');
-    for (const e of stats.forca.imune) f.append(chip(e, '(imune)'));
-    for (const e of stats.forca.resiste) f.append(chip(e, '(resiste)'));
-    if (!f.childElementCount) f.append(el('span', 'nada', 'nenhuma resistência'));
-    forca.append(f);
+    for (const e of stats.strength.immune) f.append(chip(e, '(imune)'));
+    for (const e of stats.strength.resists) f.append(chip(e, '(resiste)'));
+    if (!f.childElementCount) f.append(el('span', 'none', 'nenhuma resistência'));
+    strength.append(f);
     // FRAQUEZA
-    const fraq = el('div', 'carta fraqueza');
-    fraq.append(el('h3', undefined, 'Fraqueza'));
+    const weak = el('div', 'card weakness');
+    weak.append(el('h3', undefined, 'Fraqueza'));
     const w = el('div', 'chips');
-    for (const e of stats.fraqueza) w.append(chip(e, '(+50%)'));
-    if (!w.childElementCount) w.append(el('span', 'nada', 'nenhuma'));
-    fraq.append(w);
+    for (const e of stats.weakness) w.append(chip(e, '(+50%)'));
+    if (!w.childElementCount) w.append(el('span', 'none', 'nenhuma'));
+    weak.append(w);
     // DANO RECEBIDO
-    const tab = el('div', 'carta larga');
+    const tab = el('div', 'card wide');
     tab.append(el('h3', undefined, 'Dano que recebe de cada poção'));
-    const row = el('div', 'tabela');
+    const row = el('div', 'table');
     for (const e of ELEMENT_ORDER) {
-      const cell = el('div', 'celula');
-      const m = stats.recebe[e];
-      cell.classList.toggle('mais', m > 1);
-      cell.classList.toggle('menos', m < 1);
+      const cell = el('div', 'cell');
+      const m = stats.receives[e];
+      cell.classList.toggle('plus', m > 1);
+      cell.classList.toggle('minus', m < 1);
       cell.append(icon(e, 44), el('span', undefined, ELEMENTS[e].name), el('small', undefined, LATIN[e]), el('em', undefined, mult(m)));
       row.append(cell);
     }
     tab.append(row);
-    cards.append(atr, vida, forca, fraq, tab);
+    cards.append(attr, life, strength, weak, tab);
   } else {
-    cards.append(el('p', 'em-branco', 'Não luta. Aqui não há números: só confiança e cuidado.'));
+    cards.append(el('p', 'blank', 'Não luta. Aqui não há números: só confiança e cuidado.'));
   }
   body.append(cards);
   root.append(body);
 
   if (!locked) {
-    const skills = el('section', 'habilidades');
+    const skills = el('section', 'abilities');
     skills.append(el('h3', undefined, 'Habilidades'));
-    const list = el('div', 'lista');
-    for (const s of entry.habilidades) {
-      const card = el('div', 'carta hab');
-      card.append(el('h4', undefined, s.nome), el('p', undefined, s.texto));
+    const list = el('div', 'list');
+    for (const s of entry.abilities) {
+      const card = el('div', 'card ability');
+      card.append(el('h4', undefined, s.name), el('p', undefined, s.text));
       list.append(card);
     }
     skills.append(list);
-    const note = el('section', 'nota');
-    note.append(el('h3', undefined, 'Nota do alquimista'), el('p', undefined, entry.nota));
+    const note = el('section', 'note');
+    note.append(el('h3', undefined, 'Nota do alquimista'), el('p', undefined, entry.note));
     root.append(skills, note);
   }
   return root;
 }
 
-class ManuscritoScene extends Phaser.Scene {
-  private current = MANUSCRITO[0].id;
+class ManuscriptScene extends Phaser.Scene {
+  private current = MANUSCRIPT[0].id;
 
   constructor() {
     super('Manuscrito');
   }
 
   create(): void {
-    prepareTextures(this, { forms: FORM_PREVIEW, roughFilter: true }); // formas da Roo e o filtro de tinta dos ícones
+    prepareTextures(this, { forms: FORM_PREVIEW, roughFilter: true }); // Roo's forms and the ink filter for the icons
     const wanted = new URLSearchParams(location.search).get('p') ?? location.hash.slice(1);
     if (wanted && entryById(wanted)) this.current = wanted;
     this.buildTabs();
@@ -243,15 +243,15 @@ class ManuscritoScene extends Phaser.Scene {
   }
 
   private step(d: number): void {
-    const i = MANUSCRITO.findIndex(e => e.id === this.current);
-    this.show(MANUSCRITO[(i + d + MANUSCRITO.length) % MANUSCRITO.length].id);
+    const i = MANUSCRIPT.findIndex(e => e.id === this.current);
+    this.show(MANUSCRIPT[(i + d + MANUSCRIPT.length) % MANUSCRIPT.length].id);
   }
 
   private buildTabs(): void {
-    const nav = document.getElementById('abas') as HTMLElement;
+    const nav = document.getElementById('tabs') as HTMLElement;
     nav.textContent = '';
-    for (const e of MANUSCRITO) {
-      const b = el('button', `aba grupo-${e.grupo}`, open(e) ? e.nome : '???');
+    for (const e of MANUSCRIPT) {
+      const b = el('button', `tab group-${e.group}`, open(e) ? e.name : '???');
       b.type = 'button';
       b.dataset.id = e.id;
       b.onclick = () => this.show(e.id);
@@ -265,17 +265,17 @@ class ManuscritoScene extends Phaser.Scene {
     this.current = id;
     window.clearInterval(timer);
     history.replaceState(null, '', `?p=${id}${ALL ? '&all' : ''}`);
-    document.querySelectorAll<HTMLButtonElement>('.aba').forEach(b => {
+    document.querySelectorAll<HTMLButtonElement>('.tab').forEach(b => {
       b.classList.toggle('on', b.dataset.id === id);
       b.setAttribute('aria-current', b.dataset.id === id ? 'page' : 'false');
     });
-    const root = document.getElementById('pagina') as HTMLElement;
+    const root = document.getElementById('page') as HTMLElement;
     root.textContent = '';
-    const folha = page(this, entry);
-    root.append(folha);
-    const vida = folha.querySelector<HTMLElement>('.barra i');
-    if (vida) requestAnimationFrame(() => { vida.style.width = '100%'; });
+    const leaf = page(this, entry);
+    root.append(leaf);
+    const life = leaf.querySelector<HTMLElement>('.bar i');
+    if (life) requestAnimationFrame(() => { life.style.width = '100%'; });
   }
 }
 
-bootPage(ManuscritoScene);
+bootPage(ManuscriptScene);

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140d07">
+<title>Potion Academy: o livro de Roo</title>
+<meta name="description" content="O Livro de Roo: a história do jogo contada como um manuscrito de alquimia, à luz de vela, com doze gravuras animadas: a bolha iridescente, a fome no vale, o pão partido e o frasco vazio.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body class="desk">
+<div class="candle-glow" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="/">Voltar ao jogo</a>
+  <span class="top-links"><a class="back" href="/history.html">Ler em prosa</a> <a class="back" href="/history.html#log">Log da história</a></span>
+</header>
+
+<main class="book" id="book">
+  <p class="loading" id="loading" role="status">Acendendo as velas...</p>
+  <div class="binding" id="binding" hidden>
+    <article class="pg left" id="pg-left" aria-label="Gravura">
+      <figure class="engraving">
+        <canvas id="scene" width="200" height="150" role="img" aria-label="Gravura animada da abertura"></canvas>
+        <figcaption id="caption"></figcaption>
+      </figure>
+      <p class="folio" id="folio-left"></p>
+    </article>
+    <div class="spine" aria-hidden="true"></div>
+    <article class="pg right" id="pg-right" aria-live="polite">
+      <header class="head">
+        <p class="rubric" id="rubric"></p>
+        <h1 id="title"></h1>
+      </header>
+      <div class="text" id="text"></div>
+      <aside class="gloss" id="gloss">
+        <span class="gloss-mark" aria-hidden="true">§</span>
+        <span class="glosa-corpo"><span id="gloss-text"></span></span>
+      </aside>
+      <p class="marginalia" id="marginalia" aria-hidden="true"></p>
+      <p class="folio" id="folio-right"></p>
+    </article>
+  </div>
+</main>
+
+<nav class="controls" id="controls" aria-label="Virar as páginas" hidden>
+  <button type="button" class="arrow" id="prev" aria-label="Página anterior">&larr;</button>
+  <ol class="dots" id="dots"></ol>
+  <button type="button" class="arrow" id="next" aria-label="Próxima página">&rarr;</button>
+  <button type="button" class="music" id="music" aria-pressed="false">Música: desligada</button>
+</nav>
+
+<p class="tip">Use as setas <kbd>&larr;</kbd> <kbd>&rarr;</kbd>, deslize a página ou toque nos pontos para virar. A cena de cada página se move.</p>
+
+<div id="stage" hidden></div>
+<script type="module" src="/src/pages/book.ts"></script>
+</body>
+</html>

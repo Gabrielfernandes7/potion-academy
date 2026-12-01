@@ -1,8 +1,8 @@
-// Regras puras do Leão Verde (sem Phaser): dano por elemento, escolha de habilidades e áreas. As falas
-// estão em lines.ts e o comportamento visual em LionController.ts. Ver docs/03-mundo.md e docs/06-decisoes.md.
+// Pure rules of the Green Lion (no Phaser): damage by element, choice of abilities and areas. The lines
+// live in lines.ts and the visual behavior in LionController.ts. See docs/03-mundo.md and docs/06-decisoes.md.
 //
-// O Leão Verde é o solvente universal da alquimia: dissolve tudo, até o ouro (o sol). Nos manuscritos ele
-// aparece devorando o sol. A terra (o sal) é imune; o ar (a quintessência) é a fraqueza.
+// The Green Lion is alchemy's universal solvent: it dissolves everything, even gold (the sun). In manuscripts it
+// appears devouring the sun. Earth (salt) is immune; air (the quintessence) is the weakness.
 import { ElementId } from '../../../../config';
 import { damageTo } from '../../damage';
 import { PROFILES } from '../../profiles';
@@ -25,11 +25,11 @@ export function lionCooldown(phase: BossPhase): number {
   return phase === 1 ? 3600 : 2500;
 }
 
-// Depois do Bote ele fica exposto: dano extra por um tempo (a hora de atacar).
+// After the Pounce it is exposed: extra damage for a while (the time to attack).
 export const LION_EXPOSED_MS = 2200;
 export const LION_EXPOSED_BONUS = 2;
 
-// Sorteia a próxima habilidade: nunca repete a anterior; o Rugido só existe na fase 2.
+// Rolls the next ability: never repeats the previous one; the Roar only exists in phase 2.
 export function pickLionSkill(
   phase: BossPhase, last: LionSkill | null, rng: () => number = random,
 ): LionSkill {
@@ -46,8 +46,8 @@ export function pickLionSkill(
   return pool[pool.length - 1][0];
 }
 
-// Dissolver: o ácido corre pela linha (ou, furioso, também pela coluna) da casa da jogadora, até a parede.
-// Qualquer poção da Roo sobre a linha se dissolve. Devolve as casas, sem repetir.
+// Dissolve: the acid runs along the row (or, furious, also the column) of the player's tile, up to the wall.
+// Any Roo potion on the line dissolves. Returns the tiles, without repeats.
 export function dissolveTiles(
   target: { x: number; y: number }, horizontal: boolean, both: boolean,
   isOpen: (x: number, y: number) => boolean,

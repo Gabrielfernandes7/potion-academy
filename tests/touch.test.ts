@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TouchInput } from '../src/input/touch';
 
 describe('TouchInput', () => {
-  it('direção: "acabou de apertar" é consumido uma vez; segurar continua', () => {
+  it('direction: "just pressed" is consumed once; holding continues', () => {
     const t = new TouchInput();
     t.press('left');
     expect(t.held.left).toBe(true);
@@ -13,7 +13,7 @@ describe('TouchInput', () => {
     expect(t.held.left).toBe(false);
   });
 
-  it('ações são pontuais e consumidas uma vez', () => {
+  it('actions are one-shot and consumed once', () => {
     const t = new TouchInput();
     t.press('bomb');
     expect(t.consumeAction('bomb')).toBe(true);
@@ -23,7 +23,7 @@ describe('TouchInput', () => {
     expect(t.consumeAction('pause')).toBe(false);
   });
 
-  it('atividade acorda a personagem e é consumida na consulta', () => {
+  it('activity wakes the character and is consumed on query', () => {
     const t = new TouchInput();
     expect(t.consumeActivity()).toBe(false);
     t.press('detonate');
@@ -40,17 +40,17 @@ describe('TouchInput', () => {
     expect(t.anyHeld).toBe(false);
   });
 
-  it('toque rápido (dedo sobe antes do frame) ainda vale um passo', () => {
+  it('a quick tap (finger lifts before the frame) still counts as a step', () => {
     const t = new TouchInput();
     t.press('right');
     t.release('right');
-    expect(t.held.right).toBe(true); // o jogo ainda lê o toque neste frame
+    expect(t.held.right).toBe(true); // the game still reads the touch this frame
     expect(t.consumeDir('right')).toBe(true);
     t.clearJust();
-    expect(t.held.right).toBe(false); // solta no fim do frame
+    expect(t.held.right).toBe(false); // releases at the end of the frame
   });
 
-  it('tocar de novo cancela a soltura adiada', () => {
+  it('touching again cancels the delayed release', () => {
     const t = new TouchInput();
     t.press('left');
     t.release('left');

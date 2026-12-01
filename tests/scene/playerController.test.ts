@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 
 describe('movimento', () => {
-  it('anda uma casa e chega no centro dela', () => {
+  it('walks one tile and arrives at its center', () => {
     ctl.tryMove(1, 0);
     expect(scene.player.moving).toBe(true);
     expect(scene.player.gridX).toBe(2);
@@ -28,7 +28,7 @@ describe('movimento', () => {
     expect(scene.checkWin).toHaveBeenCalled();
   });
 
-  it('casa bloqueada: não anda, só vira e fica parada', () => {
+  it('blocked tile: does not walk, only turns and stays still', () => {
     scene.isFree = () => false;
     ctl.tryMove(0, -1);
     expect(scene.player.moving).toBe(false);
@@ -37,23 +37,23 @@ describe('movimento', () => {
     expect(scene.playIdle).toHaveBeenCalled();
   });
 
-  it('não começa outro passo no meio de um passo', () => {
+  it('does not start another step in the middle of a step', () => {
     ctl.tryMove(1, 0);
     ctl.tryMove(1, 0);
     expect(scene.player.gridX).toBe(2);
   });
 
-  it('a pé em linha reta, o tempo que sobra vai para o passo seguinte', () => {
+  it('on foot in a straight line, the leftover time goes to the next step', () => {
     ctl.tryMove(1, 0);
     const d = ctl.moveDuration();
     ctl.advance(d + 20); // sobra 20 ms
     ctl.tryMove(1, 0);
-    ctl.advance(d - 20); // com a sobra, fecha o segundo passo
+    ctl.advance(d - 20); // with the leftover, completes the second step
     expect(scene.player.moving).toBe(false);
     expect(scene.player.gridX).toBe(3);
   });
 
-  it('parada sem passo novo, a sobra é descartada e a caminhada vira parada', () => {
+  it('standing still without a new step, the leftover is dropped and walking turns into standing', () => {
     ctl.tryMove(1, 0);
     ctl.advance(ctl.moveDuration() + 50);
     scene.playerSprite.anims.currentAnim = { key: 'roo_walk_side' };
@@ -63,7 +63,7 @@ describe('movimento', () => {
     expect(scene.playIdle).toHaveBeenCalled();
   });
 
-  it('velocidade e peso mudam o tempo da casa', () => {
+  it('speed and weight change the tile time', () => {
     const base = ctl.moveDuration();
     scene.player.speedUp = 2;
     expect(ctl.moveDuration()).toBeLessThan(base);
@@ -72,7 +72,7 @@ describe('movimento', () => {
     expect(ctl.moveDuration()).toBeCloseTo(base * 1.2, 6);
   });
 
-  it('steer: a última seta apertada manda; sem nada segurado, fica parada', () => {
+  it('steer: the last arrow pressed wins; with nothing held, stays still', () => {
     const none = { up: false, down: false, left: false, right: false };
     ctl.steer(none, none);
     expect(scene.player.moving).toBe(false);
@@ -80,7 +80,7 @@ describe('movimento', () => {
     expect(scene.player.gridX).toBe(2);
   });
 
-  it('tile() vem da posição do sprite, não da grade', () => {
+  it('tile() comes from the sprite position, not the grid', () => {
     scene.playerSprite.x = T * 3 + 5;
     scene.playerSprite.y = T * 2 + 1;
     expect(ctl.tile()).toEqual({ x: 3, y: 2 });
@@ -88,7 +88,7 @@ describe('movimento', () => {
 });
 
 describe('dano', () => {
-  it('contato tira um golpe neutro e dá invulnerabilidade', () => {
+  it('contact takes one neutral hit and grants invulnerability', () => {
     ctl.damage();
     expect(scene.player.hp).toBeLessThan(24);
     expect(scene.player.invulnerable).toBe(CONFIG.invulnTime);
@@ -96,7 +96,7 @@ describe('dano', () => {
     expect(scene.play).toHaveBeenCalledWith('hurt');
   });
 
-  it('invulnerável: não leva dano, a não ser que seja o tempo extra', () => {
+  it('invulnerable: takes no damage, unless it is the overtime', () => {
     scene.player.invulnerable = 500;
     ctl.damage();
     expect(scene.player.hp).toBe(24);
@@ -105,7 +105,7 @@ describe('dano', () => {
     expect(ctl.lastCause).toBe('overtime');
   });
 
-  it('o fogo machuca mais que a água', () => {
+  it('fire hurts more than water', () => {
     const fire = makeFakeScene();
     new PlayerController(fire as never).damage(false, 'fire');
     const water = makeFakeScene();
@@ -113,26 +113,26 @@ describe('dano', () => {
     expect(fire.player.hp).toBeLessThan(water.player.hp);
   });
 
-  it('a defesa da forma reduz o dano e mostra DEFENDIDO', () => {
+  it('the form defense reduces damage and shows DEFENDIDO', () => {
     scene.forms.reduceDamage = (d: number) => d / 2;
     ctl.damage();
     expect(scene.floats).toContain('DEFENDIDO');
   });
 
-  it('no duelo a Roo só assiste', () => {
+  it('in the duel Roo only watches', () => {
     scene.duel = {};
     ctl.damage();
     expect(scene.player.hp).toBe(24);
   });
 
-  it('vida zerada chama o fim de jogo e nunca fica negativa', () => {
+  it('zero life calls game over and never goes negative', () => {
     scene.player.hp = 1;
     ctl.damage(false, 'fire');
     expect(scene.player.hp).toBe(0);
     expect(scene.triggerGameOver).toHaveBeenCalled();
   });
 
-  it('explosão na casa da Roo acerta uma vez só', () => {
+  it('an explosion on Roo tile hits only once', () => {
     const t = ctl.tile();
     scene.bombSystem.explosions.push({ key: `${t.x},${t.y}`, element: 'fire' });
     ctl.checkHit();
@@ -143,13 +143,13 @@ describe('dano', () => {
     expect(scene.player.hp).toBe(hp);
   });
 
-  it('explosão em outra casa não acerta', () => {
+  it('an explosion on another tile does not hit', () => {
     scene.bombSystem.explosions.push({ key: '9,9', element: 'fire' });
     ctl.checkHit();
     expect(scene.player.hp).toBe(24);
   });
 
-  it('reset limpa a causa e a direção', () => {
+  it('reset clears the cause and the direction', () => {
     ctl.damage();
     ctl.reset();
     expect(ctl.lastCause).toBeNull();
@@ -157,8 +157,8 @@ describe('dano', () => {
   });
 });
 
-describe('pose de dano', () => {
-  it('levar dano pede a pose de encolher', () => {
+describe('damage pose', () => {
+  it('taking damage asks for the shrink pose', () => {
     ctl.damage(false, undefined);
     expect(scene.playPose).toHaveBeenCalledWith('hurt');
   });

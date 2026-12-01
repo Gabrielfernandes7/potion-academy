@@ -1,9 +1,8 @@
-// Roo de fogo (IDEIA, não entra no jogo): pinta brasas e chamas por cima das texturas prontas da Roo.
-// Versão: capa vermelho+branco, CHAPÉU DE FOGO (gradiente + ponta ondulada), PADRÃO DE CHAMAS na
-// barra do manto (estilo capa do Hokage) e MUITAS faíscas espalhadas pelo personagem.
-// Só a página sprites-ideas.html usa este módulo. As posições vêm das mesmas contas de roo.ts
-// (cx, cy, balanço do passo, varinha); as cores do corpo são detectadas pelos pixels da textura.
-// Sem Phaser: só canvas 2D.
+// Version: red+white cape, FIRE HAT (gradient + wavy tip), FLAME PATTERN on the
+// cloak's hem (Hokage cape style) and MANY sparks spread over the character.
+// The positions come from the same math as roo.ts
+// (cx, cy, step sway, wand); the body colors are detected from the texture's pixels.
+// No Phaser: canvas 2D only.
 
 export type FireDir = 'down' | 'up' | 'side';
 export type FireIntensity = 'low' | 'medium' | 'high';
@@ -11,15 +10,15 @@ export type CloakPalette = 'red-white' | 'red-yellow' | 'original';
 
 export interface FireOpts {
   dir: FireDir;
-  frame: number; // 0 a 3 (caminhada); dormindo usa 0 ou 1
+  frame: number; // 0 to 3 (walking); sleeping uses 0 or 1
   sleep?: boolean;
-  intensity?: FireIntensity; // padrão: 'high'
-  cloakPalette?: CloakPalette; // padrão: 'red-white'
-  // Fase do tremor da chama (0 a 7). Sem ela, usa o quadro do corpo (0 a 3).
+  intensity?: FireIntensity; // default: 'high'
+  cloakPalette?: CloakPalette; // default: 'red-white'
+  // Flame flicker phase (0 to 7). Without it, uses the body frame (0 to 3).
   tick?: number;
-  // Estágio da transformação (a Roo vai pegando o fogo aos poucos):
-  // 0 = original (capa roxa, sem fogo); 1 = capa vermelha em degradê; 2 = chapéu em chama, varinha e olhos;
-  // 3 = manto em chamas e orelhas; 4 = faíscas e brasas. Padrão: 4 (completa).
+  // Transformation stage (Roo catches the fire little by little):
+  // 0 = original (purple cape, no fire); 1 = red gradient cape; 2 = flaming hat, wand and eyes;
+  // 3 = flaming cloak and ears; 4 = sparks and embers. Default: 4 (complete).
   stage?: number;
 }
 
@@ -42,7 +41,7 @@ export const CLOAK = {
   yellowL: 0xffe680,
 } as const;
 
-// Degradê vermelho da capa, do topo (claro) à barra (escuro). Cada faixa é um degrau de pixel.
+// Red gradient of the cape, from the top (light) to the hem (dark). Each band is one pixel step.
 export const CLOAK_GRADIENT = [0xe53935, 0xc62828, 0xa31d1d, 0x8e1c1c, 0x6a1414] as const;
 
 export const FIRE_PALETTE: ReadonlyArray<{ name: string; hex: string }> = [
@@ -64,23 +63,23 @@ export const FIRE_PALETTE: ReadonlyArray<{ name: string; hex: string }> = [
 
 const TILE = 40;
 const HEAD_ROOM = 10;
-// oito fases: a chama oscila para um lado e para o outro sem repetir o padrão a cada quadro
+// eight phases: the flame swings to one side and the other without repeating the pattern every frame
 const WOBBLE = [0, -1, 0, 1, -1, 0, 1, 0];
 
 type Px = readonly [number, number, number, number];
 type Put = (x: number, y: number, c: number) => void;
 type PutIfEmpty = (x: number, y: number, c: number) => void;
 
-// ---------------------------------------------------------------- detectores de origem
-// Roxo da capa, inclusive as mesclas com alfa (contorno, brilho e sombra do manto). Antes, a regra
-// ignorava tons mais apagados, que ficavam roxos depois do recolor.
+// ---------------------------------------------------------------- source detectors
+// Purple of the cape, including the alpha blends (outline, highlight and shadow of the cloak). Before, the rule
+// ignored duller tones, which stayed purple after the recolor.
 const isPurple = (r: number, g: number, b: number): boolean => b > g + 8 && b >= r * 0.8;
 const isGold = (r: number, g: number, b: number): boolean => r > 190 && b < 120 && g / r > 0.7;
 const isFur = (r: number, g: number, b: number): boolean => r > 170 && g > 70 && g < 175 && b < 100;
 const isOutline = (r: number, g: number, b: number, a: number): boolean =>
   a > 128 && r < 60 && g < 50 && b < 50;
 
-// ---------------------------------------------------------------- detectores pós-recolor
+// ---------------------------------------------------------------- post-recolor detectors
 const pack = (c: number): number =>
   ((c >> 16) & 255) | (((c >> 8) & 255) << 8) | ((c & 255) << 16);
 
@@ -96,8 +95,8 @@ const isYellowDetail = (r: number, g: number, b: number): boolean =>
   YELLOW_SET.has(r | (g << 8) | (b << 16));
 
 // ---------------------------------------------------------------- recolor
-// Cor da capa numa altura: o degrau vem da posição vertical; a sombra original escurece um degrau e a
-// luz clareia um. Na fronteira entre degraus, xadrez (sem degradê suave, estilo pixel).
+// Cape color at a height: the step comes from the vertical position; the original shadow darkens one step and the
+// light brightens one. On the border between steps, a checkerboard (no smooth gradient, pixel style).
 function cloakShade(x: number, y: number, r: number, top: number, span: number): number {
   const last = CLOAK_GRADIENT.length - 1;
   const t = Math.min(1, Math.max(0, (y - top) / span)) * last;
@@ -116,7 +115,7 @@ function recolorCloak(
   palette: CloakPalette,
 ): void {
   if (palette === 'original') return;
-  // altura da capa (primeira e última linha com roxo), para distribuir o degradê
+  // cape height (first and last row with purple), to spread the gradient
   let top = h;
   let bottom = 0;
   for (let y = 0; y < h; y++) {
@@ -152,7 +151,7 @@ function recolorCloak(
   }
 }
 
-// ---------------------------------------------------------------- língua de chama
+// ---------------------------------------------------------------- flame tongue
 function flameTongue(
   put: Put,
   putEmpty: PutIfEmpty,
@@ -184,7 +183,7 @@ function flameTongue(
   }
 }
 
-// ---------------------------------------------------------------- transformação principal
+// ---------------------------------------------------------------- main transformation
 export function makeFireRoo(
   src: CanvasImageSource & { width: number; height: number },
   o: FireOpts,
@@ -204,8 +203,8 @@ export function makeFireRoo(
   if (lvl >= 1) recolorCloak(d, w, h, o.cloakPalette ?? 'red-white');
 
   const sleep = !!o.sleep;
-  const f = o.frame % 4; // quadro do corpo (andar e respirar): define o corpo e as âncoras
-  // ph: fase do tremor do fogo (0 a 7). Anda sozinha, mesmo parada, então a chama vibra sem mexer no corpo.
+  const f = o.frame % 4; // body frame (walking and breathing): defines the body and the anchors
+  // ph: fire flicker phase (0 to 7). It runs on its own, even standing still, so the flame vibrates without moving the body.
   const ph = o.tick ?? f;
   const intensity = o.intensity ?? 'high';
 
@@ -231,7 +230,7 @@ export function makeFireRoo(
     if (inside(x, y) && at(x, y)[3] < 40) put(x, y, c);
   };
 
-  // ------------------------------------------------ âncoras
+  // ------------------------------------------------ anchors
   const bob = sleep ? 0 : [0, 1.2, 0, -1.2][f];
   const cx = TILE / 2;
   const cy = TILE / 2 + 1 + bob + (sleep ? 1.5 : 0) + HEAD_ROOM;
@@ -251,7 +250,7 @@ export function makeFireRoo(
     wandY = cy - (sleep ? 3 : 11);
   }
 
-  // ------------------------------------------------ topo do chapéu
+  // ------------------------------------------------ hat top
   let tipY = -1;
   for (let y = 0; y < Math.floor(cy - 14) && tipY < 0; y++) {
     for (let x = 0; x < w; x++) {
@@ -263,7 +262,7 @@ export function makeFireRoo(
     }
   }
 
-  // ------------------------------------------------ linhas do chapéu (antes do repaint)
+  // ------------------------------------------------ hat rows (before the repaint)
   const hatBottom = Math.round(cy - 14);
   type HatRow = { y: number; xs: number[] };
   const hatRows: HatRow[] = [];
@@ -283,7 +282,7 @@ export function makeFireRoo(
     if (count > 0) hatCenterX = Math.round(sumX / count);
   }
 
-  // ------------------------------------------------ CHAPÉU VIRA CHAMA
+  // ------------------------------------------------ THE HAT BECOMES A FLAME
   const totalHatRows = hatRows.length;
   if (totalHatRows > 0 && !sleep && lvl >= 2) {
     for (let i = 0; i < totalHatRows; i++) {
@@ -304,7 +303,7 @@ export function makeFireRoo(
     }
   }
 
-  // ------------------------------------------------ ponta do chapéu (língua ondulada)
+  // ------------------------------------------------ hat tip (wavy tongue)
   let flameTipY = tipY;
   if (!sleep && tipY >= 0 && totalHatRows > 0 && lvl >= 2) {
     const wob = WOBBLE[ph];
@@ -319,7 +318,7 @@ export function makeFireRoo(
     flameTipY = tipY - 4;
   }
 
-  // ------------------------------------------------ chaminés laterais do chapéu
+  // ------------------------------------------------ side chimneys of the hat
   if (!sleep && totalHatRows > 3 && intensity !== 'low' && lvl >= 2) {
     const spots: Array<[number, number]> = [
       [Math.floor(totalHatRows * 0.15), 0],
@@ -340,7 +339,7 @@ export function makeFireRoo(
     }
   }
 
-  // ------------------------------------------------ aba do chapéu: brasa escura
+  // ------------------------------------------------ hat brim: dark ember
   if (lvl >= 2) for (let y = Math.floor(cy - 13.5); y <= Math.ceil(cy - 9.5); y++) {
     for (let x = hatX - 7; x <= hatX + 7; x++) {
       const [r, g, b, a] = at(x, y);
@@ -352,7 +351,7 @@ export function makeFireRoo(
     }
   }
 
-  // ------------------------------------------------ orelhas: borda em brasa
+  // ------------------------------------------------ ears: ember edge
   const ears = o.dir === 'side' ? [cx - 1] : [cx - 6.5, cx + 6.5];
   const earTop = Math.floor(cy - 16 - 14);
   const earBottom = Math.floor(cy - 17);
@@ -403,7 +402,7 @@ export function makeFireRoo(
     }
   }
 
-  // ------------------------------------------------ chamas no colo do manto
+  // ------------------------------------------------ flames at the cloak's collar
   let mantleTop = h;
   for (let y = Math.floor(cy - 6); y < h - 4; y++) {
     let found = false;
@@ -434,7 +433,7 @@ export function makeFireRoo(
     }
   }
 
-  // ------------------------------------------------ BARRA DO MANTO + PADRÃO DE CHAMAS (Hokage)
+  // ------------------------------------------------ CLOAK HEM + FLAME PATTERN (Hokage)
   const hem: Array<[number, number]> = [];
   for (let x = 0; x < w; x++) {
     for (let y = h - 3; y >= Math.floor(cy + 9); y--) {
@@ -447,16 +446,16 @@ export function makeFireRoo(
   }
 
   if (hem.length > 0 && lvl >= 3) {
-    // Base da barra (brasa)
+    // Hem base (ember)
     for (const [x, y] of hem) {
       put(x, y, sleep ? FIRE.ash : (x + ph) % 3 === 0 ? FIRE.mid : FIRE.dark);
     }
 
     if (!sleep) {
-      // Fileira de brasa escura (base das chamas)
+      // Row of dark ember (base of the flames)
       for (const [x, y] of hem) put(x, y - 1, FIRE.dark);
 
-      // PADRÃO DE CHAMAS no manto: 3-5 línguas alternando altura
+      // FLAME PATTERN on the cloak: 3-5 tongues alternating height
       const numFlames = intensity === 'high' ? 5 : intensity === 'medium' ? 4 : 3;
       const flameW = Math.max(3, Math.floor(hem.length / numFlames));
 
@@ -474,17 +473,17 @@ export function makeFireRoo(
         put(px + 1, py - 1, FIRE.dark);
         // Corpo
         put(px, py - 2, FIRE.light);
-        // Ponta (só nas altas e fora do low)
+        // Tip (only on the tall ones and outside low)
         if (tall) put(px + wob, py - 3, FIRE.white);
       }
 
-      // Chamas nas pontas laterais do manto
+      // Flames on the side tips of the cloak
       const [lx, ly] = hem[0];
       const [rx, ry] = hem[hem.length - 1];
       flameTongue(put, putIfEmpty, lx - 1, ly - 1, 3, (ph + 1) % 4, false);
       flameTongue(put, putIfEmpty, rx + 1, ry - 1, 3, (ph + 2) % 4, false);
 
-      // Faíscas abaixo da barra
+      // Sparks below the hem
       if (intensity === 'high') {
         for (let i = 0; i < hem.length; i += 3) {
           const [x, y] = hem[i];
@@ -495,11 +494,11 @@ export function makeFireRoo(
     }
   }
 
-  // ------------------------------------------------ varinha: chama 3x5 + faísca
+  // ------------------------------------------------ wand: 3x5 flame + spark
   const baseY = Math.round(wandY - 4);
   const wx = Math.round(wandX);
   if (lvl < 2) {
-    // sem varinha em chamas antes do estágio 2
+    // no flaming wand before stage 2
   } else if (sleep) {
     putIfEmpty(wx, baseY, FIRE.dark);
     if (ph === 0) putIfEmpty(wx, baseY - 1, FIRE.mid);
@@ -519,11 +518,11 @@ export function makeFireRoo(
     }
   }
 
-  // ------------------------------------------------ pés: brasas
+  // ------------------------------------------------ feet: embers
   const lx = cx - (o.dir === 'side' ? 8 : 11);
   const rx = cx + (o.dir === 'side' ? 9 : 11);
   if (lvl < 3) {
-    // sem brasas nos pés antes do estágio 3
+    // no embers at the feet before stage 3
   } else if (sleep) {
     putIfEmpty(lx, 49, FIRE.dark);
     putIfEmpty(rx, 48, FIRE.dark);
@@ -536,11 +535,11 @@ export function makeFireRoo(
     putIfEmpty(rx + 1, 48, FIRE.ash);
   }
 
-  // ------------------------------------------------ MUITAS FAÍSCAS ESPALHADAS
+  // ------------------------------------------------ MANY SCATTERED SPARKS
   if (!sleep && intensity !== 'low' && lvl >= 4) {
     const sparkColors = [FIRE.white, FIRE.light, FIRE.mid, FIRE.dark];
 
-    // --- Chapéu: 5 faíscas subindo ---
+    // --- Hat: 5 rising sparks ---
     const hatSparks: Array<[number, number]> = [
       [-10, 0], [8, 0], [-5, -1], [4, -1], [0, 2],
       [-13, -3], [12, -4], [-7, -6], [7, -7], [0, -9],
@@ -554,7 +553,7 @@ export function makeFireRoo(
       putIfEmpty(spx, spy, sparkColors[phase]);
     }
 
-    // --- Varinha: 5 faíscas caindo do wand ---
+    // --- Wand: 5 sparks falling from the wand ---
     for (let i = 0; i < 5; i++) {
       const phase = (ph + i + 1) % 4;
       const spx = Math.round(wandX + 2 + i - (ph % 2)) + WOBBLE[(ph + i) % 4];
@@ -563,7 +562,7 @@ export function makeFireRoo(
       putIfEmpty(spx, spy, sparkColors[phase]);
     }
 
-    // --- Pés: 5 faíscas subindo ---
+    // --- Feet: 5 rising sparks ---
     for (let i = 0; i < 5; i++) {
       const phase = (ph + i + 2) % 4;
       const offX = [-9, 9, 0, -14, 14][i];
@@ -573,7 +572,7 @@ export function makeFireRoo(
       putIfEmpty(spx, spy, sparkColors[phase]);
     }
 
-    // --- Lados do manto: 2 faíscas (só high) ---
+    // --- Sides of the cloak: 2 sparks (high only) ---
     if (intensity === 'high' && mantleTop < h) {
       let mL = -1;
       let mR = -1;
@@ -588,7 +587,7 @@ export function makeFireRoo(
       }
     }
 
-    // --- Rastro de brasas ao andar de lado ---
+    // --- Trail of embers when walking sideways ---
     if (o.dir === 'side' && ph > 0 && ph < 3) {
       const trailX = cx - 14 - ph * 2;
       putIfEmpty(trailX, 43 + (ph % 2), FIRE.mid);

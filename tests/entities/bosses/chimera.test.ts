@@ -8,8 +8,8 @@ import { hitsToKill } from '../../../src/game/entities/damage';
 
 const open = (x: number, y: number): boolean => x >= 1 && x <= 13 && y >= 1 && y <= 11;
 
-describe('Quimera: dano por elemento', () => {
-  it('a terra é a fraqueza, a água escorre (imune) e fogo e ar machucam normal', () => {
+describe('Chimera: damage by element', () => {
+  it('earth is the weakness, water runs off (immune) and fire and air hurt normally', () => {
     expect(PROFILES.chimera.weak).toEqual(['earth']);
     expect(PROFILES.chimera.immune).toEqual(['water']);
     expect(CHIMERA_DAMAGE.water).toBe(0);
@@ -17,55 +17,55 @@ describe('Quimera: dano por elemento', () => {
     expect(CHIMERA_DAMAGE.fire).toBe(CHIMERA_DAMAGE.air);
     expect(CHIMERA_DAMAGE.fire).toBeGreaterThanOrEqual(1);
   });
-  it('o fogo (poção inicial) a vence em poucos golpes; a água nunca', () => {
+  it('fire (the starting potion) beats it in a few hits; water never does', () => {
     expect(hitsToKill(PROFILES.chimera, 'water')).toBe(Infinity);
     expect(hitsToKill(PROFILES.chimera, 'fire')).toBeLessThanOrEqual(8);
     expect(hitsToKill(PROFILES.chimera, 'earth')).toBeLessThan(hitsToKill(PROFILES.chimera, 'fire'));
     expect(CHIMERA_HP).toBe(PROFILES.chimera.maxHp);
   });
-  it('não tem o fogo como fraqueza (os outros chefes têm)', () => {
+  it('fire is not its weakness (the other bosses have it)', () => {
     expect(PROFILES.chimera.weak).not.toContain('fire');
   });
 });
 
-describe('Quimera: escolha de habilidade', () => {
+describe('Chimera: ability choice', () => {
   it('nunca repete a anterior', () => {
     for (let i = 0; i < 80; i++) expect(pickChimeraSkill(2, 'spit', () => i / 80)).not.toBe('spit');
   });
-  it('a Onda só existe na fase 2', () => {
+  it('the Wave only exists in phase 2', () => {
     for (let i = 0; i < 60; i++) expect(pickChimeraSkill(1, null, () => i / 60)).not.toBe('wave');
     const seen = new Set(Array.from({ length: 80 }, (_, i) => pickChimeraSkill(2, null, () => i / 80)));
     expect(seen.has('wave')).toBe(true);
   });
-  it('a fase 2 age mais rápido, mas sempre depois do aviso de 1,2 s', () => {
+  it('phase 2 acts faster, but always after the 1.2 s warning', () => {
     expect(chimeraCooldown(2)).toBeLessThan(chimeraCooldown(1));
     expect(chimeraCooldown(2)).toBeGreaterThan(1200);
   });
 });
 
 describe('Quimera: Cuspe', () => {
-  it('em linha reta passa pela jogadora e segue até a parede', () => {
+  it('in a straight line it passes through the player and continues to the wall', () => {
     const t = spitTiles({ x: 12, y: 5 }, { x: 8, y: 5 }, open);
     expect(t.map(p => p.x)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
     expect(t.every(p => p.y === 5)).toBe(true);
   });
-  it('na diagonal também cobre a casa da jogadora', () => {
+  it('diagonally it also covers the player tile', () => {
     const t = spitTiles({ x: 10, y: 10 }, { x: 7, y: 7 }, open);
     expect(t).toContainEqual({ x: 7, y: 7 });
     expect(t).not.toContainEqual({ x: 10, y: 10 });
   });
-  it('para em obstáculos e não tem casas repetidas', () => {
+  it('stops at obstacles and has no repeated tiles', () => {
     const t = spitTiles({ x: 12, y: 5 }, { x: 8, y: 5 }, (x, y) => open(x, y) && x !== 6);
     expect(Math.min(...t.map(p => p.x))).toBe(7);
     expect(new Set(t.map(p => `${p.x},${p.y}`)).size).toBe(t.length);
   });
-  it('sem direção (mesma casa) não cospe', () => {
+  it('with no direction (same tile) it does not spit', () => {
     expect(spitTiles({ x: 5, y: 5 }, { x: 5, y: 5 }, open)).toEqual([]);
   });
 });
 
 describe('Quimera: Escorrer', () => {
-  it('ressurge perto da jogadora, nunca na casa dela', () => {
+  it('resurfaces near the player, never on the player tile', () => {
     for (let i = 0; i < 50; i++) {
       const d = slideDestination({ x: 7, y: 6 }, open, () => i / 50)!;
       const dist = Math.abs(d.x - 7) + Math.abs(d.y - 6);
@@ -73,26 +73,26 @@ describe('Quimera: Escorrer', () => {
       expect(dist).toBeLessThanOrEqual(4);
     }
   });
-  it('sem casa livre, devolve null', () => {
+  it('with no free tile, returns null', () => {
     expect(slideDestination({ x: 7, y: 6 }, () => false)).toBeNull();
   });
 });
 
 describe('Quimera: Onda', () => {
-  it('as faixas cobrem o campo todo, menos a linha seca', () => {
+  it('the bands cover the whole field, except the dry row', () => {
     const bands = waveBands(15, 13, true, 4, open);
     const all = bands.flat();
     expect(all.some(t => t.y === 4)).toBe(false);
     expect(new Set(all.map(t => t.x))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]));
     expect(bands.length).toBe(7);
   });
-  it('varre a partir da esquerda ou da direita, duas colunas por vez', () => {
+  it('sweeps from the left or the right, two columns at a time', () => {
     const l = waveBands(15, 13, true, 4, open);
     expect(Math.max(...l[0].map(t => t.x))).toBe(2);
     const r = waveBands(15, 13, false, 4, open);
     expect(Math.min(...r[0].map(t => t.x))).toBe(12);
   });
-  it('a linha seca nunca é a da jogadora e tem casa livre ao alcance de 4 passos', () => {
+  it('the dry row is never the player row and has a free tile within 4 steps', () => {
     for (let py = 1; py <= 11; py++) {
       const gap = waveGapRow({ x: 7, y: py }, 13, open, () => 0.3);
       expect(gap).toBeGreaterThanOrEqual(1);
@@ -103,11 +103,11 @@ describe('Quimera: Onda', () => {
       expect(inGap.length).toBeGreaterThan(0);
     }
   });
-  it('escolhe a linha mais próxima de quem está livre', () => {
+  it('picks the row closest to the free player', () => {
     expect(waveGapRow({ x: 7, y: 6 }, 13, open, () => 0)).toBe(5);
     expect(waveGapRow({ x: 7, y: 1 }, 13, open)).toBe(2);
   });
-  it('caixotes no caminho: só conta o que a jogadora alcança; cercada, a linha dela fica seca', () => {
+  it('crates in the way: only what the player reaches counts; boxed in, the player row stays dry', () => {
     const walled = (x: number, y: number): boolean => open(x, y) && y === 6;
     expect(waveGapRow({ x: 7, y: 6 }, 13, walled)).toBe(6);
     const corridor = (x: number, y: number): boolean => open(x, y) && (y === 6 || x === 7);
@@ -127,8 +127,8 @@ describe('Quimera: alcance', () => {
   });
 });
 
-describe('falas da Quimera', () => {
-  it('toda fala é curta e o sorteio nunca estoura', () => {
+describe('Chimera lines', () => {
+  it('every line is short and the roll never overflows', () => {
     for (const [kind, list] of Object.entries(CHIMERA_LINES)) {
       expect(list.length, kind).toBeGreaterThan(0);
       for (const line of list) expect(line.length, line).toBeLessThanOrEqual(28);

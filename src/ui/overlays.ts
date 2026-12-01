@@ -1,4 +1,4 @@
-// Overlays de tela cheia em DOM: pausa e game over .
+// Full-screen DOM overlays: pause and game over.
 import { byId, setShown } from './dom';
 
 export interface GameOverData {
@@ -9,9 +9,9 @@ export interface GameOverData {
   blocksDestroyed: number;
   timeLeft: number;
   stage: number;
-  cause?: string; // derrota: o que levou a Roo ao chão (ex.: "uma explosão de fogo")
-  tip?: string; // e como evitar
-  arenaBoss?: string; // luta de treino na Arena: o nome do chefe (muda o título e os números)
+  cause?: string; // defeat: what brought Roo down (e.g. "uma explosão de fogo")
+  tip?: string; // and how to avoid it
+  arenaBoss?: string; // Arena training fight: the boss's name (changes the title and the numbers)
 }
 
 export function setPauseVisible(visible: boolean): void {
@@ -22,7 +22,7 @@ function tile(label: string, value: string): string {
   return `<div class="result-tile"><span class="label">${label}</span><b class="value">${value}</b></div>`;
 }
 
-// Frases de ambiente sob o título do fim de jogo: um pouco de calor, de qualquer jeito (puro: o sorteio vem de fora).
+// Ambient lines under the game over title: a bit of warmth, either way (pure: the roll comes from outside).
 export const FLAVOR_LOSE: readonly string[] = [
   'O fogo se apagou, mas a brasa ainda guarda calor.',
   'Toda fórmula pede paciência. Respire e tente outra vez.',
@@ -76,7 +76,7 @@ export function hideGameOver(): void {
 }
 
 export interface DuelResultData {
-  winner: string | null; // nome do vencedor; null = empate
+  winner: string | null; // winner's name; null = draw
   reason: 'ko' | 'time' | 'draw';
   a: { name: string; hp: number; maxHp: number };
   b: { name: string; hp: number; maxHp: number };
@@ -89,7 +89,7 @@ const DUEL_REASON: Record<DuelResultData['reason'], string> = {
   draw: 'VIDA IGUAL',
 };
 
-/** O resultado de um duelo de chefes na Arena (usa a mesma janela do fim de jogo). */
+/** The result of an Arena boss duel (uses the same window as game over). */
 export function showDuelResult(d: DuelResultData): void {
   const title = byId('go-title');
   title.textContent = d.winner ? `${d.winner.toUpperCase()} VENCEU` : 'EMPATE';

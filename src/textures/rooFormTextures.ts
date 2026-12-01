@@ -1,7 +1,7 @@
-// Texturas das transformações da Roo para o jogo: um conjunto por forma (fogo, água, terra, ar), estágio (1 a 4), direção,
-// quadro do corpo (0 a 3) e fase do tremor (0 a 7), geradas a partir dos quadros normais da Roo (depois do
-// contorno). Chave: `roo_<forma>_<estágio>_<direção>_<quadro>_<tremor>`. O estágio 0 é a Roo normal, sem textura aqui.
-// A lógica dos estágios está em game/forms/. Para uma forma nova, acrescente o gerador em FORM_PAINTERS.
+// Roo transformation textures for the game: one set per form (fire, water, earth, air), stage (1 to 4), direction,
+// body frame (0 to 3) and flicker phase (0 to 7), generated from Roo's normal frames (after the
+// outline). Key: `roo_<form>_<stage>_<direction>_<frame>_<flicker>`. Stage 0 is normal Roo, with no texture here.
+// The stage logic lives in game/forms/. For a new form, add the generator to FORM_PAINTERS.
 import Phaser from 'phaser';
 import type { FormId } from '../game/forms/types';
 import { makeFireRoo, type FireDir } from './rooFire';
@@ -10,13 +10,13 @@ import { makeEarthRoo } from './rooEarth';
 import { makeAirRoo } from './rooAir';
 
 export const FORM_DIRS: readonly FireDir[] = ['down', 'up', 'side'];
-export const FORM_TREMOR_STEPS = 8; // fases do tremor
+export const FORM_TREMOR_STEPS = 8; // flicker phases
 export const FORM_TREMOR_MS = 90; // tempo entre fases
 
 type Src = CanvasImageSource & { width: number; height: number };
 interface Paint { dir: FireDir; frame: number; tick: number; stage: number }
 
-// Como pintar cada forma por cima da Roo normal.
+// How to paint each form over the normal Roo.
 const FORM_PAINTERS: Record<FormId, (src: Src, p: Paint) => HTMLCanvasElement> = {
   fire: (src, p) => makeFireRoo(src, { ...p, intensity: 'high' }),
   water: (src, p) => makeWaterRoo(src, p),
@@ -30,7 +30,7 @@ export function formTextureKey(form: FormId, stage: number, dir: string, frame: 
 
 export interface FormTextureOptions { forms?: FormId[]; stages?: number[]; dirs?: FireDir[]; frames?: number[] }
 
-/** Gera as texturas das formas: por padrão todas (4 formas x 4 estágios x 3 direções x 4 quadros x 8 fases). */
+/** Generates the form textures: by default all of them (4 forms x 4 stages x 3 directions x 4 frames x 8 phases). */
 export function addRooFormTextures(scene: Phaser.Scene, o: FormTextureOptions = {}): void {
   const forms = o.forms ?? (Object.keys(FORM_PAINTERS) as FormId[]);
   const stages = o.stages ?? [1, 2, 3, 4];

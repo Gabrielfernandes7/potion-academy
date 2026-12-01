@@ -1,0 +1,282 @@
+/*
+   The Alchemist's Manuscript (manuscript.html). Does not use main.css: it is a read-only page, in the style of an
+   illuminated alchemical codex: leather cover with a brass line and stitching on the spine, aged parchment,
+   sections in a double ink rule (no rounded boxes), titles in red rubric, an illuminated drop
+   cap, leather ribbons as bookmarks and the IM Fell English type (an old printing face). The attribute icons are our own SVG
+   (ui/elementIcons.ts), with the ink stroke made shaky by the #rough filter.
+*/
+:root {
+  --desk-0: #140d07;
+  --desk-1: #2a1b0f;
+  --leather: #4a2f1a;
+  --paper: #f2e8cc;
+  --paper-2: #e9d9b0;
+  --paper-3: #f8f0da;
+  --ink: #3a2814;
+  --ink-soft: #6b5232;
+  --ink-faint: #8a7350;
+  --gold: #9a6416;
+  --gold-bright: #f0c674;
+  --seal: #7a2f22;
+  --wash-red: #c0392b;
+
+  --g-heroi: #c9812a;
+  --g-aliado: #4d8a7a;
+  --g-inimigo: #6f8a3f;
+  --g-chefe: #8c3b52;
+
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-body: 'IM Fell English', Georgia, 'Times New Roman', serif;
+  --leather-hi: #6a4326;
+  --brass: #8a6a2a;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--desk-0); }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px; /* IM Fell is small: a bit bigger so it reads well on phones */
+  line-height: 1.45;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(255, 190, 110, 0.10), transparent 60%),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.10) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, var(--desk-1), var(--desk-0));
+}
+
+.desk { max-width: 1080px; margin: 0 auto; padding: 18px 16px 36px; }
+
+/* ---------- topo ---------- */
+.top { text-align: center; margin-bottom: 14px; position: relative; }
+.top h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+  margin: 0;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+.top .sub { margin: 4px 0 0; color: #cdb98c; font-size: 0.92rem; }
+.back {
+  position: absolute; left: 0; top: 2px;
+  color: #f1e6c9; text-decoration: none; font-weight: 700; font-size: 0.85rem;
+  background: rgba(58, 40, 20, 0.85); border: 1px solid var(--gold); border-radius: 6px; padding: 6px 12px;
+}
+.back:hover { color: var(--gold-bright); }
+.back:focus-visible, .tab:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+
+/* ---------- the manuscript: tabs + page ---------- */
+.manuscript { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 0; align-items: start; }
+
+.tabs { display: flex; flex-direction: column; gap: 6px; padding-top: 26px; position: relative; z-index: 2; }
+.tab {
+  --tab: var(--g-heroi);
+  font-family: var(--font-display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.06em; text-align: left; cursor: pointer;
+  color: #f6ecd0;
+  /* leather ribbon with a V tip and stitch dots: each group has its own tone, but always tanned */
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tab) 62%, #1a0e06), color-mix(in srgb, var(--tab) 36%, #120a04));
+  border: 0; border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%);
+  outline: 1px dashed rgba(240, 198, 116, 0.38); outline-offset: -4px;
+  padding: 10px 12px 10px 20px; margin-right: -8px;
+  transition: transform 0.12s ease;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tab.group-aliado { --tab: var(--g-aliado); }
+.tab.group-inimigo { --tab: var(--g-inimigo); }
+.tab.group-chefe { --tab: var(--g-chefe); }
+.tab:hover { transform: translateX(-4px); }
+.tab.on {
+  transform: translateX(-10px);
+  color: var(--ink);
+  background: linear-gradient(90deg, var(--tab) 0 6px, var(--paper) 6px);
+  outline-color: rgba(58, 40, 20, 0.35);
+}
+
+/* Parchment: smooth cream with age spots, fibers and grain, and the spine's shadow. No ruling. */
+.page {
+  position: relative;
+  background:
+    radial-gradient(ellipse 120px 90px at 82% 12%, rgba(150, 100, 40, 0.10), transparent 70%),
+    radial-gradient(ellipse 160px 110px at 12% 78%, rgba(150, 100, 40, 0.09), transparent 70%),
+    radial-gradient(ellipse 70px 50px at 60% 55%, rgba(150, 100, 40, 0.06), transparent 70%),
+    radial-gradient(ellipse at 50% 45%, transparent 60%, rgba(120, 80, 30, 0.13) 100%),
+    var(--grain-fine, none),
+    var(--grain-wash, none),
+    linear-gradient(180deg, var(--paper-3), var(--paper) 40%, var(--paper-2));
+  border: 9px solid var(--leather);
+  border-radius: 6px 14px 14px 6px;
+  box-shadow: 0 0 0 2px #0e0803, 0 0 0 4px var(--brass), 0 14px 36px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(110, 70, 20, 0.2);
+  padding: 24px 28px 28px 52px;
+  min-height: 560px;
+}
+.page::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 40px;
+  background: linear-gradient(90deg, rgba(70, 40, 12, 0.38), rgba(70, 40, 12, 0.12) 55%, transparent);
+  pointer-events: none;
+}
+/* the spine's stitching */
+.page::after {
+  content: '';
+  position: absolute; left: 22px; top: 14px; bottom: 14px;
+  border-left: 2px dashed rgba(90, 55, 20, 0.5);
+  pointer-events: none;
+}
+
+/* ---------- folha ---------- */
+.leaf { animation: turn 0.28s ease-out; }
+@keyframes turn { from { opacity: 0; transform: translateX(14px) rotate(0.4deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .leaf { animation: none; } }
+
+.leaf-top { display: flex; align-items: center; gap: 16px; padding-bottom: 10px; border-bottom: 2px double var(--ink-soft); margin-bottom: 16px; }
+.leaf-top h2 { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0; color: var(--ink); letter-spacing: 0.04em; }
+.leaf-top .group { margin: 0; font-size: 0.74rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.leaf-top .title { margin: 0; font-style: italic; color: var(--ink-soft); }
+
+/* the attribute icon, in an ink medallion */
+.seal {
+  flex: none; width: 74px; height: 74px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 40% 35%, var(--paper-3), var(--paper-2));
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.25), inset 0 0 0 5px var(--ink-faint), 0 2px 0 rgba(58, 40, 20, 0.25);
+}
+.seal.empty { font-family: var(--font-display); font-size: 1.8rem; color: var(--ink-soft); }
+
+/* right side of the leaf: folio, the section's drawing and its name, as in a codex */
+.leaf-side { margin-left: auto; display: grid; justify-items: end; gap: 0; text-align: right; flex: none; }
+.folio { font-style: italic; font-size: 0.9rem; letter-spacing: 0.06em; color: #7d5b3a; opacity: 0.85; }
+.section { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); font-weight: 700; }
+.ornament-box { line-height: 0; }
+.ornament { display: block; overflow: visible; }
+
+/* Voynichese caption, next to the portrait */
+.eva { margin: 12px auto 0; max-width: 214px; text-align: left; }
+.eva p { margin: 0 0 2px; font-style: italic; font-size: 0.92rem; letter-spacing: 0.07em; color: var(--ink-soft); }
+.eva small { display: block; margin-top: 4px; font-size: 0.7rem; letter-spacing: 0.04em; color: var(--ink-faint); }
+.star { display: inline-block; vertical-align: -2px; margin-right: 6px; overflow: visible; }
+
+.ico { display: inline-grid; place-items: center; line-height: 0; }
+.el-icon { display: block; overflow: visible; }
+
+.leaf-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
+
+/* portrait in a medallion with a painted ground, like in manuscript illustrations */
+.portrait { margin: 0; text-align: center; }
+.medallion {
+  width: 236px; height: 262px; margin: 0 auto;
+  display: grid; place-items: center;
+  border: 3px solid var(--ink); border-radius: 118px 118px 12px 12px;
+  background:
+    radial-gradient(ellipse 120px 26px at 50% 94%, rgba(106, 140, 70, 0.75) 0 70%, rgba(106, 140, 70, 0) 72%),
+    radial-gradient(ellipse 150px 36px at 50% 100%, rgba(150, 120, 70, 0.55) 0 70%, transparent 72%),
+    radial-gradient(ellipse at 50% 35%, #f6ecd2, #e2cf9a 80%);
+  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.3), inset 0 0 0 7px var(--ink-soft), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.sprite { image-rendering: pixelated; image-rendering: crisp-edges; max-width: 100%; max-height: calc(100% - 18px); width: auto; height: auto; /* the sprite never goes past the medallion (the "Visto em" caption used to sit under it) */ }
+.sprite.closed { filter: brightness(0) opacity(0.4); }
+/* the ink filter (feDisplacementMap) is expensive on phones: only the attribute medallion keeps it; the small icons stay clean */
+.cell .el-icon, .chip .el-icon, .attribute .el-icon { filter: none !important; }
+.portrait figcaption { margin-top: 10px; font-size: 0.85rem; font-style: italic; color: var(--ink-soft); }
+
+/* sections separated by a double ink rule, as in a codex (they used to be rounded boxes, with an app look) */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 22px; }
+.card {
+  border-top: 3px double var(--ink-soft);
+  padding: 8px 2px 12px;
+}
+.card.wide { grid-column: 1 / -1; }
+.card h3, .abilities > h3, .note h3 {
+  font-family: var(--font-display); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
+  margin: 0 0 8px; color: var(--seal); /* rubric: the titles in red, as in manuscripts */
+}
+
+.attribute { display: flex; align-items: center; gap: 10px; }
+.attribute b { display: block; font-size: 0.95rem; }
+.attribute em { font-size: 0.88rem; color: var(--ink-soft); }
+
+.bar { height: 12px; border: 1.5px solid var(--ink); border-radius: 0; background: #3a1a14; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #d9534a, #a32018); transition: width 0.7s ease-out; }
+.value { margin: 6px 0 0; font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.04em; } /* numbers in Cinzel: IM Fell's are old-style and the 1 looks like an I */
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--ink-soft); border-radius: 2px;
+  padding: 1px 10px 1px 4px; font-size: 0.9rem; color: var(--ink);
+}
+.none { font-style: italic; color: var(--ink-soft); font-size: 0.9rem; }
+
+.table { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cell {
+  display: grid; justify-items: center; gap: 0; padding: 6px 4px;
+  border-left: 1px dotted var(--ink-faint); border-radius: 0;
+}
+.cell:first-child { border-left: 0; }
+.cell span { font-size: 0.78rem; letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase; }
+.cell small { font-size: 0.7rem; font-style: italic; color: var(--ink-faint); margin-top: -2px; }
+.cell em { font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+.cell.plus { background: rgba(192, 57, 43, 0.1); }
+.cell.plus em { color: var(--seal); }
+.cell.minus { background: rgba(80, 130, 180, 0.1); }
+.cell.minus em { color: #2d5a7a; }
+
+/* habilidades e nota */
+.abilities { margin-top: 20px; }
+.abilities .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px 22px; }
+.card.ability h4 { margin: 0 0 2px; font-family: var(--font-display); font-size: 0.92rem; color: var(--ink); }
+.card.ability p { margin: 0; font-size: 1rem; color: var(--ink); }
+
+/* margin note, in ink, with a red rule */
+.note {
+  margin: 22px 0 0; padding: 10px 6px 4px;
+  border-top: 3px double var(--ink-soft);
+}
+.note p { margin: 0; font-style: italic; font-size: 1.08rem; overflow: hidden; }
+/* illuminated drop cap: the first letter of the note, in a rubric square with a gold rule */
+.note p::first-letter {
+  float: left; margin: 2px 8px 0 0; padding: 2px 8px 0;
+  font-family: var(--font-display); font-style: normal; font-weight: 700; font-size: 2.7em; line-height: 1.05;
+  color: var(--paper-3); background: var(--seal);
+  border: 2px solid var(--gold); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.28);
+}
+
+.blank { grid-column: 1 / -1; font-style: italic; color: var(--ink-soft); margin: 0; padding: 14px; border: 1px dashed var(--ink-faint); }
+.locked .leaf-top h2 { color: var(--ink-faint); }
+
+.tip { text-align: center; color: #cdb98c; font-size: 0.85rem; margin: 14px 0 0; }
+kbd { background: rgba(240, 198, 116, 0.15); border: 1px solid rgba(240, 198, 116, 0.4); border-radius: 4px; padding: 0 5px; color: #f1e6c9; }
+
+/* ---------- narrow screens: tabs in a row, full page ---------- */
+@media (max-width: 820px) {
+  .manuscript { grid-template-columns: minmax(0, 1fr); }
+  /* the ribbons become a row that scrolls sideways; the fade at the end signals there is more */
+  .tabs { flex-direction: row; overflow-x: auto; padding: 0 0 6px; gap: 4px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 50%); margin: 0; flex: none; }
+  .tab.on { transform: none; background: linear-gradient(180deg, var(--paper), var(--paper) calc(100% - 4px), var(--tab) 0); }
+  .tab:hover { transform: none; }
+  .page { padding: 18px 16px 22px 34px; border-radius: 0 0 14px 14px; }
+  .page::before { width: 26px; }
+  .page::after { left: 16px; }
+  .leaf-body { grid-template-columns: minmax(0, 1fr); }
+  .tabs { min-width: 0; }
+  .leaf-top { flex-wrap: wrap; }
+  .leaf-side { margin-left: 0; width: 100%; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: start; }
+  .medallion { width: 200px; height: 224px; }
+  .back { position: static; display: inline-block; margin-bottom: 8px; }
+  .ornament { width: 60px; height: 60px; }
+}
+@media (max-width: 520px) {
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  /* the damage table in a single row (it was 2 x 2): the leaf becomes much shorter to scroll */
+  .table { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .cell small { display: none; }
+  .cell .el-icon { width: 30px; height: 30px; }
+  .cell span { font-size: 0.66rem; letter-spacing: 0.02em; }
+}

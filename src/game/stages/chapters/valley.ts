@@ -1,9 +1,9 @@
-// Capítulo 1, o Vale: do Caldeirão à charneca. Três fases (a terceira tem névoa) e, na quarta, o chefe Quimera.
-// Para uma fase nova: acrescente um objeto em `stages` (a numeração segue a ordem dos capítulos em index.ts).
+// Chapter 1, the Valley: from the Cauldron to the moor. Three stages (the third has fog) and, in the fourth, the Chimera boss.
+// For a new stage: add an object to `stages` (the numbering follows the order of the chapters in index.ts).
 import { CHEST_COMMON, CHEST_RICH } from '../chests';
 import type { ChapterSpec } from '../types';
 
-export const VALE: ChapterSpec = {
+export const VALLEY: ChapterSpec = {
   id: 'vale',
   name: 'O VALE',
   place: 'Vale das Fórmulas',
@@ -13,7 +13,7 @@ export const VALE: ChapterSpec = {
       kind: 'lab', name: 'O CHAMADO', place: 'Laboratório do Caldeirão',
       story: 'O laboratório do mestre agora é de Belladona, e as gemas que fixam as transformações estão trancadas nos caixotes. Foi aqui que o mestre me ensinou a medir o fogo, antes de partir sem dizer para onde. Lá fora, o vale passa fome, e eu como da mesma sopa que todos. Frei Anselmo sabe quem eu sou: só me conta se eu for ouvir.',
       chest: CHEST_COMMON, time: 100000, blockChance: 0.7, door: true, theme: 'stone', block: 'wood', track: 'alambique',
-      // a salamandra do Caldeirão é amiga: aquece a Roo uma vez, se ela chegar perto
+      // the Cauldron salamander is friendly: it warms Roo once, if Roo comes close
       enemies: [{ kind: 'frog', start: 2, max: 5, every: 8 }, { kind: 'salamander', start: 1, max: 1 }],
     },
     {

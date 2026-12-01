@@ -16,7 +16,7 @@ Cada tipo de coisa que se multiplica tem **uma lista única**, escrita como `Rec
 | **Capítulos ainda selados** | `game/stages/upcoming.ts` | mapa do vale (sem acesso) |
 | **Blocos** | `game/stages/blockStyles.ts` + `textures/blocks.ts` | um estilo por fase |
 | **Poções** | `config.ts` (`BOMB_TYPES`) | HUD, explosão, aprendizado (`learning.ts`) |
-| **Páginas do Manuscrito** | `game/manuscrito.ts` | tabs e cartas |
+| **Páginas do Manuscrito** | `game/manuscript.ts` | tabs e cartas |
 | **Textos da história** | `game/story.ts` e o `story` de cada fase | cartões, passagens, final |
 
 O que **não** é dado (e quase não muda): `MainScene` (o laço da partida), `BombSystem`, `EnemySystem`, `PickupSystem`, `RooFormSystem` (as formas), `StoryDirector` (cartão de fase, passagens, despedida), `launcher`, as telas em DOM (`ui/`).
@@ -30,7 +30,7 @@ O que **não** é dado (e quase não muda): `MainScene` (o laço da partida), `B
 4. `textures/<id>.ts`: `draw<Id>Textures(g, tile)` com `<prefixo>_idle_0/1`, `_cast`, `_hurt`, `_talk_0/1`, `_defeat`.
 5. `bosses/defs.ts`: **uma entrada** (perfil, sprite, onde nasce, o que acontece ao vencer, despedida, cartão da Arena).
 6. `bosses/registry.ts`: **uma linha** na fábrica.
-7. `game/manuscrito.ts`: a página (com `arenaId`); texto à vontade.
+7. `game/manuscript.ts`: a página (com `arenaId`); texto à vontade.
 8. Se for entrar na campanha: uma fase `kind: 'boss'` com `boss: '<id>'` e a despedida em `story.ts`.
 
 Não é preciso mexer em: `MainScene`, `textures/index.ts`, `arena.ts`, `sprites.ts`. O teste `tests/contracts/bosses.test.ts` confere o resto.
@@ -42,17 +42,17 @@ Não é preciso mexer em: `MainScene`, `textures/index.ts`, `arena.ts`, `sprites
 4. `game/RooFormSystem.ts`: só se a habilidade for nova (um `case` em `useAbility`).
 5. `index.html`: botão de toque `data-touch="transform<Forma>"` e a linha na ajuda; `input/touch.ts`: o nome em `TOUCH_NAMES`.
 6. `audio/AudioEngine.ts`: o timbre em `transformSound` e em `formEnd`.
-7. `game/manuscrito.ts`: a página com `forma: '<id>'`.
+7. `game/manuscript.ts`: a página com `forma: '<id>'`.
 8. `game/learning.ts`: a lição em `FORM_LESSONS` (em que fase e por quê). `HudScene.ts`: o ícone e as cores em `FORM_HUD`.
 
 ### Uma fase ou um capítulo novo
 Uma entrada em `stages` do capítulo (ou `chapters/<nome>.ts` + uma linha em `CHAPTER_LIST`, tirando o capítulo de `UPCOMING_CHAPTERS`). Inserir fases no meio **muda a numeração**: aumente `STAGE_SCHEMA` e acrescente o passo em `stages/migration.ts`. Texto: o `story` da fase e, se couber, uma passagem em `PASSAGE_CARDS`.
 
 ### Uma abertura nova do Livro de Roo
-Veja `docs/22-livro.md`: um objeto em `LIVRO` (`game/livro.ts`), uma cena em `CENAS` (`pages/livroScenes.ts`) e o teste de contagem em `tests/livro.test.ts`. A glosa é uma nota do copista, **sem citar versículo**.
+Veja `docs/22-livro.md`: um objeto em `LIVRO` (`game/book.ts`), uma cena em `CENAS` (`pages/bookScenes.ts`) e o teste de contagem em `tests/book.test.ts`. A glosa é uma nota do copista, **sem citar versículo**.
 
 ### Uma gravura de fase nova
-O cartão de entrada de cada fase usa uma gravura do livro. Em `game/stageArt.ts`, uma linha em `PLACAS_DAS_FASES` (placa e variante); se a cena for nova, a função em `pages/placas.ts` (`PLACAS`; os sprites do jogo que ela usar entram em `SPRITES_DAS_PLACAS`) e o teste de `tests/stageArt.test.ts`.
+O cartão de entrada de cada fase usa uma gravura do livro. Em `game/stageArt.ts`, uma linha em `PLACAS_DAS_FASES` (placa e variante); se a cena for nova, a função em `pages/plates.ts` (`PLACAS`; os sprites do jogo que ela usar entram em `SPRITES_DAS_PLACAS`) e o teste de `tests/stageArt.test.ts`.
 
 ### Um bloco novo
 Um estilo em `blockStyles.ts` (`BlockStyle`, `BLOCK_TEXTURE`, `BLOCK_NAME`) e o desenho em `textures/blocks.ts`. **Nada em forma de cruz** (veja "Respeito à fé").

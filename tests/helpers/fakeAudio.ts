@@ -1,4 +1,4 @@
-// Contexto de áudio falso para os testes: conta os nós criados e quantas vezes foi retomado. Não toca nada.
+// Fake audio context for the tests: counts the nodes created and how many times it was resumed. Plays nothing.
 export class FakeParam {
   value = 0;
   setValueAtTime(): this { return this; }

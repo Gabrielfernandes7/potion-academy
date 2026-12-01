@@ -1,5 +1,5 @@
-// O canvas só desenha texto com a fonte certa se ela já estiver carregada.
-// Espera as fontes (com um limite de tempo) antes de criar o jogo.
+// The canvas only draws text with the right font if it is already loaded.
+// Waits for the fonts (with a time limit) before creating the game.
 const FONTS = ['700 20px Cinzel', '700 14px Nunito'];
 
 export async function ensureFonts(timeoutMs = 1500): Promise<void> {

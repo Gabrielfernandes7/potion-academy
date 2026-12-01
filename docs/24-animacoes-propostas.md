@@ -15,7 +15,7 @@ O que já se move na partida, onde está no código e o que ficou para depois. A
 | Transformação: círculo alquímico sob os pés, clarão branco, o elemento estoura; fim com fumaça; último degrau pisca | `textures/transformFx.ts`, `RooFormSystem.transformBurst` |
 | Chefes: preparo de 260 ms antes de cada golpe, fôlego depois, respiração em 4 quadros, queda em 2, idle mais rápido na fúria | `BossBase`, `addBossPoses` |
 | Frei Anselmo abençoa quando o portão do jardim abre | `addAnselmoBless`, `spawnAnselmoAtGate` |
-| Mestre em 4 quadros; sapo se agacha antes de saltar; lanterna com 3 quadros de chama | `textures/mestre.ts`, `EnemySystem.applyFrame` |
+| Mestre em 4 quadros; sapo se agacha antes de saltar; lanterna com 3 quadros de chama | `textures/master.ts`, `EnemySystem.applyFrame` |
 
 ## Efeitos de batalha (`game/fx/battleFx.ts`)
 

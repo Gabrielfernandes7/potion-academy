@@ -1,13 +1,13 @@
 /*
    Potion Academy: estilos
-   Seções: tokens · base · layout · botões · controles de toque · overlays ·
-           fim de jogo · movimento reduzido
-   As cores e fontes em :root também são lidas pelo canvas (ui/theme.ts).
+   Sections: tokens · base · layout · buttons · touch controls · overlays ·
+           game over · reduced motion
+   The colors and fonts in :root are also read by the canvas (ui/theme.ts).
  */
 
 /*  Tokens  */
 :root {
-  /* Tema: tabuleta de madeira escura, latão, pergaminho e luz de vela (tudo quente, nada frio) */
+  /* Theme: dark wooden tablet, brass, parchment and candlelight (everything warm, nothing cold) */
   --bg-0: #150f0b;
   --bg-1: #1f1610;
   --bg-2: #2b1d16;
@@ -49,13 +49,13 @@
   --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
   --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* preenchidos por main.ts a partir de CANVAS */
+  /* filled by main.ts from CANVAS */
   --canvas-w: 600;
   --canvas-h: 576;
 
-  /* espaço vertical reservado ao redor do canvas (cabeçalho, legenda, controles de toque) */
+  /* vertical space reserved around the canvas (header, legend, touch controls) */
   --chrome-h: 200px;
-  /* espaço horizontal que os controles de toque ocupam de cada lado, com o celular deitado */
+  /* horizontal space the touch controls take on each side, with the phone held sideways */
   --side-w: 0px;
 }
 
@@ -65,17 +65,17 @@
 html, body { height: 100%; }
 
 body {
-  /* Largura do jogo: cabe na largura, na altura que sobra (descontado o --chrome-h) e nas laterais
-     livres. Fica no body, e não no :root, para enxergar o --chrome-h e o --side-w do modo toque. */
+  /* Game width: fits the width, the height that is left (minus --chrome-h) and the free
+     sides. It lives on body, not on :root, so it sees the touch mode's --chrome-h and --side-w. */
   --stage-w: min(100%, 1280px, calc((100dvh - var(--chrome-h)) * var(--canvas-w) / var(--canvas-h)), calc(100vw - 2 * var(--side-w)));
   margin: 0;
   min-height: 100dvh;
   background:
-    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(255, 190, 90, 0.16), transparent 70%), /* luz de vela vinda de cima */
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(255, 190, 90, 0.16), transparent 70%), /* candlelight coming from above */
     radial-gradient(circle at 12% 88%, rgba(143, 45, 31, 0.10), transparent 40%),
     radial-gradient(circle at 90% 70%, rgba(181, 138, 47, 0.07), transparent 35%),
     linear-gradient(170deg, var(--bg-0) 0%, var(--bg-1) 55%, var(--bg-2) 100%);
-  background-attachment: scroll; /* `fixed` obriga o navegador a repintar o fundo a cada rolagem e redimensionamento: pesa no celular */
+  background-attachment: scroll; /* `fixed` forces the browser to repaint the background on every scroll and resize: heavy on phones */
   color: var(--text);
   font-family: var(--font-body);
   font-size: 15px;
@@ -83,13 +83,13 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: none; /* o jogo não "puxa" a página no celular */
-  touch-action: manipulation; /* sem zoom por toque duplo */
+  overscroll-behavior: none; /* the game does not "pull" the page on phones */
+  touch-action: manipulation; /* no double-tap zoom */
 }
 
 h1, h2, h3 { font-family: var(--font-display); margin: 0; }
 
-/* estrelas e poeira de uma sala à luz de vela: pontos minúsculos, quase invisíveis, que não competem com o jogo */
+/* stars and dust of a candlelit room: tiny, almost invisible dots that do not compete with the game */
 body::before {
   content: '';
   position: fixed;
@@ -107,10 +107,10 @@ body::before {
   animation: dust 9s ease-in-out infinite alternate;
 }
 @keyframes dust { from { opacity: 0.55; } to { opacity: 1; } }
-/* em telas de toque a poeira fica parada: menos uma camada animada por cima do jogo */
+/* on touch screens the dust stays still: one less animated layer over the game */
 @media (pointer: coarse) { body::before { animation: none; opacity: 0.8; } }
 
-/* barras de rolagem quentes, como o resto */
+/* warm scrollbars, like the rest */
 * { scrollbar-color: var(--brass-dark) transparent; scrollbar-width: thin; }
 
 button { font-family: inherit; }
@@ -155,7 +155,7 @@ kbd {
 
 .topbar {
   display: flex;
-  flex-wrap: wrap; /* em telas estreitas os botões descem para a linha de baixo, em vez de estourar a largura */
+  flex-wrap: wrap; /* on narrow screens the buttons drop to the line below, instead of overflowing the width */
   align-items: center;
   justify-content: space-between;
   gap: 6px 12px;
@@ -172,7 +172,7 @@ kbd {
   gap: 10px;
 }
 
-/* losangos de latão dos dois lados do nome, como num frontispício */
+/* brass diamonds on both sides of the name, as on a frontispiece */
 .logo::before,
 .logo::after,
 .menu-logo::before,
@@ -190,13 +190,13 @@ kbd {
   position: relative;
   display: flex;
   justify-content: center;
-  container-type: inline-size; /* permite usar cqw no menu, proporcional ao canvas */
+  container-type: inline-size; /* allows cqw in the menu, proportional to the canvas */
 }
 
 #game {
   width: 100%;
   aspect-ratio: var(--canvas-w) / var(--canvas-h);
-  border: 3px solid #5a3f22; /* moldura de madeira, com um fio de latão por fora e uma sombra de vela por baixo */
+  border: 3px solid #5a3f22; /* wooden frame, with a brass thread outside and a candle shadow below */
   border-radius: 8px;
   overflow: hidden;
   line-height: 0;
@@ -229,7 +229,7 @@ kbd {
 
 .legend b { margin-right: 4px; }
 
-/* nome da faixa que está tocando */
+/* name of the track that is playing */
 .sound { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; min-width: 0; }
 
 .track-name {
@@ -251,7 +251,7 @@ kbd {
   to { opacity: 1; transform: none; }
 }
 
-/*  Menu principal (por cima do canvas)  */
+/*  Main menu (on top of the canvas)  */
 .menu {
   position: absolute;
   inset: 3px;
@@ -262,7 +262,7 @@ kbd {
   justify-content: space-between;
   padding: clamp(14px, 6cqw, 34px) 16px clamp(12px, 4cqw, 24px);
   text-align: center;
-  pointer-events: none; /* só os botões recebem cliques; o resto deixa ver a cena */
+  pointer-events: none; /* only the buttons receive clicks; the rest lets the scene show */
 }
 
 .menu.show { display: flex; }
@@ -290,8 +290,8 @@ kbd {
   text-shadow: 0 2px 8px #000;
 }
 
-/* O rodapé do menu (botões, dica e salvar) fica na parte de baixo da cena, no chão vazio sob o tapete: antes os botões
-   ficavam no meio e cobriam a Roo lendo. Em tela estreita não há chão sobrando, então o rodapé sai da cena (abaixo). */
+/* The menu footer (buttons, tip and save) sits at the bottom of the scene, on the empty floor under the rug: the buttons used
+   to be in the middle and covered Roo reading. On narrow screens there is no spare floor, so the footer leaves the scene (below). */
 .menu-foot {
   display: flex;
   flex-direction: column;
@@ -315,7 +315,7 @@ kbd {
     padding: 6px clamp(10px, 2.6cqw, 16px);
     font-size: clamp(11px, 2.4cqw, 13px);
     letter-spacing: 0.1em;
-    background: rgba(40, 28, 20, 0.84); /* discreto: deixa ver o caldeirão por trás */
+    background: rgba(40, 28, 20, 0.84); /* discreet: lets the cauldron show behind */
   }
 }
 
@@ -325,7 +325,7 @@ kbd {
   font-size: clamp(13px, 3.6cqw, 17px);
 }
 
-/*  Sala de Música  */
+/*  Music Room  */
 .music-room {
   width: min(92vw, 440px);
   display: flex;
@@ -391,7 +391,7 @@ kbd {
 
 .music-off { margin: 0; color: var(--warn); font-size: 13px; }
 
-/* telas baixas (celular deitado): maestro pequeno e faixas em três colunas, para quase não rolar */
+/* short screens (phone held sideways): a small maestro and tracks in three columns, to barely scroll */
 @media (max-height: 460px) {
   .music-room { width: min(94vw, 560px); gap: 6px; }
   .maestro-img { width: 84px; }
@@ -399,8 +399,9 @@ kbd {
   .music-room h2 { font-size: 18px; }
 }
 .music-off[hidden] { display: none; }
+.big-btn[hidden] { display: none; }
 
-/* salvar e carregar o progresso: discreto, sob os botões do menu */
+/* save and load progress: discreet, under the menu buttons */
 .menu-save {
   display: flex;
   flex-wrap: wrap;
@@ -441,12 +442,12 @@ kbd {
   text-shadow: 0 2px 6px #000;
 }
 
-.in-menu .logo { display: none; } /* o título grande já está no menu */
+.in-menu .logo { display: none; } /* the big title is already in the menu */
 .in-menu .topbar { justify-content: flex-end; }
-.touch-on.in-menu #touch-controls { display: none; } /* sem d-pad no menu */
+.touch-on.in-menu #touch-controls { display: none; } /* no d-pad in the menu */
 .touch-on .menu-hint { display: none; }
 
-/*  Botões  */
+/*  Buttons  */
 .chip-btn {
   position: relative;
   padding: 6px 14px 6px 28px;
@@ -462,7 +463,7 @@ kbd {
   transition: border-color 0.15s, color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
-/* a chama da vela: apagada quando desligado, acesa quando ligado */
+/* the candle flame: out when off, lit when on */
 .chip-btn::before {
   content: '';
   position: absolute;
@@ -486,7 +487,7 @@ kbd {
 .chip-btn.on::before { background: var(--candle); box-shadow: 0 0 8px 2px rgba(255, 207, 107, 0.6); animation: flicker 2.6s ease-in-out infinite; }
 @keyframes flicker { 0%, 100% { opacity: 1; } 45% { opacity: 0.8; } 60% { opacity: 1; } 80% { opacity: 0.88; } }
 
-/* o botão "?" não tem vela: é um selo de cera */
+/* the "?" button has no candle: it is a wax seal */
 .chip-btn.help-btn::before { display: none; }
 
 .big-btn {
@@ -497,7 +498,7 @@ kbd {
   padding: 12px 36px;
   border: 2px solid var(--gold-bright);
   border-radius: var(--radius-m);
-  /* placa de latão polido sobre madeira: brilho em cima, sombra embaixo e um fio costurado por dentro */
+  /* polished brass plate on wood: highlight on top, shadow below and a thread stitched inside */
   background: linear-gradient(180deg, #e0963f 0%, var(--amber-hot) 18%, var(--amber) 100%);
   color: #fff8e6;
   font-family: var(--font-display);
@@ -532,7 +533,7 @@ kbd {
 
 .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
-/*  Controles de toque (visíveis só em telas de toque)  */
+/*  Touch controls (only visible on touch screens)  */
 #touch-controls {
   display: none;
   align-items: center;
@@ -543,7 +544,7 @@ kbd {
 
 .touch-on #touch-controls { display: flex; }
 .touch-on .legend { display: none; }
-.touch-on { --chrome-h: 280px; } /* celular em pé: cabeçalho + controles empilhados sob o jogo */
+.touch-on { --chrome-h: 280px; } /* phone upright: header + controls stacked under the game */
 
 .dpad {
   display: grid;
@@ -582,7 +583,7 @@ kbd {
 
 .actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)); /* as colunas podem encolher abaixo do texto */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* the columns can shrink below the text */
   gap: 8px;
   flex: 1;
   min-width: 0;
@@ -619,7 +620,7 @@ kbd {
 .act.aqua { border-color: #3a8fc4; color: #c9ecff; letter-spacing: 0.02em; white-space: nowrap; }
 .act.form { letter-spacing: 0.02em; white-space: nowrap; }
 
-/* o botão escondido (DETONAR, HABILIDADE, TROCAR FRASCO...) guarda o lugar: os outros não pulam quando ele aparece */
+/* the hidden button (DETONAR, HABILIDADE, TROCAR FRASCO...) keeps its place: the others do not jump when it appears */
 .actions .act[hidden] { display: block; visibility: hidden; pointer-events: none; }
 .act { overflow: hidden; }
 .act.small { grid-column: 1 / -1; min-height: 44px; color: var(--text-muted); }
@@ -643,7 +644,7 @@ kbd {
   justify-content: center;
   padding: 16px;
   background:
-    radial-gradient(ellipse at 50% 28%, rgba(255, 170, 70, 0.16), transparent 62%), /* a luz da vela sobre a mesa */
+    radial-gradient(ellipse at 50% 28%, rgba(255, 170, 70, 0.16), transparent 62%), /* the candlelight on the table */
     rgba(12, 8, 6, 0.9);
   overflow-y: auto;
 }
@@ -662,7 +663,7 @@ kbd {
   padding: 30px 26px;
   border: 3px solid #5a3f22;
   border-radius: var(--radius-l);
-  /* tabuleta de madeira escura, com veios sutis e um fio de latão por fora */
+  /* dark wooden tablet, with subtle grain and a brass thread outside */
   background:
     repeating-linear-gradient(94deg, rgba(255, 220, 160, 0.025) 0 2px, transparent 2px 11px),
     linear-gradient(180deg, rgba(255, 190, 110, 0.05), transparent 40%),
@@ -675,7 +676,7 @@ kbd {
   text-align: center;
 }
 
-/* rebites de latão nos quatro cantos e um filete interno dourado */
+/* brass rivets in the four corners and a thin golden inner line */
 .panel::before {
   content: '';
   position: absolute;
@@ -697,7 +698,7 @@ kbd {
   text-shadow: 0 0 14px rgba(255, 190, 90, 0.25), 0 2px 3px rgba(0, 0, 0, 0.5);
 }
 
-/* divisor sob os títulos: fio, losango e fio, como nos manuscritos */
+/* divider under the titles: thread, diamond and thread, as in manuscripts */
 .panel h2::after {
   content: '';
   display: block;
@@ -707,11 +708,11 @@ kbd {
   background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27180%27%20height%3D%2712%27%20viewBox%3D%270%200%20180%2012%27%3E%3Cpath%20d%3D%27M2%206h74M104%206h74%27%20stroke%3D%27%23b58a2f%27%20stroke-width%3D%271.2%27/%3E%3Cpath%20d%3D%27M90%201l5%205-5%205-5-5z%27%20fill%3D%27%23d9a441%27%20stroke%3D%27%236f5420%27%20stroke-width%3D%27.8%27/%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%276%27%20r%3D%271.6%27%20fill%3D%27%23b58a2f%27/%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%276%27%20r%3D%271.6%27%20fill%3D%27%23b58a2f%27/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* frase de ambiente, em itálico, sob os títulos das telas de pausa e de fim */
+/* ambient line, in italics, under the titles of the pause and end screens */
 .flavor { margin: -6px 0 0; color: var(--text-muted); font-style: italic; font-size: 14px; }
 
-/* pergaminho: carta, diálogos e ajuda ficam em papel, com tinta escura (as cores do texto são redefinidas aqui, então o
-   que está dentro herda a tinta sem mudar mais nada) */
+/* parchment: letter, dialogues and help are on paper, with dark ink (the text colors are redefined here, so
+   what is inside inherits the ink without changing anything else) */
 .panel.paper {
   --text: var(--ink);
   --text-muted: var(--ink-soft);
@@ -730,12 +731,12 @@ kbd {
     0 0 0 2px #1a110a,
     0 0 0 4px var(--brass-dark),
     var(--shadow-panel),
-    inset 0 0 38px rgba(120, 80, 30, 0.35); /* bordas queimadas do papel */
+    inset 0 0 38px rgba(120, 80, 30, 0.35); /* burned edges of the paper */
 }
 .panel.paper::before { border-color: rgba(122, 47, 34, 0.35); }
 .panel.paper h2 { text-shadow: 0 1px 0 rgba(255, 245, 215, 0.6); }
 .panel.paper kbd { background: linear-gradient(180deg, #f6ead0, #dcc593); border-color: #a98a55; color: var(--ink); }
-/* botões escuros dentro do pergaminho: as variáveis de texto viram tinta escura ali, e o texto sumia no fundo escuro do botão */
+/* dark buttons inside the parchment: the text variables turn into dark ink there, and the text vanished on the button's dark background */
 .panel.paper .big-btn.alt,
 .panel.paper .chip-btn { color: #efe0c0; text-shadow: 0 1px 2px #000; }
 .panel.paper .big-btn.alt:hover,
@@ -745,7 +746,7 @@ kbd {
 
 .hint { margin: 0; color: var(--text-muted); font-size: 14px; }
 
-/*  Arena de treino  */
+/*  Training Arena  */
 .panel.arena { width: min(100%, 860px); max-width: none; gap: 14px; }
 .panel.arena h2 { font-size: clamp(22px, 5vw, 32px); }
 .arena-form { width: 100%; text-align: left; border: 1px solid var(--brass-dark); border-radius: 8px; background: rgba(0, 0, 0, 0.18); padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -777,7 +778,7 @@ kbd {
 .arena-tip { margin: 0; font-size: 0.82rem; color: var(--text); line-height: 1.4; }
 .arena-card .big-btn { align-self: stretch; margin-top: 2px; padding: 10px 14px; font-size: 14px; }
 
-/*  Como jogar ("?")  */
+/*  How to play ("?")  */
 .overlay--help { z-index: 120; padding: 12px; }
 
 .overlay--letter { z-index: 110; padding: 16px; }
@@ -789,12 +790,12 @@ kbd {
 .panel.dialogue h2 { font-size: clamp(18px, 4.5vw, 24px); letter-spacing: 0.14em; }
 .panel.dialogue .letter-text { min-height: 7.5em; }
 .dialogue-step { margin: 0; font-size: 12px; letter-spacing: 0.2em; color: var(--text-faint); }
-/* retrato de personagem: desenho vetorial 4x, mostrado suave dentro de um medalhão */
+/* character portrait: 4x vector drawing, shown smooth inside a medallion */
 .portrait {
   width: 132px;
   height: 132px;
   object-fit: cover;
-  object-position: 50% 6%; /* mostra o busto: cabeça, barba e a cruz */
+  object-position: 50% 6%; /* shows the bust: head, beard and the cross */
   border: 3px solid var(--brass-dark);
   border-radius: 66px 66px var(--radius-m) var(--radius-m);
   background: radial-gradient(circle at 50% 30%, rgba(255, 207, 107, 0.34), rgba(40, 20, 8, 0.45));
@@ -872,7 +873,7 @@ kbd {
 .keys td { padding: 3px 8px; border-bottom: 1px solid rgba(110, 85, 50, 0.3); color: var(--text); }
 .keys td:first-child { color: var(--text-muted); }
 
-/*  Fim de jogo  */
+/*  Game over  */
 #go-title.win { color: #ffd54f; text-shadow: 0 0 22px rgba(255, 213, 79, 0.5); }
 #go-title.lose { color: #e8805f; text-shadow: 0 0 18px rgba(232, 128, 95, 0.3); }
 
@@ -908,8 +909,8 @@ kbd {
 }
 
 @media (max-width: 480px) {
-  /* o título e o nome da faixa já aparecem em outros lugares: em telas estreitas a barra do topo fica
-     só com os botões, numa linha */
+  /* the title and the track name already appear elsewhere: on narrow screens the top bar keeps
+     only the buttons, on one line */
   .logo,
   .track-name { display: none; }
   .topbar { justify-content: center; }
@@ -926,13 +927,13 @@ kbd {
 @media (max-width: 480px) {
   .panel { padding: 22px 16px; }
   .big-btn { padding: 12px 24px; font-size: 15px; }
-  /* direcional de 48 px (acima dos 44 px de toque) dá mais largura aos botões de ação: TRANSFORMAR cabe sem cortar */
+  /* a 48 px d-pad (above the 44 px touch target) gives the action buttons more width: TRANSFORMAR fits without clipping */
   .dpad { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); }
   .actions { max-width: none; }
 }
 
-/* celular estreito em pé: direcional menor e os botões de ação em duas colunas pequenas (sete botões em uma coluna
-   passavam da altura da tela e o PAUSA ficava cortado) */
+/* narrow phone upright: smaller d-pad and the action buttons in two small columns (seven buttons in one column
+   went past the screen height and PAUSA got cut off) */
 @media (max-width: 380px) and (orientation: portrait) {
   .dpad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 3px; }
   .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; max-width: none; }
@@ -941,15 +942,15 @@ kbd {
   .act.small { min-height: 44px; }
 }
 
-/*  Menu em canvas pequeno  */
-/* #stage é um container: quando o jogo fica pequeno (celular deitado, janelas baixas), os botões do menu
-   encolhem para não esconder a Roo e o caldeirão. */
-/* a dica do Enter ocupava duas linhas e empurrava os botões para cima da Roo: o atalho fica no tooltip do JOGAR */
+/*  Menu on a small canvas  */
+/* #stage is a container: when the game gets small (phone sideways, short windows), the menu buttons
+   shrink so they do not hide Roo and the cauldron. */
+/* the Enter hint took two lines and pushed the buttons over Roo: the shortcut goes in the JOGAR tooltip */
 .menu-hint { display: none; }
 
 @container (max-width: 420px) {
-  /* a cena é pequena demais para caber os botões: o rodapé sai dela e fica logo abaixo da moldura (a Roo aparece
-     inteira). Seis botões em duas colunas, de 46 px de altura: dá para tocar com o dedo. */
+  /* the scene is too small to fit the buttons: the footer leaves it and sits right below the frame (Roo shows
+     whole). Six buttons in two columns, 46 px tall: easy to tap with a finger. */
   .menu-foot { position: absolute; top: calc(100% + 16px); left: 0; right: 0; margin-top: 0; gap: 10px; }
   .menu-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(94%, 340px); }
   .menu .big-btn { min-height: 46px; font-size: 13px; }
@@ -961,24 +962,24 @@ kbd {
   .menu-tag { display: none; }
 }
 
-/* Celular em pé e de altura curta (320x568, 375x667): os controles cabem sem rolar. O D-pad encolhe um pouco e os
-   botões de ação ficam em grade de duas colunas, não em pilha: a pilha de cinco botões é o que empurra a tela para baixo. */
+/* Phone upright and short (320x568, 375x667): the controls fit without scrolling. The D-pad shrinks a little and the
+   action buttons go in a two-column grid, not a stack: the stack of five buttons is what pushes the screen down. */
 @media (orientation: portrait) and (max-height: 760px) {
   .touch-on .app { gap: 8px; padding-bottom: 8px; }
   .touch-on .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); gap: 3px; }
   .touch-on .actions { max-width: none; gap: 4px; }
   .touch-on .act { min-height: 36px; padding: 4px 2px; font-size: 10px; letter-spacing: 0; }
   .touch-on .act.bomb,
-  .touch-on .act.small { grid-column: auto; min-height: 40px; } /* uma coluna cada: a linha inteira empilhava mais uma faixa */
+  .touch-on .act.small { grid-column: auto; min-height: 40px; } /* one column each: the whole row stacked one more strip */
 }
 
-/* Tablet em pé: o cabeçalho ocupa mais altura que no celular (barra em duas linhas), então a reserva é maior */
+/* Tablet upright: the header takes more height than on a phone (bar on two lines), so the reserve is bigger */
 @media (orientation: portrait) and (min-width: 600px) {
   .touch-on { --chrome-h: 420px; }
 }
 
-/* Menu deitado e baixo (celular na horizontal): o rodapé dos botões sai para o lado da cena, em vez de cair abaixo
-   dela (fora da tela). Os controles de toque ficam ocultos no menu, então a largura lateral está livre. */
+/* Menu sideways and short (phone horizontal): the button footer moves to the side of the scene, instead of falling below
+   it (off screen). The touch controls are hidden in the menu, so the side width is free. */
 @media (orientation: landscape) and (max-height: 500px) {
   .menu-foot {
     position: absolute;
@@ -997,8 +998,8 @@ kbd {
 }
 
 /*  Celular e tablet deitados  */
-/* Em pé, os controles ficam sob o jogo. Deitado, a altura é escassa: o jogo vai para o centro, o direcional
-   para a esquerda e os botões para a direita, sem sobrepor o jogo (--side-w reserva as laterais). */
+/* Upright, the controls sit under the game. Sideways, height is scarce: the game goes to the center, the d-pad
+   to the left and the buttons to the right, without overlapping the game (--side-w reserves the sides). */
 @media (orientation: landscape) {
   .touch-on {
     --chrome-h: 64px;
@@ -1020,14 +1021,14 @@ kbd {
     width: auto;
     align-items: flex-end;
     padding: 0 max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-    pointer-events: none; /* o espaço do meio é do jogo; só o direcional e os botões recebem toque */
+    pointer-events: none; /* the middle space belongs to the game; only the d-pad and the buttons receive touch */
   }
 
   .touch-on .dpad,
   .touch-on .actions { pointer-events: auto; }
 }
 
-/* deitado e com pouca altura (celulares): controles menores e laterais mais estreitas */
+/* sideways and short (phones): smaller controls and narrower sides */
 @media (orientation: landscape) and (max-height: 430px) {
   .touch-on {
     --chrome-h: 56px;
@@ -1044,7 +1045,7 @@ kbd {
 }
 
 /*  Movimento reduzido  */
-/* telas de toque: alvo de pelo menos 36 px de altura nos botões do topo */
+/* touch screens: a target of at least 36 px tall on the top buttons */
 @media (pointer: coarse) {
   .chip-btn { min-height: 36px; }
 }
@@ -1058,7 +1059,7 @@ kbd {
 }
 
 
-/* Símbolos alquímicos em SVG (public/svg/): traço escuro, invertido para o fundo escuro da legenda */
+/* Alchemical symbols in SVG (public/svg/): dark stroke, inverted for the legend's dark background */
 .legend .glyph {
   width: 1em;
   height: 1em;
@@ -1067,7 +1068,7 @@ kbd {
 }
 
 
-/* O botão "?": um selo de cera vermelha sobre o papel */
+/* The "?" button: a red wax seal on the paper */
 .chip-btn.help-btn {
   border-color: #4d140c;
   background: radial-gradient(circle at 35% 30%, var(--seal-bright), var(--seal) 70%);
@@ -1077,11 +1078,11 @@ kbd {
 }
 .chip-btn.help-btn:hover { border-color: var(--gold); color: #fff; filter: brightness(1.12); }
 
-/* O menu: os botões secundários ganham ar de etiqueta de frasco (pergaminho pequeno preso por um fio) */
+/* The menu: the secondary buttons look like flask labels (small parchment tied with a thread) */
 .menu .big-btn.alt { letter-spacing: 0.14em; }
 .menu-hint kbd { background: linear-gradient(180deg, rgba(255, 220, 150, 0.2), rgba(217, 164, 65, 0.1)); }
 
-/*  Entrada da fase: a gravura animada do lugar (a mesma arte do Livro de Roo)  */
+/*  Stage intro: the animated engraving of the place (the same art as the Book of Roo)  */
 .overlay--intro { z-index: 105; }
 .panel.intro { width: min(100%, 520px); gap: 12px; padding: 22px 24px 20px; }
 .panel.intro #intro-canvas {
@@ -1104,12 +1105,12 @@ kbd {
 @media (max-height: 640px) { .panel.intro #intro-canvas { max-width: 300px; } .panel.intro { padding: 14px 18px; gap: 8px; } }
 
 /* ======================================================================================================
-   Painéis que cabem na tela, sem rolagem (carta, entrada de fase, diálogo, fim de jogo, pausa, Arena, ajuda).
-   Dois ajustes: (1) em tela de pouca altura (celular em pé pequeno ou deitado) o espaço, a letra e o retrato
-   encolhem em proporção à altura; (2) deitado, o retrato ou a gravura vai para a esquerda e o texto para a direita.
-   O que mede é `npm run smoke` (verifica que nenhum painel passa da altura da tela nos tamanhos comuns).
+   Panels that fit the screen, without scrolling (letter, stage intro, dialogue, game over, pause, Arena, help).
+   Two adjustments: (1) on short screens (small phone upright or sideways) the spacing, the type and the portrait
+   shrink in proportion to the height; (2) sideways, the portrait or engraving goes left and the text right.
+   What measures it is `npm run smoke` (checks that no panel exceeds the screen height at common sizes).
    ====================================================================================================== */
-/* altura média: celular em pé pequeno (360x640) e janelas baixas */
+/* medium height: small phone upright (360x640) and short windows */
 @media (max-height: 900px) {
   .overlay { padding: 8px; }
   .panel { gap: 10px; padding: 16px 16px; }
@@ -1127,7 +1128,7 @@ kbd {
   .arena-sprite { width: 48px; height: 60px; }
 }
 
-/* altura curta: celular deitado. Duas colunas, tudo mais compacto */
+/* short height: phone sideways. Two columns, everything more compact */
 @media (max-height: 560px) {
   .overlay { padding: 6px; }
   .panel { padding: 10px 14px; gap: 6px; width: min(100%, 780px); }
@@ -1150,11 +1151,11 @@ kbd {
   .panel h2::after { display: none; }
   .panel .btn-row { justify-content: flex-start; }
   .big-btn { padding: 8px 18px; font-size: 13px; }
-  .panel .hint { display: none; } /* "ou aperte Enter": o botão já está aí */
+  .panel .hint { display: none; } /* "ou aperte Enter": the button is already there */
   .result-grid { gap: 6px; }
   .result-tile { padding: 4px 8px; }
   .result-tile .value { font-size: 16px; }
-  /* Arena: cartões em três colunas e sem os textos longos (o título de cada bloco basta) */
+  /* Arena: cards in three columns and without the long texts (each block's title is enough) */
   .panel.arena { width: min(100%, 900px); }
   .arena-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .arena-tip, .panel.arena > .letter-note { display: none; }
@@ -1163,7 +1164,7 @@ kbd {
   .arena-card .big-btn { padding: 6px 10px; font-size: 12px; }
 }
 
-/* abas da ajuda (src/ui/help.ts): uma seção por vez */
+/* help tabs (src/ui/help.ts): one section at a time */
 .help-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
 .help-tabs button {
   padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
@@ -1172,10 +1173,10 @@ kbd {
 .help-tabs button[aria-selected="true"] { color: var(--gold-bright); border-color: var(--gold); background: rgba(240, 198, 116, 0.12); }
 .panel.help section[hidden] { display: none; }
 @media (min-width: 640px) {
-  .panel.help { display: flex; width: min(100%, 640px); } /* com abas, uma coluna basta */
+  .panel.help { display: flex; width: min(100%, 640px); } /* with tabs, one column is enough */
 }
 
-/* Arena: os dois blocos de opções são recolhíveis (abertos só quando a tela é alta o bastante) */
+/* Arena: the two option blocks are collapsible (open only when the screen is tall enough) */
 .arena-form > summary, .arena-duel > summary { cursor: pointer; list-style: none; }
 .arena-form > summary::-webkit-details-marker, .arena-duel > summary::-webkit-details-marker { display: none; }
 .arena-form > summary::before, .arena-duel > summary::before { content: "▸ "; color: var(--gold); }
@@ -1184,7 +1185,7 @@ kbd {
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (min-width: 900px) { .arena-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* celular em pé: os chefes da Arena em duas colunas de cartões compactos (sem as linhas de fraqueza), para caber */
+/* phone upright: the Arena bosses in two columns of compact cards (without the weakness lines), so they fit */
 @media (max-width: 600px) {
   .arena-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .arena-card .arena-row, .arena-card .arena-place, .arena-card .arena-life { display: none; }
@@ -1199,7 +1200,7 @@ kbd {
   .panel.arena h2 { font-size: 20px; margin: 0; }
 }
 
-/* Arena: em tela larga ou deitada, os cinco chefes cabem numa fila só */
+/* Arena: on a wide or sideways screen, the five bosses fit in a single row */
 @media (min-width: 1000px) { .arena-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .panel.arena { width: min(100%, 1180px); } }
 @media (max-height: 560px) and (min-width: 600px) {
   .arena-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -1218,5 +1219,5 @@ kbd {
 @media (max-width: 600px) { .arena-sprite { width: 28px; height: 35px; } .arena-card { gap: 3px; padding: 5px; } .arena-card .big-btn { padding: 4px 6px; } }
 @media (max-height: 560px) and (min-width: 600px) { .arena-sprite { width: 30px; height: 38px; } .arena-card { padding: 4px; gap: 2px; } .arena-card .big-btn { padding: 4px 8px; } .panel.arena { padding: 8px 12px; gap: 5px; } }
 
-/* menu em tela estreita: o rodapé fica fora da cena, então a legenda dos elementos sai da frente */
+/* menu on a narrow screen: the footer is outside the scene, so the elements legend moves out of the way */
 @media (max-width: 480px) { .in-menu .legend { display: none; } }

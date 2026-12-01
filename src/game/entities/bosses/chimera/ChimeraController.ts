@@ -1,12 +1,12 @@
-// Quimera de Mercúrio, chefe do Vale: habilidades e falas. O resto (vida, fases, tempos, avisos,
-// dano e derrota) vem de BossBase. As regras puras estão em rules.ts e são testadas.
+// Mercury Chimera, boss of the Valley: abilities and lines. The rest (life, phases, timers, warnings,
+// damage and defeat) comes from BossBase. The pure rules live in rules.ts and are tested.
 //
-// É de mercúrio (azougue): a água escorre por ela (imune) e a terra a prende (fraqueza).
-// Habilidades (cada uma mostra um aviso no chão antes de acontecer; ver docs/03-mundo.md):
-//   spit  : cospe um jato de prata em linha reta, passando pela casa em que você está.
-//   drops : gotas de prata caem, uma depois da outra; a primeira, na sua casa.
-//   slide : vira poça (protegida), escorre e ressurge perto de você, com um respingo.
-//   wave  : (só furiosa) uma onda de vapor de mercúrio (ar) varre o campo em faixas; a linha verde fica seca.
+// It is made of mercury (quicksilver): water runs off it (immune) and earth pins it (weakness).
+// Abilities (each shows a floor warning before it happens; see docs/03-mundo.md):
+//   spit  : spits a jet of silver in a straight line, through the tile you are on.
+//   drops : silver drops fall one after the other; the first one on your tile.
+//   slide : turns into a puddle (protected), flows and resurfaces near you, with a splash.
+//   wave  : (furious only) a wave of mercury vapor (air) sweeps the field in bands; the green line stays dry.
 import { CONFIG, ElementId } from '../../../../config';
 import type { MainScene } from '../../../../scenes/MainScene';
 import { BossBase, center } from '../BossBase';
@@ -55,7 +55,7 @@ export class ChimeraController extends BossBase {
     this.scene.onBossDefeated();
   }
 
-  // A água escorre por ela: mostra "ESCORRE" em vez de "RESISTE".
+  // Water runs off it: shows "ESCORRE" instead of "RESISTE".
   protected onResisted(_element: ElementId, _damage: number): void {
     this.scene.floatingText(this.gridX, this.gridY, 'ESCORRE', '#b0bec5');
   }
@@ -81,7 +81,7 @@ export class ChimeraController extends BossBase {
     const from = { x: this.gridX, y: this.gridY };
     const target = this.targetTile();
     const tiles = spitTiles(from, target, this.isOpen);
-    // furiosa: um segundo jato, do outro lado da jogadora, em cruz com o primeiro
+    // furious: a second jet, from the other side of the player, crossing the first
     if (this.phase === 2) {
       const cross = { x: target.x - (target.y - from.y), y: target.y + (target.x - from.x) };
       for (const t of spitTiles(target, cross, this.isOpen)) {
@@ -139,7 +139,7 @@ export class ChimeraController extends BossBase {
     this.scene.play('powerup');
     const player: Tile = this.targetTile();
     const gapY = waveGapRow(player, CONFIG.rows, this.isOpen);
-    const fromLeft = this.sprite.x > (CONFIG.cols * CONFIG.tile) / 2; // varre a partir do lado oposto ao dela
+    const fromLeft = this.sprite.x > (CONFIG.cols * CONFIG.tile) / 2; // sweeps from the side opposite to it
     const bands = waveBands(CONFIG.cols, CONFIG.rows, fromLeft, gapY, this.isOpen);
     const safe: Tile[] = [];
     for (let x = 1; x < CONFIG.cols - 1; x++) if (this.isOpen(x, gapY)) safe.push({ x, y: gapY });
@@ -147,7 +147,7 @@ export class ChimeraController extends BossBase {
     this.markTiles(safe, 0x9be564, first + (bands.length - 1) * WAVE_STEP_MS);
     bands.forEach((band, i) => {
       const ms = first + i * WAVE_STEP_MS;
-      // a onda é o vapor do mercúrio: ar, não água (a água escorria inútil contra quem a resiste e curava a Mandrágora)
+      // the wave is mercury vapor: air, not water (water ran off uselessly against those who resist it and healed the Mandrake)
       this.telegraph(band, 'air', undefined, ms);
       this.after(ms, () => { if (this.state !== 'defeated') this.explode(band, 'air'); });
     });

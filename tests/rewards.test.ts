@@ -4,8 +4,8 @@ import { isPotionPowerup, pickupHalo, pickupTexture, rollChestPrize, rollReward 
 import { pickPowerupPotion } from '../src/game/pickupRules';
 
 describe('rollReward', () => {
-  it('mapeia as faixas de probabilidade para os tipos de item', () => {
-    expect(rollReward(0.0)).toBeNull(); // bloco vazio (sem moedas)
+  it('maps the probability ranges to the item types', () => {
+    expect(rollReward(0.0)).toBeNull(); // empty block (no coins)
     expect(rollReward(0.44)).toBeNull();
     expect(rollReward(0.45)).toBe('gem');
     expect(rollReward(0.60)).toBe('chest');
@@ -22,7 +22,7 @@ describe('rollChestPrize', () => {
   const table = [
     { chance: 0.70, prize: 'heart' as const }, { chance: 0.25, prize: 'bomb_up' as const }, { chance: 0.05, prize: 'fire_up' as const },
   ];
-  it('mapeia as faixas acumuladas para o item do baú', () => {
+  it('maps the cumulative ranges to the chest item', () => {
     expect(rollChestPrize(table, 0.0)).toBe('heart');
     expect(rollChestPrize(table, 0.69)).toBe('heart');
     expect(rollChestPrize(table, 0.70)).toBe('bomb_up');
@@ -30,8 +30,8 @@ describe('rollChestPrize', () => {
   });
 });
 
-describe('power-ups de poção: elemental', () => {
-  it('+frasco e +raio carregam a poção; a textura e o brilho seguem o elemento dela', () => {
+describe('potion power-ups: elemental', () => {
+  it('+flask and +range carry the potion; the texture and the glow follow its element', () => {
     expect(isPotionPowerup('bomb_up')).toBe(true);
     expect(isPotionPowerup('fire_up')).toBe(true);
     expect(isPotionPowerup('speed_up')).toBe(false);
@@ -41,7 +41,7 @@ describe('power-ups de poção: elemental', () => {
     expect(pickupHalo('speed_up')).toBeDefined();
   });
 
-  it('o sorteio só escolhe entre as poções que a Roo tem', () => {
+  it('the roll only chooses among the potions Roo has', () => {
     const owned: BombId[] = ['normal', 'pierce'];
     for (let i = 0; i < 40; i++) expect(owned).toContain(pickPowerupPotion(owned, () => i / 40));
     expect(pickPowerupPotion(['normal'], () => 0.99)).toBe('normal');

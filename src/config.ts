@@ -1,12 +1,12 @@
 import { PROFILES } from './game/entities/profiles';
-// Constantes de balanceamento e de configuração do jogo.
-// Ajuste valores aqui; o restante do código lê daqui.
+// Game balance and configuration constants.
+// Tweak values here; the rest of the code reads from here.
 
 export const CONFIG = {
   cols: 15,
   rows: 13,
   tile: 40,
-  maxHp: PROFILES.roo.maxHp, // 24 pontos de vida (barra contínua; game/entities/roo.ts)
+  maxHp: PROFILES.roo.maxHp, // 24 hit points (continuous bar; game/entities/roo.ts)
   invulnTime: 1500,
   gemsForDoor: 3,
   maxBombs: 2,
@@ -15,29 +15,29 @@ export const CONFIG = {
   maxSpeedUp: 2,
   timeUpBonus: 15000,
   overtimeDamageInterval: 1200,
-  baseMoveDuration: 260, // ms por casa sem power-up; cada velocidade encurta 12% (+1 ~232 ms, +2 ~210 ms; game/movement.ts)
-  sleepAfterMs: 5000,   // parada sem input por este tempo => dorme
-  zzzIntervalMs: 1400,  // intervalo entre os 'z' flutuantes
-  hudHeight: 56,        // faixa da HUD acima da grade, em px do canvas
+  baseMoveDuration: 260, // ms per tile without power-ups; each speed shortens it by 12% (+1 ~232 ms, +2 ~210 ms; game/movement.ts)
+  sleepAfterMs: 5000,   // idle without input for this long => falls asleep
+  zzzIntervalMs: 1400,  // interval between the floating 'z's
+  hudHeight: 56,        // HUD strip above the grid, in canvas px
 
   // ---- o chefe (Belladona) ----
-  bossHp: PROFILES.belladonna.maxHp, // 20: 4 golpes de fogo/ar ou 10 de água/terra (game/entities/damage.ts)
+  bossHp: PROFILES.belladonna.maxHp, // 20: 4 fire/air hits or 10 water/earth hits (game/entities/damage.ts)
   bossMoveInterval: 1100,
-  bossHitInvuln: 1400,        // proteção do chefe depois de levar um golpe
-  bossFirstCastMs: 2600,      // quanto ela espera antes da primeira habilidade
-  bossCooldownMs: 3400,       // intervalo entre habilidades (vida acima de 50%)
-  bossFuriousCooldownMs: 2300, // intervalo quando a vida chega a 50% ou menos
-  bossTelegraphMs: 1200,      // aviso no chão antes de a poção cair
+  bossHitInvuln: 1400,        // boss protection after taking a hit
+  bossFirstCastMs: 2600,      // how long she waits before the first ability
+  bossCooldownMs: 3400,       // interval between abilities (life above 50%)
+  bossFuriousCooldownMs: 2300, // interval once life drops to 50% or less
+  bossTelegraphMs: 1200,      // warning on the floor before the potion falls
   bossRainDrops: 4,
   bossBlinkHideMs: 700,
-  stageClearHeal: 0,          // vida recuperada ao passar de uma fase para a seguinte
+  stageClearHeal: 0,          // life recovered when moving from one stage to the next
 
-  // ---- flor do mal (jardim) ----
-  flowerLashCycleMs: 3200,    // intervalo entre os chicotes de espinhos
-  flowerWarnMs: 800,          // aviso no chão antes de cada chicote
+  // ---- evil flower (garden) ----
+  flowerLashCycleMs: 3200,    // interval between thorn lashes
+  flowerWarnMs: 800,          // warning on the floor before each lash
 };
 
-// Tamanho interno do canvas: grade + faixa da HUD.
+// Internal canvas size: grid + HUD strip.
 export const CANVAS = {
   width: CONFIG.cols * CONFIG.tile,
   height: CONFIG.rows * CONFIG.tile + CONFIG.hudHeight,
@@ -85,6 +85,6 @@ export const BOMB_ORDER: BombId[] = ['normal', 'mega', 'pierce', 'remote'];
 export const EMPTY = 0;
 export const WALL = 1;
 export const BLOCK = 2;
-export const BRAZIER = 3; // braseiro da fase de braseiros (game/objective.ts): obstáculo que só o fogo acende
+export const BRAZIER = 3; // brazier of the braziers stage (game/objective.ts): an obstacle that only fire lights
 
 export const DIRS: ReadonlyArray<readonly [number, number]> = [[0, -1], [0, 1], [-1, 0], [1, 0]];

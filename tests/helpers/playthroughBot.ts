@@ -1,14 +1,14 @@
-// Um bot que joga uma fase comum do começo ao fim (issue #5), só com as regras puras do jogo: sem Phaser, sem
-// navegador, sem desenhar nada (roda em milissegundos). Monta a grade como a MainScene (buildTiles + porta + gemas
-// escondidas), quebra caixotes com poções de Fogo, recolhe as gemas e vai à porta. Cada objetivo (game/objective.ts):
-//   gems     : recolhe as 3 gemas, como acima
-//   braziers : acende os braseiros com a explosão de fogo
-//   survive  : o tempo da fase corre (no mínimo `ms`) e o bot só precisa chegar à porta
-//   hunt     : assume os inimigos derrotados e confere só o caminho até a porta
+// A bot that plays a common stage from start to finish (issue #5), using only the game pure rules: no Phaser, no
+// browser, no drawing (runs in milliseconds). Builds the grid like MainScene (buildTiles + door + hidden
+// gems), breaks crates with Fire potions, collects the gems and goes to the door. Each objective (game/objective.ts):
+//   gems     : collects the 3 gems, as above
+//   braziers : lights the braziers with the fire explosion
+//   survive  : the stage time runs (at least `ms`) and the bot only needs to reach the door
+//   hunt     : assumes the enemies are defeated and only checks the path to the door
 //
-// O que ele responde: as 3 gemas e a porta são alcançáveis nesta grade? E quanto tempo leva um jogador cuidadoso e
-// SEQUENCIAL (uma poção por vez, espera cada explosão acabar, nenhum power-up)? Se ele termina dentro do tempo da fase,
-// um humano termina também. O que ele NÃO modela: inimigos, vida, baús e as formas da Roo.
+// What it answers: are the 3 gems and the door reachable on this grid? And how long does a careful,
+// SEQUENTIAL player take (one potion at a time, waits for each explosion to end, no power-ups)? If it finishes within the stage time,
+// a human finishes too. What it does NOT model: enemies, life, chests and Roo's forms.
 import { BLOCK, BOMB_TYPES, BRAZIER, CONFIG, DIRS, EMPTY } from '../../src/config';
 import { buildTiles, cellKey, doorCell, isSpawnSafe, type Tiles } from '../../src/game/grid';
 import { walkBlast } from '../../src/game/blast';
@@ -19,32 +19,32 @@ import { ENEMY_TYPES, type EnemyKind } from '../../src/game/entities/enemies/def
 import { canSpawnEnemyAt } from '../../src/game/entities/enemies/enemyRules';
 import { PROFILES } from '../../src/game/entities/profiles';
 
-const EXPLOSION_LINGER_MS = 380; // quanto tempo a chama fica no chão (BombSystem)
-const SAFETY_MS = 250; // folga: o bot sai da cruz antes de o pavio acabar
+const EXPLOSION_LINGER_MS = 380; // how long the flame stays on the floor (BombSystem)
+const SAFETY_MS = 250; // slack: the bot leaves the cross before the fuse runs out
 
 export interface BotResult {
   won: boolean;
-  reason: string; // 'porta aberta e alcançada' ou o que travou
-  timeMs: number; // tempo gasto até a porta (ou até travar), com uma poção por vez
-  twoBombsMs: number; // o mesmo, com dois frascos em campo: metade da espera de cada explosão some (o jogador anda enquanto a outra queima)
+  reason: string; // 'porta aberta e alcançada' or what got stuck
+  timeMs: number; // time spent until the door (or until stuck), with one potion at a time
+  twoBombsMs: number; // the same, with two flasks in play: half of each explosion's wait disappears (the player walks while the other burns)
   bombs: number;
   blocks: number; // caixotes gerados
   gems: number; // gemas recolhidas
-  // Trajeto (para a simulação de inimigos, tests/helpers/threatSim.ts): por onde a Roo anda, em que instante, e onde
-  // as explosões caem. `grid` é a grade de partida, antes de qualquer caixote quebrar.
+  // Path (for the enemy simulation, tests/helpers/threatSim.ts): where Roo walks, at what instant, and where
+  // the explosions land. `grid` is the starting grid, before any crate breaks.
   trail: TrailPt[];
   booms: Boom[];
   grid: number[][];
   door: Pt;
-  start: SimEnemy[]; // os inimigos de partida (nascem antes do plano; as flores são paredes para ele)
+  start: SimEnemy[]; // the starting enemies (they spawn before the plan; the flowers are walls to it)
 }
 
-// Um inimigo de partida (sem Phaser): a posição de nascimento e o estado que a simulação de ameaças usa.
+// A starting enemy (no Phaser): the spawn position and the state the threat simulation uses.
 export interface SimEnemy { kind: EnemyKind; x: number; y: number; hp: number; alive: boolean; timer: number; dir: Pt; chases: boolean }
 
 export interface Pt { x: number; y: number }
-export interface TrailPt extends Pt { t: number } // a Roo está em (x, y) a partir do instante t (ms)
-export interface Boom { t: number; cells: Pt[]; hits: Pt[] } // explosão no instante t: cruz, e os caixotes que cai
+export interface TrailPt extends Pt { t: number } // Roo is at (x, y) from instant t (ms)
+export interface Boom { t: number; cells: Pt[]; hits: Pt[] } // explosion at instant t: cross, and the crates it breaks
 
 function bfs(
   tiles: Tiles, from: Pt, passable: (x: number, y: number) => boolean, parents?: Map<string, string>,
@@ -66,7 +66,7 @@ function bfs(
   return dist;
 }
 
-/** As casas do caminho de `from` até `to` (sem a origem), em ordem, a partir dos pais de uma busca em largura. */
+/** The tiles on the path from `from` to `to` (without the origin), in order, from the parents of a breadth-first search. */
 function route(parents: Map<string, string>, from: Pt, to: Pt): Pt[] {
   const start = cellKey(from.x, from.y);
   const out: Pt[] = [];
@@ -84,8 +84,8 @@ function route(parents: Map<string, string>, from: Pt, to: Pt): Pt[] {
 const keyPt = (k: string): Pt => { const [x, y] = k.split(',').map(Number); return { x, y }; };
 
 /**
- * Os inimigos de partida (a regra `start` de cada fase), nas casas livres, com a mesma regra de nascimento do jogo
- * (canSpawnEnemyAt). As regras `every` (que nascem com os caixotes quebrados) não entram: é um piso da pressão.
+ * The starting enemies (each stage `start` rule), on the free tiles, with the same spawn rule as the game
+ * (canSpawnEnemyAt). The `every` rules (spawning as crates break) are left out: this is a floor of the pressure.
  */
 export function spawnStart(def: StageDef, tiles: Tiles, door: Pt, roll: () => number): SimEnemy[] {
   const { cols, rows } = CONFIG;
@@ -118,7 +118,7 @@ export function playStage(def: StageDef, seed: number): BotResult {
   const { tiles, blockKeys } = buildTiles(cols, rows, def.blockChance, (x, y) => isSpawnSafe(x, y, cols, rows), roll);
   const door = doorCell(cols, rows, def.door);
   const objective = objectiveOf(def);
-  // fase de braseiros: as casas saem da mesma regra do jogo e cada uma troca o que houver nela
+  // braziers stage: the tiles come from the same game rule and each one replaces whatever is on it
   const braziers = new Set<string>();
   if (objective.type === 'braziers') {
     for (const c of pickBrazierCells(tiles, objective.count, door, roll)) {
@@ -127,15 +127,15 @@ export function playStage(def: StageDef, seed: number): BotResult {
     }
   }
   const lit = new Set<string>();
-  tiles[door.y][door.x] = EMPTY; // placeDoor: a porta ocupa a casa e tira o caixote de lá
+  tiles[door.y][door.x] = EMPTY; // placeDoor: the door takes the tile and removes the crate from it
   const blocks = blockKeys.filter(k => k !== cellKey(door.x, door.y) && !braziers.has(k));
-  // assignHiddenGems: embaralha e as 3 primeiras guardam as gemas
+  // assignHiddenGems: shuffles and the first 3 hold the gems
   const shuffled = [...blocks];
   for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
   const gemBlocks = new Set(objective.type === 'gems' ? shuffled.slice(0, CONFIG.gemsForDoor) : []);
   const floorGems = new Set<string>();
-  const grid = tiles.map(row => [...row]); // a grade de partida (a simulação de inimigos começa daqui)
-  // os inimigos nascem depois da grade e das gemas (o sorteio deles vem por último: a grade não muda)
+  const grid = tiles.map(row => [...row]); // the starting grid (the enemy simulation starts from here)
+  // the enemies spawn after the grid and the gems (their roll comes last: the grid does not change)
   const start = spawnStart(def, tiles, door, roll);
   const flowers = new Set(start.filter(e => ENEMY_TYPES[e.kind].rooted).map(e => cellKey(e.x, e.y)));
 
@@ -156,7 +156,7 @@ export function playStage(def: StageDef, seed: number): BotResult {
   const open = (): boolean => {
     if (objective.type === 'gems') return gems >= CONFIG.gemsForDoor;
     if (objective.type === 'braziers') return lit.size >= objective.count;
-    return true; // sobreviver e caçar: o objetivo se cumpre com o tempo e os golpes; o bot confere o caminho
+    return true; // survive and hunt: the objective is met with time and hits; the bot checks the path
   };
   const passable = (x: number, y: number): boolean => {
     if (tiles[y][x] !== EMPTY || flowers.has(cellKey(x, y))) return false;
@@ -166,20 +166,20 @@ export function playStage(def: StageDef, seed: number): BotResult {
   for (let guard = 0; guard < 400; guard++) {
     const parents = new Map<string, string>();
     const dist = bfs(tiles, pos, passable, parents);
-    // 1. a porta aberta e alcançável: fim
+    // 1. the door open and reachable: done
     if (open()) {
       const d = dist.get(cellKey(door.x, door.y));
       if (d !== undefined) {
         walkTo(route(parents, pos, door));
         if (objective.type === 'survive') {
           time = Math.max(time, objective.ms + d * step);
-          trail.push({ t: time, x: door.x, y: door.y }); // espera na porta até o tempo da fase
+          trail.push({ t: time, x: door.x, y: door.y }); // waits at the door until the stage time
         }
         return out(true, 'porta aberta e alcançada');
       }
-      // a porta abriu, mas ainda há caixotes no caminho: segue quebrando, em direção a ela
+      // the door opened, but there are still crates in the way: keeps breaking, toward it
     }
-    // 2. gema no chão ao alcance: recolhe a mais perto
+    // 2. a gem on the floor within reach: collects the closest one
     let best: { k: string; d: number } | null = null;
     for (const k of open() ? [] : floorGems) { const d = dist.get(k); if (d !== undefined && (!best || d < best.d)) best = { k, d }; }
     if (best) {
@@ -187,9 +187,9 @@ export function playStage(def: StageDef, seed: number): BotResult {
       walkTo(route(parents, pos, { x: gx, y: gy })); floorGems.delete(best.k); gems++;
       continue;
     }
-    // 3. põe uma poção onde derruba mais caixotes por passo andado, com fuga garantida
+    // 3. places a potion where it breaks the most crates per step walked, with a guaranteed escape
     const getTile = (x: number, y: number): number | null => (y < 0 || y >= rows || x < 0 || x >= cols ? null : tiles[y][x]);
-    const doorish = open(); // porta aberta e cercada: o que importa é chegar perto dela
+    const doorish = open(); // door open and surrounded: what matters is getting close to it
     const cands: Array<{ at: Pt; hits: string[]; lights: string[]; walk: number; blast: Set<string>; score: number }> = [];
     for (const [k, d] of dist) {
       const [x, y] = k.split(',').map(Number);
@@ -209,7 +209,7 @@ export function playStage(def: StageDef, seed: number): BotResult {
     cands.sort((a, b) => b.score - a.score);
     let pick: { at: Pt; hits: string[]; lights: string[]; walk: number; flee: number; blast: Set<string>; fleeTo: Pt; awayParents: Map<string, string> } | null = null;
     for (const c of cands) {
-      // fuga: sai pela casa livre mais perto fora da cruz, sem passar pela poção
+      // escape: leaves through the nearest free tile outside the cross, without passing over the potion
       const awayParents = new Map<string, string>();
       const away = bfs(tiles, c.at, (px, py) => passable(px, py) && !(px === c.at.x && py === c.at.y), awayParents);
       let flee = Infinity;
@@ -223,7 +223,7 @@ export function playStage(def: StageDef, seed: number): BotResult {
       const left = [...floorGems].length + gemBlocks.size;
       return out(false, `travou: sem caixote ao alcance (${left} gema(s) fora de alcance, ${gems} recolhida(s))`);
     }
-    // anda até a casa, põe a poção, foge pelo caminho fora da cruz e espera a explosão
+    // walks to the tile, places the potion, escapes along the path outside the cross and waits for the explosion
     walkTo(route(parents, pos, pick.at));
     const placed = time;
     const fleePath = route(pick.awayParents, pick.at, pick.fleeTo);
@@ -243,7 +243,7 @@ export function playStage(def: StageDef, seed: number): BotResult {
   return out(false, 'travou: passos demais (bot em laço)');
 }
 
-/** Resumo de várias sementes de uma fase. */
+/** Summary of several seeds of a stage. */
 export function playMany(def: StageDef, seeds: number[]): { results: BotResult[]; wins: number; worstMs: number; medianMs: number; worstTwoMs: number } {
   const results = seeds.map(s => playStage(def, s));
   const times = results.filter(r => r.won).map(r => r.timeMs).sort((a, b) => a - b);

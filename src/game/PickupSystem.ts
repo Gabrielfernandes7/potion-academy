@@ -1,6 +1,6 @@
-// Itens no chão: gemas, baús, corações e power-ups. Nascem quando um caixote quebra ou um inimigo
-// morre, e são coletados quando a Roo pisa na casa (coordenadas de grade).
-// As regras puras estão em game/pickupRules.ts e game/rewards.ts.
+// Items on the floor: gems, chests, hearts and power-ups. They spawn when a crate breaks or an enemy
+// dies, and are collected when Roo steps on the tile (grid coordinates).
+// The pure rules live in game/pickupRules.ts and game/rewards.ts.
 import Phaser from 'phaser';
 import { BOMB_ORDER, BOMB_TYPES, BombId, CONFIG } from '../config';
 import { canUseBomb } from './loadout';
@@ -17,7 +17,7 @@ export class PickupSystem {
 
   constructor(private readonly scene: MainScene) {}
 
-  // Sorteio de um bloco destruído. Pode não sair nada (bloco vazio).
+  // Roll for a destroyed block. It may yield nothing (empty block).
   spawnReward(x: number, y: number): void {
     if (this.scene.gemBlocks.has(`${x},${y}`)) {
       this.spawnPickupSprite(x, y, 'gem');
@@ -25,12 +25,12 @@ export class PickupSystem {
     }
     const rolled = rollReward();
     if (rolled === null) return;
-    // na fase do chefe não há porta: a gema não nasce
+    // on the boss stage there is no door: the gem does not spawn
     const final = resolveRewardType(rolled, !!this.scene.def.door && !this.scene.isBossStage);
     if (final === null) return;
-    // o baú já nasce com o item sorteado pela tabela desta fase
+    // the chest already spawns with the item rolled from this stage's table
     const prize = final === 'chest' ? rollChestPrize(this.scene.def.chest) : undefined;
-    // +frasco e +raio nascem já com a poção que fortalecem (uma das que a Roo tem)
+    // +flask and +range spawn already tied to the potion they strengthen (one Roo owns)
     const shown = prize ?? final;
     const potion = isPotionPowerup(shown) ? pickPowerupPotion(BOMB_ORDER.filter(canUseBomb)) : undefined;
     this.spawnPickupSprite(x, y, final, prize, potion);
@@ -59,12 +59,12 @@ export class PickupSystem {
     this.pickups.push({ gridX: x, gridY: y, type, prize, potion, sprite, halo });
   }
 
-  // "Fogo", "Água"...: a poção que recebeu o power-up
+  // "Fogo", "Água"...: the potion that received the power-up
   private potionShortName(potion: BombId): string {
     return BOMB_TYPES[potion].label.replace('Poção ', '').replace('de ', '').toUpperCase();
   }
 
-  /** Tira um item do chão sem dar o efeito dele (o ratinho o leva). Devolve o que era, para quem precisar devolver. */
+  /** Removes an item from the floor without applying its effect (the rat takes it). Returns what it was, for whoever needs to return it. */
   removePickup(pickup: Pickup): { type: PickupType; prize?: PickupType; potion?: BombId } {
     const s = this.scene;
     s.tweens.killTweensOf(pickup.sprite);
@@ -80,7 +80,7 @@ export class PickupSystem {
 
   collectPickup(pickup: Pickup): void {
     const s = this.scene;
-    // o baú abre na hora e dá o item sorteado para ele
+    // the chest opens right away and gives him the rolled item
     this.applyItem(pickup.type === 'chest' ? (pickup.prize ?? 'heart') : pickup.type, pickup);
     collectSparkle(s, pickup.sprite.x, pickup.sprite.y, pickupHalo(pickup.type, pickup.potion) ?? 0xffe082);
     s.tweens.killTweensOf(pickup.sprite);
@@ -103,7 +103,7 @@ export class PickupSystem {
         if (doorOpensByGem(s.objective, s.gems, s.isBossStage, s.doorOpen)) s.openDoor();
         break;
       case 'chest':
-        // nunca chega aqui: o baú é aberto em collectPickup
+        // never reaches here: the chest is opened in collectPickup
         break;
       case 'heart':
         s.player.hp = healRoo(s.player.hp);

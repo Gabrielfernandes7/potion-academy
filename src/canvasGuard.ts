@@ -1,17 +1,17 @@
-// Leitura de pixels do canvas bloqueada: alguns navegadores (Safari com a proteção contra rastreamento e
-// impressão digital, modo de bloqueio, extensões de privacidade) fazem `getImageData` lançar "InvalidStateError:
-// The object is in an invalid state." Sem isto, o próprio Phaser cai ao carregar (ele testa a leitura de pixels ao
-// ser importado) e NADA aparece na tela.
+// Canvas pixel reads blocked: some browsers (Safari with tracking and fingerprinting
+// protection, Lockdown Mode, privacy extensions) make `getImageData` throw "InvalidStateError:
+// The object is in an invalid state." Without this, Phaser itself crashes on load (it tests pixel reads when
+// imported) and NOTHING appears on screen.
 //
-// Este módulo precisa ser o PRIMEIRO import de cada página (antes de qualquer coisa que importe o Phaser).
-// Se a leitura falhar, devolve uma imagem vazia marcada, e `putImageData` ignora imagens marcadas: o canvas
-// mantém o que já foi desenhado nele. O custo é só visual (sem a recoloração das formas da Roo e sem o contorno
-// dos chefes), mas o jogo abre e os personagens aparecem.
+// This module must be the FIRST import of every page (before anything that imports Phaser).
+// If the read fails, it returns a marked empty image, and `putImageData` ignores marked images: the canvas
+// keeps what was already drawn on it. The cost is only visual (no recoloring of Roo's forms and no outline
+// on the bosses), but the game opens and the characters appear.
 
 const blank = new WeakSet<ImageData>();
 let blocked = false;
 
-/** Verdadeiro se o navegador recusou ler pixels de um canvas (os efeitos que dependem disso ficam desligados). */
+/** True if the browser refused to read pixels from a canvas (effects that depend on it stay off). */
 export function canvasReadBlocked(): boolean {
   return blocked;
 }
@@ -35,7 +35,7 @@ if (typeof CanvasRenderingContext2D !== 'undefined') {
   };
 
   proto.putImageData = function (this: CanvasRenderingContext2D, imageData: ImageData, ...rest: unknown[]): void {
-    if (blank.has(imageData)) return; // não apaga o que já está desenhado com uma imagem vazia
+    if (blank.has(imageData)) return; // does not erase what is already drawn with an empty image
     (originalPut as (...a: unknown[]) => void).apply(this, [imageData, ...rest]);
   } as typeof originalPut;
 }

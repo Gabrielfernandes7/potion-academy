@@ -1,24 +1,24 @@
-// Quadros derivados (squash and stretch em pixels inteiros): em vez de redesenhar um corpo para cada pose, parte-se de um
-// quadro que já existe e se comprime, estica, desloca ou acende em branco. Sem suavização, sem girar, só linhas inteiras de
-// pixels, como pede o estilo (pixel art em escala inteira). Serve às poses de antecipação e impacto (agachar, pular, encolher).
+// Derived frames (squash and stretch in whole pixels): instead of redrawing a body for each pose, start from an
+// existing frame and compress, stretch, shift or flash it white. No smoothing, no rotation, only whole rows of
+// pixels, as the style requires (pixel art at integer scale). Used for anticipation and impact poses (crouch, jump, shrink).
 import type Phaser from 'phaser';
 
 export interface DeriveOp {
-  /** Linha onde o corpo "dobra": acima fica a parte que se mexe; abaixo, os pés. Padrão: 55% da altura. */
+  /** Row where the body "bends": above it is the part that moves; below, the feet. Default: 55% of the height. */
   split?: number;
-  /** Comprime: a parte de cima desce n linhas (agachar, encolher). */
+  /** Compress: the upper part moves down n rows (crouch, shrink). */
   squash?: number;
-  /** Estica: a parte de cima sobe n linhas e as linhas do meio se repetem (pular, esticar). */
+  /** Stretch: the upper part moves up n rows and the middle rows repeat (jump, stretch). */
   stretch?: number;
-  /** Desloca o corpo inteiro n pixels para o lado. */
+  /** Shifts the whole body n pixels sideways. */
   dx?: number;
-  /** Pinta o corpo de branco (clarão); só onde há pixel. */
+  /** Paints the body white (flash); only where there are pixels. */
   flash?: boolean;
 }
 
 type Img = CanvasImageSource & { width: number; height: number };
 
-/** Cria `dstKey` a partir de `srcKey` com a operação pedida. Devolve false se o quadro de origem não existe. */
+/** Creates `dstKey` from `srcKey` with the requested operation. Returns false if the source frame does not exist. */
 export function deriveTexture(scene: Phaser.Scene, srcKey: string, dstKey: string, op: DeriveOp): boolean {
   if (!scene.textures.exists(srcKey)) return false;
   const src = scene.textures.get(srcKey).getSourceImage() as Img;
@@ -34,10 +34,10 @@ export function deriveTexture(scene: Phaser.Scene, srcKey: string, dstKey: strin
   const dx = op.dx ?? 0;
   const squash = op.squash ?? 0;
   const stretch = op.stretch ?? 0;
-  // pés: a metade de baixo, sempre onde estava
+  // feet: the lower half, always where it was
   ctx.drawImage(src, 0, split, w, h - split, dx, split, w, h - split);
   if (stretch > 0) {
-    // as linhas logo acima dos pés se repetem para preencher o vão que o corpo deixou ao subir
+    // the rows right above the feet repeat to fill the gap the body left when rising
     for (let i = 0; i < stretch; i++) ctx.drawImage(src, 0, split - 1, w, 1, dx, split - stretch + i, w, 1);
     ctx.drawImage(src, 0, 0, w, split - 1, dx, -stretch, w, split - 1);
   } else {

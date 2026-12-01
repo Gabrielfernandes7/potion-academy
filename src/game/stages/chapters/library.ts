@@ -1,9 +1,9 @@
-// Capítulo A Biblioteca Proibida: o scriptorium do mosteiro, onde as escrituras estão presas por correntes.
-// Quatro fases (3 de estantes e salas, e o Leão Verde no fim). Entre a Torre e o Retorno.
+// Chapter The Forbidden Library: the monastery scriptorium, where the scriptures are chained.
+// Four stages (3 of shelves and rooms, and the Green Lion at the end). Between the Tower and the Return.
 import { CHEST_RICH } from '../chests';
 import type { ChapterSpec } from '../types';
 
-export const BIBLIOTECA: ChapterSpec = {
+export const LIBRARY: ChapterSpec = {
   id: 'biblioteca',
   name: 'A BIBLIOTECA PROIBIDA',
   place: 'Scriptorium acorrentado',

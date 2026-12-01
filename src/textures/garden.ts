@@ -1,9 +1,9 @@
-// Texturas do jardim (fase 4): grama, sebe, canteiro de flores e portão.
-// Mesmas regras do cenário do castelo: 40 x 40 px, desenhadas em camadas, sem imagens prontas.
+// Garden textures (stage 4): grass, hedge, flowerbed and gate.
+// Same rules as the castle scenery: 40 x 40 px, drawn in layers, no ready-made images.
 import type { MakeFn } from './make';
 import { GARDEN_PALETTE as P } from './gardenPalette';
 
-// Pontos fixos (sem sorteio): o desenho é sempre igual, e o catálogo mostra o mesmo que o jogo.
+// Fixed points (no roll): the drawing is always the same, and the catalog shows the same as the game.
 const BLADES_A: Array<[number, number]> = [[5, 9], [14, 28], [24, 6], [31, 19], [9, 34], [35, 33], [20, 21]];
 const BLADES_B: Array<[number, number]> = [[8, 16], [18, 5], [28, 30], [34, 10], [12, 36], [4, 26], [26, 18]];
 
@@ -29,7 +29,7 @@ export function drawGarden(make: MakeFn): void {
   });
 
   make('g_wall', (g, T) => {
-    // sebe alta e densa, de folhagem em camadas
+    // tall, dense hedge, with layered foliage
     g.fillStyle(P.hedgeBase); g.fillRect(0, 0, T, T);
     const puffs: Array<[number, number, number]> = [
       [9, 9, 9], [23, 8, 9], [33, 14, 8], [8, 24, 9], [21, 22, 10], [33, 29, 9], [12, 35, 8], [27, 36, 8],
@@ -44,7 +44,7 @@ export function drawGarden(make: MakeFn): void {
   });
 
   make('g_block', (g, T) => {
-    // canteiro de madeira com flores (destrutível)
+    // wooden flowerbed with flowers (destructible)
     g.fillStyle(0x3e2723); g.fillRect(2, 15, T - 4, T - 17);
     g.fillStyle(0x8d6e63); g.fillRect(4, 17, T - 8, T - 21);
     g.fillStyle(0xa1887f); g.fillRect(4, 17, T - 8, 3);
@@ -62,7 +62,7 @@ export function drawGarden(make: MakeFn): void {
   });
 
   make('gate_closed', (g, T) => {
-    // portão de madeira com ferragens, preso por um cadeado
+    // wooden gate with ironwork, held by a padlock
     g.fillStyle(0x3e2723); g.fillRect(2, 2, T - 4, T - 4);
     g.fillStyle(0x6d4c41); g.fillRect(4, 4, T - 8, T - 8);
     g.fillStyle(0x4e342e);
@@ -73,7 +73,7 @@ export function drawGarden(make: MakeFn): void {
   });
 
   make('gate_open', (g, T) => {
-    // portão aberto: luz verde-clara no vão
+    // open gate: light green light in the gap
     g.fillStyle(0x3e2723); g.fillRect(2, 2, T - 4, T - 4);
     g.fillStyle(0x2e7d32); g.fillRect(4, 4, T - 8, T - 8);
     g.fillStyle(0x81c784); g.fillRect(7, 7, T - 14, T - 14);

@@ -1,24 +1,24 @@
-// Persistência em localStorage.
-// ATENÇÃO: as chaves 'bombroo_owned' e as de fases não podem ser renomeadas sem uma migração, senão os jogadores perdem o progresso.
-// 'bombroo_bank' (o OURO, que foi tirado do jogo) não é mais lida nem gravada: saves antigos só a deixam sem uso.
+// Persistence in localStorage.
+// WARNING: the 'bombroo_owned' and stage keys cannot be renamed without a migration, or players lose their progress.
+// 'bombroo_bank' (the OURO, which was removed from the game) is no longer read or written: old saves just leave it unused.
 
 import { BOMB_ORDER, BombId } from './config';
 import { STAGE_SCHEMA, migrateCompleted } from './game/stages/migration';
 import { FORM_LESSONS, learnedAfter, type LessonForm } from './game/learning';
 import type { FormId } from './game/forms/types';
 
-// Versão do formato do save inteiro (as seis chaves juntas). A numeração das fases tem a sua própria versão
-// (STAGES_SCHEMA_KEY). Ao mudar o formato de uma chave, aumente SAVE_VERSION e acrescente o passo em `SAVE_STEPS`.
+// Version of the whole save format (the six keys together). The stage numbering has its own version
+// (STAGES_SCHEMA_KEY). When changing a key's format, increase SAVE_VERSION and add the step to `SAVE_STEPS`.
 export const SAVE_VERSION = 1;
 const SAVE_VERSION_KEY = 'bombroo_save_version';
 const OWNED_KEY = 'bombroo_owned';
 const STAGES_KEY = 'bombroo_stages_completed';
-const STAGES_SCHEMA_KEY = 'bombroo_stages_schema'; // versão da numeração das fases (game/stages/migration.ts)
-const FORMS_KEY = 'bombroo_forms'; // transformações aprendidas (chave nova; o fogo é de nascença)
-const ARENA_KEY = 'bombroo_arena_wins'; // chefes já vencidos na Arena (chave nova; não mexe no progresso antigo)
+const STAGES_SCHEMA_KEY = 'bombroo_stages_schema'; // version of the stage numbering (game/stages/migration.ts)
+const FORMS_KEY = 'bombroo_forms'; // learned transformations (new key; fire is innate)
+const ARENA_KEY = 'bombroo_arena_wins'; // bosses already beaten in the Arena (new key; does not touch the old progress)
 
-// Validadores dos dados salvos: o JSON pode vir corrompido, de uma versão antiga ou editado à mão. Cada um devolve só o
-// que é válido e descarta o resto (identificadores desconhecidos, tipos errados, duplicatas).
+// Validators for the saved data: the JSON may come corrupted, from an old version or edited by hand. Each returns only
+// what is valid and discards the rest (unknown identifiers, wrong types, duplicates).
 export function cleanStrings(raw: unknown, allowed?: readonly string[]): string[] {
   if (!Array.isArray(raw)) return [];
   const out: string[] = [];
@@ -33,7 +33,7 @@ export function cleanStageList(raw: unknown): number[] {
   return out;
 }
 
-/** O progresso numa forma só: poções, fases (na numeração atual), formas aprendidas e chefes vencidos na Arena. */
+/** Progress in a single shape: potions, stages (in the current numbering), learned forms and bosses beaten in the Arena. */
 export interface SaveData {
   owned: BombId[];
   stages: number[];
@@ -54,18 +54,18 @@ export const Storage = {
     try {
       localStorage.setItem(k, JSON.stringify(v));
     } catch {
-      // localStorage indisponível (modo privado, cota cheia): o jogo segue sem persistir.
+      // localStorage unavailable (private mode, full quota): the game goes on without persisting.
     }
   },
 };
 
-// O save é carregado (e migrado) na primeira vez que alguém o usa, não ao importar o módulo: assim os testes
-// preparam o localStorage antes e importar `storage.ts` não grava nada.
+// The save is loaded (and migrated) the first time someone uses it, not when the module is imported: that way the tests
+// prepare localStorage beforehand and importing `storage.ts` writes nothing.
 let owned: BombId[] = [];
 let loaded = false;
 
-// SAVE_STEPS[v] leva o save da versão v para a v + 1. Hoje só existe a versão 1 (a versão 0 é o save de antes de ela
-// existir, que tem o mesmo formato): o passo 0 só carimba. Veja também game/stages/migration.ts, para as fases.
+// SAVE_STEPS[v] takes the save from version v to v + 1. Today only version 1 exists (version 0 is the save from before it
+// existed, which has the same format): step 0 only stamps it. See also game/stages/migration.ts, for the stages.
 const SAVE_STEPS: Record<number, () => void> = {
   0: () => {},
 };
@@ -79,7 +79,7 @@ function loadSave(): void {
   stampSaveVersion();
 }
 
-// Um save mais novo que este jogo (versão maior) fica como está: não migramos nem rebaixamos o que não conhecemos.
+// A save newer than this game (higher version) stays as it is: we neither migrate nor downgrade what we do not know.
 function stampSaveVersion(): void {
   const stored = Storage.get<unknown>(SAVE_VERSION_KEY, 0);
   const version = typeof stored === 'number' && Number.isInteger(stored) && stored >= 0 ? stored : 0;
@@ -88,7 +88,7 @@ function stampSaveVersion(): void {
   Storage.set(SAVE_VERSION_KEY, SAVE_VERSION);
 }
 
-/** Só para testes: esquece o que foi carregado, para ler o localStorage de novo. */
+/** Tests only: forgets what was loaded, to read localStorage again. */
 export function resetSaveCache(): void {
   loaded = false;
   owned = [];
@@ -99,15 +99,15 @@ export function hasBombType(t: BombId): boolean {
   return owned.includes(t);
 }
 
-// A poção passa a ser da Roo (aprendida na jornada, sem custo).
+// The potion now belongs to Roo (learned on the journey, at no cost).
 export function grantBombType(t: BombId): void {
   if (hasBombType(t)) return;
   owned.push(t);
   Storage.set(OWNED_KEY, owned);
 }
 
-// Rastreamento de fases concluídas. A numeração das fases tem versão: se o jogo inseriu fases desde
-// a última vez, o progresso salvo é renumerado uma vez, ao carregar.
+// Tracking of completed stages. The stage numbering is versioned: if the game inserted stages since
+// last time, the saved progress is renumbered once, on load.
 function migrateStageProgress(): void {
   const version = Storage.get<unknown>(STAGES_SCHEMA_KEY, null);
   if (version === STAGE_SCHEMA) return;
@@ -133,7 +133,7 @@ export function markStageCompleted(stage: number): void {
   if (learned) grantBombType(learned);
 }
 
-// Vitórias na Arena de treino: guardam só o id de cada chefe vencido (abre a página dele no Manuscrito).
+// Training Arena wins: store only the id of each boss beaten (opens its page in the Manuscript).
 export function arenaWins(): string[] {
   loadSave();
   return cleanStrings(Storage.get<unknown>(ARENA_KEY, []));
@@ -148,8 +148,8 @@ export function markArenaWin(boss: string): void {
   }
 }
 
-// Transformações: o fogo é de nascença. As outras são aprendidas na lição da fase (game/learning.ts) e ficam
-// guardadas; quem já concluiu a fase da lição conta como tendo aprendido (saves antigos não perdem nada).
+// Transformations: fire is innate. The others are learned in the stage lesson (game/learning.ts) and are
+// stored; whoever already completed the lesson stage counts as having learned it (old saves lose nothing).
 export function knowsForm(f: FormId): boolean {
   loadSave();
   if (f === 'fire') return true;
@@ -166,7 +166,7 @@ export function learnForm(f: FormId): void {
   Storage.set(FORMS_KEY, have);
 }
 
-/** Uma cópia do progresso atual (já migrado para a numeração atual das fases). */
+/** A copy of the current progress (already migrated to the current stage numbering). */
 export function snapshotSave(): SaveData {
   loadSave();
   return {
@@ -178,8 +178,8 @@ export function snapshotSave(): SaveData {
 }
 
 /**
- * Junta um progresso ao atual (união: nada do que o jogador já tem se perde). `data` deve estar na numeração atual das
- * fases e já validado (veja saveFile.ts). Devolve quantos itens novos entraram.
+ * Merges a progress into the current one (union: nothing the player already has is lost). `data` must be in the current
+ * stage numbering and already validated (see saveFile.ts). Returns how many new items came in.
  */
 export function mergeSave(data: SaveData): number {
   loadSave();

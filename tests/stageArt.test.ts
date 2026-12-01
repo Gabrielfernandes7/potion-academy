@@ -1,54 +1,54 @@
 import { describe, expect, it } from 'vitest';
-import { PLACAS_DAS_FASES, placaDaFase } from '../src/game/stageArt';
+import { STAGE_PLATES, stagePlate } from '../src/game/stageArt';
 import { STAGES } from '../src/game/stages/index';
-import { PLACAS, SPRITES_DAS_PLACAS } from '../src/pages/placas';
-import type { Ctx } from '../src/pages/livroDraw';
+import { PLATES, PLATE_SPRITES } from '../src/pages/plates';
+import type { Ctx } from '../src/pages/bookDraw';
 
-function contextoFalso(registro: number[][]): Ctx {
-  const alvo: Record<string, unknown> = {};
-  return new Proxy(alvo, {
-    get: (_t, nome: string) => (nome in alvo ? alvo[nome] : (...args: unknown[]): void => { registro.push(args.filter((a): a is number => typeof a === 'number')); }),
-    set: (_t, nome: string, v) => { alvo[nome] = v; return true; },
+function fakeContext(registry: number[][]): Ctx {
+  const target: Record<string, unknown> = {};
+  return new Proxy(target, {
+    get: (_t, name: string) => (name in target ? target[name] : (...args: unknown[]): void => { registry.push(args.filter((a): a is number => typeof a === 'number')); }),
+    set: (_t, name: string, v) => { target[name] = v; return true; },
   }) as unknown as Ctx;
 }
 
-describe('a gravura que abre cada fase', () => {
-  it('há uma para cada fase da campanha, na ordem das fases', () => {
-    expect(PLACAS_DAS_FASES).toHaveLength(STAGES.length);
-    expect(PLACAS_DAS_FASES).toHaveLength(20);
+describe('the engraving that opens each stage', () => {
+  it('there is one for each campaign stage, in stage order', () => {
+    expect(STAGE_PLATES).toHaveLength(STAGES.length);
+    expect(STAGE_PLATES).toHaveLength(20);
   });
-  it('toda gravura existe, e a Biblioteca usa as 4 partes, o Observatório 3 e a Torre 2, uma de cada vez', () => {
-    for (const p of PLACAS_DAS_FASES) expect(typeof PLACAS[p.placa], p.placa).toBe('function');
-    const variantes = (id: string): number[] => PLACAS_DAS_FASES.filter(p => p.placa === id).map(p => p.variante);
+  it('every engraving exists, and the Library uses its 4 parts, the Observatory 3 and the Tower 2, one at a time', () => {
+    for (const p of STAGE_PLATES) expect(typeof PLATES[p.plate], p.plate).toBe('function');
+    const variantes = (id: string): number[] => STAGE_PLATES.filter(p => p.plate === id).map(p => p.variant);
     expect(variantes('biblioteca')).toEqual([0, 1, 2, 3]);
     expect(variantes('observatorio')).toEqual([0, 1, 2]);
     expect(variantes('torre')).toEqual([0, 1]);
   });
-  it('cada capítulo tem a sua cara: o chefe de cada um abre com a gravura do chefe ou do lugar dele', () => {
-    const chefe = (i: number): string => placaDaFase(i).placa;
+  it('each chapter has its own look: each boss opens with the engraving of the boss or its place', () => {
+    const chefe = (i: number): string => stagePlate(i).plate;
     expect(chefe(4)).toBe('poco'); // Quimera
     expect(chefe(8)).toBe('duelo'); // Belladona
-    expect(chefe(12)).toBe('biblioteca'); // Leão Verde
+    expect(chefe(12)).toBe('biblioteca'); // Green Lion
     expect(chefe(16)).toBe('ciclo'); // Ouroboros
-    expect(chefe(20)).toBe('retorno'); // Mandrágora e o portão
+    expect(chefe(20)).toBe('retorno'); // Mandrake and the gate
   });
-  it('a Arena e o duelo usam a gravura do duelo; fase fora do intervalo também', () => {
-    expect(placaDaFase(0).placa).toBe('duelo');
-    expect(placaDaFase(99).placa).toBe('duelo');
+  it('the Arena and the duel use the duel engraving; a stage outside the range too', () => {
+    expect(stagePlate(0).plate).toBe('duelo');
+    expect(stagePlate(99).plate).toBe('duelo');
   });
-  it('cada gravura roda em vários instantes e variantes, sem erro e sem NaN', () => {
-    for (const p of PLACAS_DAS_FASES) {
+  it('each engraving runs at several instants and variants, without errors and without NaN', () => {
+    for (const p of STAGE_PLATES) {
       for (const t of [0, 1.3, 7.9, 33]) {
         const reg: number[][] = [];
-        expect(() => PLACAS[p.placa](contextoFalso(reg), t, {}, p.variante), `${p.placa}/${p.variante} t=${t}`).not.toThrow();
+        expect(() => PLATES[p.plate](fakeContext(reg), t, {}, p.variant), `${p.plate}/${p.variant} t=${t}`).not.toThrow();
         expect(reg.length).toBeGreaterThan(10);
-        // uma só asserção por gravura: um expect por número (centenas de milhares) custava ~2 s e não o jogo
+        // a single assertion per engraving: one expect per number (hundreds of thousands) cost ~2 s and not the game
         const ruins = reg.filter(args => args.some(n => !Number.isFinite(n))).map(args => args.join(','));
-        expect(ruins, `${p.placa}/${p.variante} t=${t}`).toEqual([]);
+        expect(ruins, `${p.plate}/${p.variant} t=${t}`).toEqual([]);
       }
     }
   });
-  it('as gravuras de lugar pedem os sprites dos inimigos e dos chefes que mostram', () => {
-    for (const k of ['chimera_idle_0', 'lion_idle_0', 'enemy_lantern', 'enemy_clock', 'enemy_owl']) expect(SPRITES_DAS_PLACAS).toContain(k);
+  it('the place engravings ask for the sprites of the enemies and bosses they show', () => {
+    for (const k of ['chimera_idle_0', 'lion_idle_0', 'enemy_lantern', 'enemy_clock', 'enemy_owl']) expect(PLATE_SPRITES).toContain(k);
   });
 });

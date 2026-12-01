@@ -1,14 +1,14 @@
-// Névoa: uma camada escura sobre a fase com um círculo claro em volta da Roo. É um efeito de
-// tela, sem regra de jogo (os inimigos continuam onde estão, só não se vê). As regras puras
-// estão em fogRules.ts. Usada por fases com `fog` (stages/types.ts) e pelo lab (src/lab).
+// Fog: a dark layer over the stage with a clear circle around Roo. It is a screen
+// effect, with no game rule (enemies stay where they are, they just cannot be seen). The pure rules
+// live in fogRules.ts. Used by stages with `fog` (stages/types.ts).
 import Phaser from 'phaser';
 import { FOG_DARKNESS, clampFogRadius, fogRadiusPx } from './fogRules';
 
 const BRUSH_KEY = 'fog_brush';
-const BRUSH_R = 128; // raio da textura do pincel (é ampliada ou reduzida ao raio da névoa)
-const RINGS = 5;     // degraus do contorno: pixel art, sem degradê suave
+const BRUSH_R = 128; // radius of the brush texture (it is scaled up or down to the fog radius)
+const RINGS = 5;     // outline steps: pixel art, no smooth gradient
 
-// Pincel redondo em degraus: o centro apaga a névoa por completo e a borda, pouco.
+// Stepped round brush: the center erases the fog completely and the edge, a little.
 function ensureBrush(scene: Phaser.Scene): void {
   if (scene.textures.exists(BRUSH_KEY)) return;
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
@@ -54,11 +54,11 @@ export class Fog {
   setDarkness(d: number): void { this.darkness = Math.min(1, Math.max(0, d)); }
   setBreathing(on: boolean): void { this.breathe = on; }
 
-  // Redesenha a névoa com o círculo claro em (x, y), em pixels do mundo.
+  // Redraws the fog with the clear circle at (x, y), in world pixels.
   update(x: number, y: number): void {
     const r = fogRadiusPx(this.radiusTiles, this.tile, this.scene.time.now, this.breathe);
-    // a névoa é uma textura do tamanho do jogo inteiro: refazê-la todo quadro pesa no celular. Só se refaz quando a posição
-    // ou o raio (em passos de 2 px, que ninguém percebe) mudou.
+    // the fog is a texture the size of the whole game: redoing it every frame is heavy on phones. It is only redone when the position
+    // or the radius (in 2 px steps, which nobody notices) changed.
     const rq = Math.round(r / 2) * 2;
     const xq = Math.round(x);
     const yq = Math.round(y);

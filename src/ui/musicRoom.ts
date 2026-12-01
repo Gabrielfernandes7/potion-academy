@@ -1,10 +1,10 @@
-// Sala de Música: overlay DOM (#music-overlay) com a Roo de maestro e a escolha da faixa.
-// Abre pelo botão SALA DE MÚSICA do menu. A faixa escolhida vale para o menu e as partidas.
+// Music Room: DOM overlay (#music-overlay) with Roo as maestro and the track choice.
+// Opens from the menu's SALA DE MÚSICA button. The chosen track applies to the menu and the matches.
 import { audio } from '../audio/AudioEngine';
 import { SCENE_TRACKS, trackById } from '../audio/tracks';
 import { byId, isShown, setShown } from './dom';
 
-// Uma faixa para cada parte do jogo; a Sala só deixa ouvir (não muda o que toca nas fases).
+// One track for each part of the game; the Room only lets you listen (it does not change what plays in the stages).
 const PARTS: { id: string; part: string }[] = [
   { id: 'nocturno', part: 'Menu e carta' },
   { id: 'alambique', part: 'Fase 1 · O Chamado' },
@@ -13,17 +13,17 @@ const PARTS: { id: string; part: string }[] = [
   { id: 'jardim', part: 'Fase 4 · O Retorno' },
   { id: 'vesperas', part: 'Confissão e final' },
 ];
-const FRAME_MS = 500; // a Roo "rege" trocando de quadro
+const FRAME_MS = 500; // Roo "conducts" by swapping frames
 
 export interface MusicRoomDeps {
-  musicOn: () => boolean; // preferência MÚSICA da jogadora
-  unlock: () => void; // libera o áudio do navegador (exige um gesto)
-  maestroFrames: () => string[]; // imagens dos quadros do maestro (data URLs)
+  musicOn: () => boolean; // the player's MÚSICA preference
+  unlock: () => void; // unlocks the browser's audio (requires a gesture)
+  maestroFrames: () => string[]; // images of the maestro frames (data URLs)
 }
 
 let deps: MusicRoomDeps | null = null;
 let index = 0;
-let heard = false; // já tocou alguma faixa na Sala
+let heard = false; // some track has already played in the Room
 let frameTimer: ReturnType<typeof setInterval> | null = null;
 
 function refresh(): void {
@@ -95,7 +95,7 @@ export function closeMusicRoom(): void {
   setShown('music-overlay', false);
   if (frameTimer) clearInterval(frameTimer);
   frameTimer = null;
-  if (deps?.musicOn()) audio.playTrack(SCENE_TRACKS.menu); // volta à música do menu
+  if (deps?.musicOn()) audio.playTrack(SCENE_TRACKS.menu); // back to the menu music
 }
 
 export function isMusicRoomOpen(): boolean {

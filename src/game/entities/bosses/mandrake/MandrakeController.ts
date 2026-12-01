@@ -1,14 +1,14 @@
-// Mandrágora, feiticeira do jardim: habilidades e falas. O resto (vida, fases, tempos, avisos,
-// dano e derrota) vem de BossBase. As regras puras estão em mandrake.ts e são testadas.
+// Mandrake, sorceress of the garden: abilities and lines. The rest (life, phases, timers, warnings,
+// damage and defeat) comes from BossBase. The pure rules live in mandrake.ts and are tested.
 //
-// Ela domina terra e água (a terra não a machuca; a água a cura) e teme o fogo.
-// Habilidades (cada uma mostra um aviso no chão antes de acontecer; ver docs/03-mundo.md):
-//   roots  : raízes de terra sobem na linha (ou coluna) em que você está.
-//   tide   : anéis de água se expandem a partir dela, um depois do outro; uma faixa fica seca.
-//   burrow : some no chão e ressurge onde você estava, com um abalo de terra. Depois de
-//            ressurgir fica EXPOSTA por um tempo: leva dano extra. É a hora de atacar.
-//   shriek : (só furiosa) um grito que atinge quase tudo; casas verdes são seguras.
-//   sprouts: (só furiosa) faz brotar flores do mal.
+// She masters earth and water (earth does not hurt her; water heals her) and fears fire.
+// Abilities (each shows a floor warning before it happens; see docs/03-mundo.md):
+//   roots  : earth roots rise along the row (or column) you are on.
+//   tide   : water rings expand from her, one after another; one band stays dry.
+//   burrow : vanishes into the ground and resurfaces where you were, with an earth tremor. After
+//            resurfacing she is EXPOSED for a while: takes extra damage. That is the time to attack.
+//   shriek : (furious only) a scream that hits almost everything; green tiles are safe.
+//   sprouts: (furious only) makes evil flowers sprout.
 import { CONFIG, ElementId } from '../../../../config';
 import type { MainScene } from '../../../../scenes/MainScene';
 import { BossBase, center } from '../BossBase';
@@ -41,7 +41,7 @@ export class MandrakeController extends BossBase {
   }
 
   protected damageFor(element: ElementId): number {
-    // exposta (depois de Cavar): +2 de dano em qualquer golpe
+    // exposed (after Burrow): +2 damage on any hit
     return MANDRAKE_DAMAGE[element] + (this.exposedMs > 0 ? 2 : 0);
   }
 
@@ -88,7 +88,7 @@ export class MandrakeController extends BossBase {
     const target = this.targetTile();
     const horizontal = random() < 0.5;
     const tiles = lineTiles(target.x, target.y, horizontal, this.isOpen);
-    // furiosa: raízes nos dois sentidos, em cruz
+    // furious: roots in both directions, in a cross
     if (this.phase === 2) {
       for (const t of lineTiles(target.x, target.y, !horizontal, this.isOpen)) {
         if (!tiles.some(o => o.x === t.x && o.y === t.y)) tiles.push(t);
@@ -135,7 +135,7 @@ export class MandrakeController extends BossBase {
       this.explode(tiles, 'earth');
       this.hidden = false;
       this.state = 'idle';
-      // exposta: leva dano extra e demora a agir de novo
+      // exposed: takes extra damage and takes a while to act again
       this.exposedMs = EXPOSED_MS;
       this.sprite.setTint(0xffe0a0);
       this.scene.floatingText(this.gridX, this.gridY - 1, 'EXPOSTA!', '#ffd54f');

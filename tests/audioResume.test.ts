@@ -1,6 +1,6 @@
-// O navegador suspende o áudio (troca de aba, economia de energia, ligação) e só o libera com um gesto.
-// O motor tem de pedir a retomada também quando só os EFEITOS estão ligados (a música desligada), e não deve
-// enfileirar efeitos num contexto suspenso. Era uma das causas possíveis do relato "o som não toca".
+// The browser suspends audio (tab switch, power saving, phone call) and only releases it with a gesture.
+// The engine has to ask for a resume also when only EFFECTS are on (music off), and must not
+// queue effects on a suspended context. It was one of the possible causes of the "o som não toca" report.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { audio } from '../src/audio/AudioEngine';
 import { FakeContext } from './helpers/fakeAudio';
@@ -12,14 +12,14 @@ function fresh(state: 'running' | 'suspended'): FakeContext {
   return ctx;
 }
 
-describe('áudio: retomada do contexto', () => {
+describe('audio: context resume', () => {
   beforeEach(() => {
     audio.stop();
     audio.sfx = false;
     audio.enabled = false;
   });
 
-  it('só os efeitos ligados: voltar do suspenso retoma o contexto', () => {
+  it('only effects on: coming back from suspended resumes the context', () => {
     const ctx = fresh('suspended');
     audio.sfx = true;
     audio.resumeIfNeeded();
@@ -27,13 +27,13 @@ describe('áudio: retomada do contexto', () => {
     expect(ctx.state).toBe('running');
   });
 
-  it('sem música e sem efeitos, não mexe no contexto', () => {
+  it('with no music and no effects, the context is left alone', () => {
     const ctx = fresh('suspended');
     audio.resumeIfNeeded();
     expect(ctx.resumeCalls).toBe(0);
   });
 
-  it('um efeito com o contexto suspenso pede a retomada e não cria nós na fila', () => {
+  it('an effect with the context suspended asks for a resume and queues no nodes', () => {
     const ctx = fresh('suspended');
     audio.sfx = true;
     const before = ctx.nodes.length;
@@ -42,7 +42,7 @@ describe('áudio: retomada do contexto', () => {
     expect(ctx.nodes.length).toBe(before); // nada foi agendado
   });
 
-  it('com o contexto rodando, o efeito toca (cria nós)', () => {
+  it('with the context running, the effect plays (creates nodes)', () => {
     const ctx = fresh('running');
     audio.sfx = true;
     const before = ctx.nodes.length;
@@ -51,13 +51,13 @@ describe('áudio: retomada do contexto', () => {
     expect(ctx.resumeCalls).toBe(0);
   });
 
-  it('efeitos desligados não tocam nem retomam', () => {
+  it('effects off neither play nor resume', () => {
     const ctx = fresh('suspended');
     audio.play('bomb');
     expect(ctx.resumeCalls).toBe(0);
   });
 
-  it('uma retomada recusada não derruba o jogo', () => {
+  it('a refused resume does not crash the game', () => {
     const ctx = fresh('suspended');
     ctx.resume = () => Promise.reject(new Error('sem gesto'));
     audio.sfx = true;

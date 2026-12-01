@@ -1,4 +1,4 @@
-// Falas curtas da Mandrágora (legenda sobre ela; como as da Belladona, não pausam o jogo).
+// Short lines of the Mandrake (caption over her; like Belladonna's, they do not pause the game).
 export type MandrakeLine = 'roots' | 'tide' | 'burrow' | 'shriek' | 'sprouts' | 'hurt' | 'furious' | 'defeat';
 
 export const MANDRAKE_LINES: Record<MandrakeLine, readonly string[]> = {

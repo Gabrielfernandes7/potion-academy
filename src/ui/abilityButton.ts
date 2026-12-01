@@ -1,4 +1,4 @@
-// O botão de toque da habilidade (X) muda de nome com a forma: HABILIDADE, LABAREDA, BOLHA, MURO ou SOPRO.
+// The ability touch button (X) changes its name with the form: HABILIDADE, LABAREDA, BOLHA, MURO or SOPRO.
 export const NO_FORM_LABEL = 'HABILIDADE';
 
 export function setAbilityLabel(label: string): void {
@@ -6,7 +6,7 @@ export function setAbilityLabel(label: string): void {
   if (el && el.textContent !== label) el.textContent = label;
 }
 
-// O botão da segunda habilidade (C): só aparece quando a forma ativa tem uma (RAIZ, SALTO).
+// The second ability button (C): only appears when the active form has one (RAIZ, SALTO).
 export function setAbility2Label(label: string | null): void {
   const el = document.getElementById('ability2-btn');
   if (!el) return;
@@ -14,7 +14,7 @@ export function setAbility2Label(label: string | null): void {
   if (label !== null && el.textContent !== label) el.textContent = label;
 }
 
-// O botão da defesa (V): aparece com qualquer forma ativa (ESCUDO, BOLHA, CÍRCULO, VENTO).
+// The defense button (V): appears with any active form (ESCUDO, BOLHA, CÍRCULO, VENTO).
 export function setDefenseLabel(label: string | null): void {
   const el = document.getElementById('defense-btn');
   if (!el) return;

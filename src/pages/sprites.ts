@@ -1,6 +1,6 @@
-// Catálogo de sprites: gera as mesmas texturas do jogo e as mostra ampliadas, agrupadas.
-// Abra /sprites.html com o servidor de desenvolvimento ligado (npm run dev).
-import '../canvasGuard'; // primeiro de todos: sem leitura de pixels, o Phaser cai ao carregar (ver canvasGuard.ts)
+// Sprite catalog: generates the same textures as the game and shows them enlarged, grouped.
+// Open /sprites.html with the development server running (npm run dev).
+import '../canvasGuard'; // first of all: without pixel reads, Phaser crashes on load (see canvasGuard.ts)
 import '@fontsource/cinzel/700.css';
 import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/700.css';
@@ -9,8 +9,8 @@ import Phaser from 'phaser';
 import { FORM_PREVIEW, bootPage, prepareTextures } from './shared';
 import { SPRITE_GROUPS } from '../textures/groups';
 
-// Folha de sprites: todas as texturas numa imagem só (grade), mais um JSON com a posição de cada uma.
-// Formato simples, que qualquer engine ou ferramenta aceita: { "image": ..., "frames": { chave: {x, y, w, h} } }.
+// Sprite sheet: all the textures in a single image (grid), plus a JSON with the position of each one.
+// A simple format any engine or tool accepts: { "image": ..., "frames": { key: {x, y, w, h} } }.
 function downloadAtlas(scene: Phaser.Scene): void {
   const keys = scene.textures.getTextureKeys().filter(k => !k.startsWith('__')).sort();
   const sources = keys.map(k => scene.textures.get(k).getSourceImage() as HTMLCanvasElement);

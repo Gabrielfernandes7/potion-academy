@@ -1,2 +1,2 @@
-// Eventos globais do jogo (game.events) que não pertencem a uma cena específica.
+// Global game events (game.events) that do not belong to a specific scene.
 export const TEXTURES_READY = 'textures-ready';

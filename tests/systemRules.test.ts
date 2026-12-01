@@ -4,8 +4,8 @@ import { canSpawnEnemyAt, countKind, enemyMoveOptions, MIN_SPAWN_DISTANCE, Spawn
 import { pickupAt, resolveRewardType, timeAfterBonus } from '../src/game/pickupRules';
 import { SleepState, stepSleep } from '../src/game/sleepRules';
 
-describe('regras dos inimigos', () => {
-  it('conta os inimigos por tipo', () => {
+describe('enemy rules', () => {
+  it('counts the enemies by kind', () => {
     const list = [{ kind: 'frog' as const }, { kind: 'ghost' as const }, { kind: 'frog' as const }];
     expect(countKind(list, 'frog')).toBe(2);
     expect(countKind(list, 'ghost')).toBe(1);
@@ -16,7 +16,7 @@ describe('regras dos inimigos', () => {
     tile: EMPTY, door: { x: 11, y: 9 }, player: { x: 1, y: 1 }, enemyAt: false, bombAt: false,
   };
 
-  it('só nasce em casa livre, longe da Roo e da porta', () => {
+  it('only spawns on a free tile, far from Roo and the door', () => {
     expect(canSpawnEnemyAt(5, 5, base)).toBe(true);
     expect(canSpawnEnemyAt(5, 5, { ...base, tile: BLOCK })).toBe(false);
     expect(canSpawnEnemyAt(11, 9, base)).toBe(false);
@@ -31,22 +31,22 @@ describe('regras dos inimigos', () => {
     isFree: () => true, occupied: () => false, ...over,
   });
 
-  it('anda só para casas livres e sem outro inimigo', () => {
+  it('only walks onto free tiles without another enemy', () => {
     expect(move({})).toHaveLength(4);
     expect(move({ isFree: (x, y) => !(x === 3 && y === 2) })).toHaveLength(3);
     expect(move({ occupied: (x, y) => x === 4 && y === 3 })).toHaveLength(3);
     expect(move({ isFree: () => false })).toEqual([]);
   });
 
-  it('nunca pisa na porta', () => {
+  it('never steps on the door', () => {
     const opts = move({ door: { x: 3, y: 4 } });
     expect(opts).toHaveLength(3);
     expect(opts.some(([dx, dy]) => dx === 0 && dy === 1)).toBe(false);
   });
 
-  it('o fantasma atravessa o que bloqueia, mas não sai da sala', () => {
+  it('the ghost passes through what blocks, but does not leave the room', () => {
     expect(move({ passWalls: true, isFree: () => false })).toHaveLength(4);
-    // no canto (1,1): esquerda e cima saem da sala
+    // in the corner (1,1): left and up leave the room
     const corner = move({ from: { x: 1, y: 1 }, passWalls: true, isFree: () => false });
     expect(corner).toHaveLength(2);
     expect(corner).toEqual([[0, 1], [1, 0]]);
@@ -54,30 +54,30 @@ describe('regras dos inimigos', () => {
   });
 });
 
-describe('regras dos itens', () => {
-  it('sem porta, a gema sorteada não nasce (null)', () => {
+describe('item rules', () => {
+  it('without a door, the rolled gem does not spawn (null)', () => {
     expect(resolveRewardType('gem', false)).toBeNull();
     expect(resolveRewardType('gem', true)).toBe('gem');
     expect(resolveRewardType('heart', false)).toBe('heart');
   });
 
-  it('acha o item da casa, se houver', () => {
+  it('finds the item on the tile, if any', () => {
     const a = { gridX: 1, gridY: 1 };
     const b = { gridX: 2, gridY: 3 };
     expect(pickupAt([a, b], 2, 3)).toBe(b);
     expect(pickupAt([a, b], 5, 5)).toBeUndefined();
   });
 
-  it('o relógio nunca passa do dobro do tempo da fase', () => {
+  it('the clock never exceeds twice the stage time', () => {
     expect(timeAfterBonus(10_000, 15_000, 120_000)).toBe(25_000);
     expect(timeAfterBonus(230_000, 15_000, 120_000)).toBe(240_000);
   });
 });
 
-describe('sono da Roo', () => {
+describe('Roo sleep', () => {
   const fresh = (): SleepState => ({ idleMs: 0, sleeping: false, zzzMs: 0 });
 
-  it('dorme depois do tempo parada e solta o primeiro "z" no quadro seguinte', () => {
+  it('sleeps after the idle time and lets out the first "z" on the next frame', () => {
     const s = fresh();
     expect(stepSleep(s, 500, false, 1000, 300)).toBeNull();
     expect(stepSleep(s, 500, false, 1000, 300)).toBe('sleep');

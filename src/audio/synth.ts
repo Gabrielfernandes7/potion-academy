@@ -1,8 +1,8 @@
-// Primitivas do WebAudio: a cadeia de saída (com reverb) e os blocos de voz e ruído.
-// Sem estado de jogo: recebe um Graph e cria nós. Os sons de verdade estão em sounds.ts.
+// WebAudio primitives: the output chain (with reverb) and the voice and noise blocks.
+// No game state: receives a Graph and creates nodes. The actual sounds live in sounds.ts.
 //
-// Cadeia: vozes -> barramento (sfx/música) -> passa-baixa -> compressor suave -> saída,
-// com um reverb (resposta ao impulso gerada em código).
+// Chain: voices -> bus (sfx/music) -> low-pass -> gentle compressor -> output,
+// with a reverb (impulse response generated in code).
 
 export type BusName = 'sfx' | 'music';
 
@@ -11,8 +11,8 @@ export interface VoiceOptions {
   type?: OscillatorType;
   attack?: number;
   bus?: BusName;
-  send?: number; // quanto vai para o reverb (0 a 1)
-  glideTo?: number; // frequência final de um glissando
+  send?: number; // how much goes to the reverb (0 to 1)
+  glideTo?: number; // final frequency of a glissando
   glideTime?: number;
 }
 
@@ -21,15 +21,15 @@ export interface Graph {
   sfxBus: GainNode;
   musicBus: GainNode;
   reverbIn: GainNode;
-  noise: AudioBuffer; // ruído branco reaproveitado nos sopros e crepitares
+  noise: AudioBuffer; // white noise reused in puffs and crackles
 }
 
-// Solta nós de áudio que já terminaram: desconecta de tudo (o navegador os libera depois).
+// Releases audio nodes that have finished: disconnects them from everything (the browser frees them later).
 export function release(...nodes: Array<AudioNode | undefined>): void {
   for (const n of nodes) n?.disconnect();
 }
 
-// resposta ao impulso: ruído estéreo que decai exponencialmente
+// impulse response: stereo noise that decays exponentially
 function makeImpulse(ctx: AudioContext, seconds: number, decay: number): AudioBuffer {
   const len = Math.floor(ctx.sampleRate * seconds);
   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -50,10 +50,10 @@ export function createGraph(ctx: AudioContext): Graph {
   compressor.connect(ctx.destination);
 
   const master = ctx.createGain();
-  master.gain.value = 1.7; // o compressor logo depois segura os picos
+  master.gain.value = 1.7; // the compressor right after holds the peaks
   master.connect(compressor);
 
-  // tira os agudos ásperos de tudo
+  // removes harsh highs from everything
   const soften = ctx.createBiquadFilter();
   soften.type = 'lowpass';
   soften.frequency.value = 5200;
@@ -86,7 +86,7 @@ export function createGraph(ctx: AudioContext): Graph {
   return { ctx, sfxBus, musicBus, reverbIn, noise };
 }
 
-// Liga um envio ao reverb (se houver quantidade). Devolve o nó para ser solto depois.
+// Connects a send to the reverb (if there is an amount). Returns the node so it can be released later.
 function connectSend(g: Graph, env: GainNode, amount: number): GainNode | undefined {
   if (amount <= 0) return undefined;
   const send = g.ctx.createGain();
@@ -96,7 +96,7 @@ function connectSend(g: Graph, env: GainNode, amount: number): GainNode | undefi
   return send;
 }
 
-// Uma nota: ataque suave, queda exponencial, com envio opcional ao reverb.
+// A note: soft attack, exponential decay, with an optional reverb send.
 export function voice(g: Graph, freq: number, time: number, dur: number, o: VoiceOptions): void {
   const bus = (o.bus ?? 'sfx') === 'music' ? g.musicBus : g.sfxBus;
   const attack = Math.min(o.attack ?? 0.012, dur * 0.5);
@@ -114,13 +114,13 @@ export function voice(g: Graph, freq: number, time: number, dur: number, o: Voic
   osc.connect(env);
   env.connect(bus);
   const send = connectSend(g, env, o.send ?? 0);
-  // quando a nota acaba, solta os nós (sem isso o grafo cresce para sempre)
+  // when the note ends, release the nodes (without this the graph grows forever)
   osc.onended = () => release(osc, env, send);
   osc.start(time);
   osc.stop(time + dur + 0.05);
 }
 
-// Toca um buffer já pronto (amostras de instrumento) com envelope de volume e envio opcional ao reverb.
+// Plays a ready buffer (instrument samples) with a volume envelope and an optional reverb send.
 export function sampleVoice(
   g: Graph, buffer: AudioBuffer, time: number, dur: number, o: { gain: number; bus?: BusName; send?: number },
 ): void {
@@ -138,7 +138,7 @@ export function sampleVoice(
   src.stop(time + dur + 0.05);
 }
 
-// Grão de ruído filtrado: a base de chiados, crepitares e sopros.
+// Filtered noise grain: the base for hisses, crackles and puffs.
 export function grain(
   g: Graph, time: number, dur: number, gain: number, type: BiquadFilterType, freq: number, q = 1, send = 0.3,
 ): void {
@@ -161,7 +161,7 @@ export function grain(
   src.stop(time + dur + 0.02);
 }
 
-// Crepitar: muitos estalos curtinhos espalhados por um intervalo (cristais, brasas).
+// Crackle: many tiny clicks spread over an interval (crystals, embers).
 export function crackle(g: Graph, time: number, count: number, span: number, freq: number, gain: number): void {
   for (let i = 0; i < count; i++) {
     const t = time + Math.random() * span;
@@ -170,7 +170,7 @@ export function crackle(g: Graph, time: number, count: number, span: number, fre
   }
 }
 
-// Sopro de ruído filtrado: sobe e desce suave (como vento ou borbulhar).
+// Filtered noise puff: rises and falls softly (like wind or bubbling).
 export function breath(
   g: Graph, time: number, dur: number, gain: number, fromHz: number, toHz: number, send = 0.3, attackFrac = 0.25,
 ): void {

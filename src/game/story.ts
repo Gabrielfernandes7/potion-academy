@@ -1,13 +1,13 @@
-// Textos da história (PT-BR). Fonte: docs/12-historia.md.
-// Cada cartão é uma fala; quem fala é o nome mostrado no alto. O retrato só vale para o Anselmo.
+// Story texts (PT-BR). Source: docs/12-historia.md.
+// Each card is one line of speech; the speaker is the name shown at the top. The portrait only applies to Anselmo.
 
 export const ANSELMO = 'Frei Anselmo';
 
 export interface StoryCard { speaker: string; text: string }
 
-// Jardim do mosteiro, ao pé do portão: a confissão, a chegada de Belladona, o frasco vazio e o epílogo. As partes estão
-// aqui e a montagem (ENDING_CARDS) está mais abaixo, depois de ROO e MESTRE existirem.
-const CONFISSAO: StoryCard[] = [
+// Monastery garden, at the foot of the gate: the confession, Belladonna's arrival, the empty flask and the epilogue. The parts are
+// here and the assembly (ENDING_CARDS) is further down, once ROO and MESTRE exist.
+const CONFESSION: StoryCard[] = [
   { speaker: ANSELMO, text: 'Voltaste, Roo. E trouxeste o que restou. Basta: o que restou é o que ainda se pode ler.' },
   { speaker: ANSELMO, text: 'Não vou guardá-las de novo. Vou mandar copiá-las muitas vezes e levá-las às aldeias do vale. Tesouro escondido não serve a ninguém: serve o pão partido.' },
   { speaker: ANSELMO, text: 'E devo confessar uma coisa. Fui confessor do teu mestre. Vi que ele se perdia atrás da pedra filosofal e não o detive. Na noite da bolha, ele me contou o que fez. Eu lhe disse que o que nasceu em suas mãos não era obra dele, era dádiva. Ele chorou. Não acreditou, e eu não insisti. A culpa é minha.' },
@@ -19,7 +19,7 @@ const FRASCO: StoryCard[] = [
   { speaker: ANSELMO, text: 'O frasco era do mestre: deixou-o comigo na última confissão, vazio. Leva-o de volta. Ele nunca foi feito para encher. Nem tudo se enche, Roo. O que farás com ele?' },
 ];
 
-// Derrota da Belladona: ela se despede antes de a Roo seguir para o jardim.
+// Belladonna's defeat: she says farewell before Roo moves on to the garden.
 export const BELLADONA = 'Belladona';
 export const BELLADONA_CARDS: StoryCard[] = [
   { speaker: BELLADONA, text: 'Você venceu. Mas me diga, Roo: quem alimenta a aldeia amanhã?' },
@@ -28,7 +28,7 @@ export const BELLADONA_CARDS: StoryCard[] = [
   { speaker: BELLADONA, text: 'Minha mãe ardeu três noites e eu contei cada uma. A fórmula era tudo o que eu tinha. Agora não sei o que faço.' },
 ];
 
-// Derrota da Quimera: a prata do mestre se despede antes de a Roo seguir para a Torre.
+// The Chimera's defeat: the master's silver says farewell before Roo moves on to the Tower.
 export const CHIMERA = 'Quimera';
 export const LION = 'Leão Verde';
 
@@ -45,7 +45,7 @@ export const CHIMERA_CARDS: StoryCard[] = [
   { speaker: CHIMERA, text: "Leve o sopro que eu guardava. O ar não se prende, e por isso sempre volta." },
 ];
 
-// Derrota da Mandrágora: a guardiã do portão do jardim se despede antes de o portão abrir.
+// The Mandrake's defeat: the guardian of the garden gate says farewell before the gate opens.
 export const MANDRAKE = 'Mandrágora';
 export const MANDRAKE_CARDS: StoryCard[] = [
   { speaker: MANDRAKE, text: 'Eu cuidava deste jardim antes de haver mosteiro. Cada raiz aqui guarda um pedaço do que foi lido em voz alta.' },
@@ -53,7 +53,7 @@ export const MANDRAKE_CARDS: StoryCard[] = [
   { speaker: MANDRAKE, text: 'Passe, Roo. Diga ao frei que a terra também escuta.' },
 ];
 
-// Cena final no Caldeirão: uma linha por vez, devagar. A última é o título da tela de fim.
+// Final scene in the Cauldron: one line at a time, slowly. The last one is the title of the end screen.
 export const CAULDRON_LINES: string[] = [
   'O Caldeirão estava como Roo o deixou: morno, em silêncio.',
   'Pousou o frasco vazio sobre a mesa. Ele não pedia nada.',
@@ -63,17 +63,17 @@ export const CAULDRON_LINES: string[] = [
   'Por enquanto, bastava mexer a poção, devagar.',
 ];
 
-// Passagens: o que a Roo lê, ouve e entende ao vencer cada fase (chave = fase vencida).
-// Antes da próxima fase, sem pausa de jogo além da conversa. Narração da Roo em primeira pessoa.
+// Passages: what Roo reads, hears and understands on winning each stage (key = stage won).
+// Before the next stage, with no game pause beyond the conversation. Roo narrates in the first person.
 export const ROO = 'Roo';
-export const MESTRE = 'O mestre';
+export const MASTER = 'O mestre';
 
 export const OUROBOROS = 'O Ouroboros';
 
 export const OUROBOROS_CARDS: StoryCard[] = [
   { speaker: OUROBOROS, text: 'Eu não guardo nada. Giro: o que acaba aqui começa de novo em outro lugar, e o que o mestre estudou também.' },
   { speaker: OUROBOROS, text: 'Você aprendeu a ler o aviso e a sair do círculo. É o mais difícil: saber quando esperar a roda passar.' },
-  { speaker: MESTRE, text: 'Na borda do caderno, deixada sob o astrolábio, a letra dele: "Procurei a pedra a vida inteira. Na noite da bolha tive nas mãos o que procurava e quis provar que era meu. Se eu não voltar, diga-lhe: não foi prova. Foi dádiva. E dádiva não se guarda: reparte-se."' },
+  { speaker: MASTER, text: 'Na borda do caderno, deixada sob o astrolábio, a letra dele: "Procurei a pedra a vida inteira. Na noite da bolha tive nas mãos o que procurava e quis provar que era meu. Se eu não voltar, diga-lhe: não foi prova. Foi dádiva. E dádiva não se guarda: reparte-se."' },
   { speaker: ROO, text: 'A fenda da cúpula se abre sobre o céu inteiro. Procuro a estrela do caderno do mestre e não a encontro: ela se mudou, como tudo o que ele estudou.' },
   { speaker: ROO, text: 'Fecho o caderno e desço, em direção ao mosteiro. O que acaba aqui começa de novo lá embaixo, na sopa e no pão.' },
 ];
@@ -89,7 +89,7 @@ export const PASSAGE_CARDS: Record<number, StoryCard[]> = {
   2: [
     { speaker: ROO, text: 'Os fantasmas deste salão não têm alma. São ecos: o que foi estudado sem cuidado, repetindo-se nas paredes.' },
     { speaker: ROO, text: 'Belladona guardou aqui o que o mestre não soube descartar: experiências que ainda respondem.' },
-    { speaker: MESTRE, text: '...hoje a bolha não estourou. Dentro dela, algo respira. Diga ao Anselmo que eu...' },
+    { speaker: MASTER, text: '...hoje a bolha não estourou. Dentro dela, algo respira. Diga ao Anselmo que eu...' },
     { speaker: ROO, text: 'A voz se perde entre as colunas. Dizem que nasci de uma bolha; sempre achei fábula de ninar. Por que o mestre guardaria esta página?' },
     { speaker: BELLADONA, text: 'Você chegou até aqui, e ele também chegou, uma vez. Depois pediu que eu parasse de ler. Eu não parei.' },
   ],
@@ -154,11 +154,11 @@ export const PASSAGE_CARDS: Record<number, StoryCard[]> = {
 };
 
 // ---------------------------------------------------------------- o desfecho
-// O que o jogo diz no fim (docs/12-historia.md, "O desfecho"): cada fio da história ganha uma resposta, mesmo quando a
-// resposta é "ainda não". A fome, a febre, Belladona, o mestre e o que a Roo aprendeu.
+// What the game says at the end (docs/12-historia.md, "O desfecho"): each thread of the story gets an answer, even when the
+// answer is "not yet". The hunger, the fever, Belladonna, the master and what Roo learned.
 
-// Belladona vem ao portão: não vence nem é vencida de novo, só chega. O trauma dela ganha o que fazer.
-const BELLADONA_NO_PORTAO: StoryCard[] = [
+// Belladonna comes to the gate: she neither wins nor is beaten again, she just arrives. Her trauma finds something to do.
+const BELLADONNA_AT_GATE: StoryCard[] = [
   { speaker: ROO, text: 'Atrás das famílias, de capa verde e sem chapéu, Belladona espera com um frasco vazio na mão. Ela também veio.' },
   { speaker: BELLADONA, text: 'Vim ouvir. Não vim pedir perdão: não saberia como.' },
   { speaker: BELLADONA, text: 'Procurei a fórmula do pão enquanto minha mãe ardia de febre. Não era a fórmula que faltava. Era alguém sentado ao lado dela.' },
@@ -169,8 +169,8 @@ const BELLADONA_NO_PORTAO: StoryCard[] = [
   { speaker: ROO, text: 'Fui buscar quem eu era e voltei sabendo o que fazer com o que recebi. Não nasci para provar nada. Escolho, todos os dias, ficar ao lado de quem tem fome.' },
 ];
 
-// A primavera seguinte: o que mudou no vale, sem milagre e sem pressa.
-const EPILOGO: StoryCard[] = [
+// The following spring: what changed in the valley, without a miracle and without hurry.
+const EPILOGUE: StoryCard[] = [
   { speaker: 'Na primavera seguinte', text: 'As escrituras já eram copiadas em três mosteiros e lidas em voz alta nas aldeias, à noite, à luz de vela. Entre elas, as palavras de um copista: a semente guardada no celeiro seco não apodrece. A semente foi repartida.' },
   { speaker: 'Na primavera seguinte', text: 'A fome não acabou num dia, e nenhuma poção a venceu. Mas os celeiros do vale se abriram um a um, o primeiro o do senhor que ouviu o frei. Na colheita seguinte o pão não sobrou. Deu para todos.' },
   { speaker: 'Na primavera seguinte', text: 'A febre recuou das casas da beira da charneca. A enfermaria acolheu as viúvas e os órfãos que ela deixou, e Belladona cuida deles como de família. Nem todos foram salvos. Os que se foram foram lembrados pelo nome, e Belladona escreveu o da mãe no primeiro frasco que destilou. Ela ainda conta os mortos. Agora conta também os alimentados.' },
@@ -178,4 +178,4 @@ const EPILOGO: StoryCard[] = [
   { speaker: 'FIM DA JORNADA', text: 'Frei Anselmo volta ao scriptorium. Roo regressa ao Caldeirão, com o frasco vazio nas mãos.' },
 ];
 
-export const ENDING_CARDS: StoryCard[] = [...CONFISSAO, ...BELLADONA_NO_PORTAO, ...FRASCO, ...EPILOGO];
+export const ENDING_CARDS: StoryCard[] = [...CONFESSION, ...BELLADONNA_AT_GATE, ...FRASCO, ...EPILOGUE];

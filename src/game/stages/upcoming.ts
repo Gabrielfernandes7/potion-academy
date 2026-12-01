@@ -1,20 +1,20 @@
-// Capítulos que já aparecem no mapa do vale, mas ainda estão selados (hoje nenhum: a Biblioteca e o
-// Observatório já são capítulos de verdade em chapters/): não têm fases, não entram em
-// STAGES nem em CHAPTER_LIST, e tocá-los só mostra o aviso de selado. Quando um deles for criado de
-// verdade, vire um `ChapterSpec` em chapters/<nome>.ts, acrescente em CHAPTER_LIST e tire-o daqui.
+// Chapters that already appear on the valley map but are still sealed (none today: the Library and the
+// Observatory are already real chapters in chapters/): they have no stages, are not in
+// STAGES or CHAPTER_LIST, and tapping them only shows the sealed notice. When one of them is created for
+// real, turn it into a `ChapterSpec` in chapters/<name>.ts, add it to CHAPTER_LIST and remove it from here.
 export interface UpcomingChapter {
   id: string;
   name: string;
-  place: string; // nome do lugar (o mapa mostra-o em escrita ilegível enquanto estiver selado)
-  icon: 'library' | 'observatory'; // ícone desenhado em MapScene
-  hint: string; // do que trata
+  place: string; // place name (the map shows it in illegible script while sealed)
+  icon: 'library' | 'observatory'; // icon drawn in MapScene
+  hint: string; // what it is about
 }
 
-export const UPCOMING_CHAPTERS: readonly UpcomingChapter[] = []; // nenhum no momento: o Observatório entrou na campanha
+export const UPCOMING_CHAPTERS: readonly UpcomingChapter[] = []; // none at the moment: the Observatory joined the campaign
 
 export const SEALED_MESSAGE = 'Selado. Este capítulo ainda não pode ser visitado.';
 
-/** Capítulo selado: nenhum dos de aqui pode ser aberto por enquanto. */
+/** Sealed chapter: none of these can be opened for now. */
 export function isUpcoming(id: string): boolean {
   return UPCOMING_CHAPTERS.some(c => c.id === id);
 }

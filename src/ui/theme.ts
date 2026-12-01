@@ -1,5 +1,5 @@
-// A fonte única de cores e fontes é o CSS (variáveis em :root, em styles/main.css).
-// O canvas lê esses valores em tempo de execução para ficar igual ao restante da UI.
+// The single source of colors and fonts is the CSS (variables in :root, in styles/main.css).
+// The canvas reads these values at runtime so it matches the rest of the UI.
 
 export interface Theme {
   panel: number;

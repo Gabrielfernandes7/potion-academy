@@ -1,21 +1,21 @@
-// Cartões de diálogo em DOM (#dialogue-overlay): fala de um personagem por vez, com retrato.
-// Usado na confissão de frei Anselmo. Enter, Espaço ou o botão avançam; ao fim, a promessa resolve.
+// DOM dialogue cards (#dialogue-overlay): one character line at a time, with a portrait.
+// Used in friar Anselmo's confession. Enter, Space or the button advance; at the end, the promise resolves.
 import { byId, setShown } from './dom';
 
 export interface DialogueCard {
   speaker: string;
   text: string;
-  portrait?: string; // data URL do retrato (opcional)
+  portrait?: string; // portrait data URL (optional)
 }
 
-// Mostra o retrato (ou o esconde, se não houver).
+// Shows the portrait (or hides it, if there is none).
 export function setPortrait(imgId: string, url?: string | null): void {
   const img = byId<HTMLImageElement>(imgId);
   if (url) img.src = url;
   img.hidden = !url;
 }
 
-// Avança com Enter/Espaço sem deixar a tecla chegar ao jogo (Enter é pausa na partida).
+// Advances with Enter/Space without letting the key reach the game (Enter is pause during a match).
 export function onAdvanceKey(fn: () => void): () => void {
   const handler = (e: KeyboardEvent): void => {
     if (e.key !== 'Enter' && e.key !== ' ') return;

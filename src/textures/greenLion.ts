@@ -1,10 +1,10 @@
-// Leão Verde, guardião da Biblioteca Proibida (chefe): o solvente universal da alquimia. Nos manuscritos ele
-// aparece devorando o sol. Aqui: um leão sentado, de pelo verde, juba de espinhos escuros, olhos de ouro e
-// um sol de ouro no peito; ao lançar, segura o sol entre as presas. Mesmo tamanho da Roo (tile + folga no topo).
+// Green Lion, guardian of the Forbidden Library (boss): alchemy's universal solvent. In manuscripts it
+// appears devouring the sun. Here: a seated lion, with green fur, a mane of dark spikes, golden eyes and
+// a golden sun on its chest; when casting, it holds the sun between its fangs. Same size as Roo (tile + room on top).
 //
-// Poses: 'idle' (2 quadros: a cauda baixa e a juba balançam), 'cast' (boca aberta com o sol entre as presas),
-//        'hurt' (olhos em X), 'talk' (2 quadros: boca abre e fecha),
-//        'defeat' (vencido: olhos fechados, cabeça baixa, juba caída).
+// Poses: 'idle' (2 frames: the low tail and the mane sway), 'cast' (mouth open with the sun between the fangs),
+//        'hurt' (X eyes), 'talk' (2 frames: mouth opens and closes),
+//        'defeat' (beaten: eyes closed, head down, mane drooping).
 import Phaser from 'phaser';
 import { ROO_HEAD_ROOM, rooTextureHeight } from './rooGeometry';
 
@@ -54,7 +54,7 @@ function drawLionFrame(g: Gfx, T: number, frame: number, pose: LionPose): void {
   g.fillStyle(0x000000, 0.22);
   g.fillEllipse(cx, B - 2, 28, 4);
 
-  // cauda: baixa, enrolada no chão ao lado da pata (a da Quimera, que também tem cauda, sobe alta e é uma serpente)
+  // tail: low, curled on the ground beside the paw (the Chimera's, which also has a tail, rises high and is a serpent)
   if (!defeat) {
     const tail: Pt[] = [[cx + 11, B - 6], [cx + 15, B - 4.6 + wob * 0.3], [cx + 17.4 + wob * 0.6, B - 7.6], [cx + 15.6 + wob, B - 11]];
     for (let i = 0; i < tail.length - 1; i++) seg(g, tail[i], tail[i + 1], FUR_SHADE, 3.4 - i * 0.4);
@@ -63,7 +63,7 @@ function drawLionFrame(g: Gfx, T: number, frame: number, pose: LionPose): void {
     g.fillStyle(MANE); g.fillEllipse(tail[3][0] - 0.5, tail[3][1] - 1.5, 3.2, 4);
   }
 
-  // corpo sentado: patas de trás, tronco, peito e patas da frente
+  // seated body: hind legs, trunk, chest and front legs
   g.fillStyle(FUR_SHADE);
   g.fillEllipse(cx - 9, B - 10, 12, 14); g.fillEllipse(cx + 9, B - 10, 12, 14);
   g.fillStyle(FUR);
@@ -72,7 +72,7 @@ function drawLionFrame(g: Gfx, T: number, frame: number, pose: LionPose): void {
   g.fillEllipse(cx - 4, cy + 7, 5, 10);
   g.fillStyle(MUZZLE, 0.8);
   g.fillEllipse(cx, cy + 12, 11, 14);
-  sun(g, cx, cy + 11, 2.6); // o sol que ele devora, de ouro, no peito
+  sun(g, cx, cy + 11, 2.6); // the sun it devours, golden, on the chest
   g.fillStyle(FUR);
   g.fillEllipse(cx - 7, B - 6, 8, 9); g.fillEllipse(cx + 7, B - 6, 8, 9);
   g.fillStyle(FUR_SHADE);
@@ -80,7 +80,7 @@ function drawLionFrame(g: Gfx, T: number, frame: number, pose: LionPose): void {
   g.fillStyle(FANG);
   for (const dx of [-9, -7, 5, 7]) g.fillRect(cx + dx, B - 2.2, 1, 1.6);
 
-  // juba: espinhos escuros em volta do rosto
+  // mane: dark spikes around the face
   const hcy = cy - 8 + (casting ? -1 : 0) + (defeat ? 3 : 0);
   const spikes = 14;
   for (let i = 0; i < spikes; i++) {
@@ -125,7 +125,7 @@ function drawLionFrame(g: Gfx, T: number, frame: number, pose: LionPose): void {
     g.fillStyle(FANG);
     g.fillTriangle(cx - 2.8, hcy + 3.6, cx - 1.2, hcy + 3.6, cx - 2, hcy + 6);
     g.fillTriangle(cx + 1.2, hcy + 3.6, cx + 2.8, hcy + 3.6, cx + 2, hcy + 6);
-    sun(g, cx, hcy + 10, 3.6); // o sol entre as presas
+    sun(g, cx, hcy + 10, 3.6); // the sun between the fangs
   } else if (talkOpen) {
     g.fillStyle(HOLE); g.fillEllipse(cx, hcy + 5.2, 4, 3);
   } else if (hurt) {

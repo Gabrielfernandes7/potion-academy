@@ -1,16 +1,16 @@
 import { LAST_STAGE } from './index';
-// Regras do mapa (puras, testáveis): quais fases estão liberadas e qual é a próxima da Roo.
+// Map rules (pure, testable): which stages are unlocked and which is Roo's next one.
 
 type Completed = (stage: number) => boolean;
 
-// Fase liberada: a primeira, ou a seguinte a uma fase vencida (quem já passou da fase não a perde).
+// Unlocked stage: the first, or the one after a won stage (whoever already passed a stage does not lose it).
 export function isStageUnlocked(stage: number, completed: Completed, last = LAST_STAGE): boolean {
   if (stage <= 1) return true;
   for (let s = stage - 1; s <= last; s++) if (completed(s)) return true;
   return false;
 }
 
-// A fase que a Roo tem à frente: a primeira ainda não vencida (ou a última, se tudo foi vencido).
+// The stage ahead of Roo: the first not yet won (or the last, if everything was won).
 export function currentStage(completed: Completed, last = LAST_STAGE): number {
   for (let s = 1; s <= last; s++) if (!completed(s)) return s;
   return last;

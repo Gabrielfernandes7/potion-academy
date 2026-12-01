@@ -1,12 +1,12 @@
-// Ornamentos das seções do manuscrito, em SVG próprio, à moda do Voynich: planta com raiz grande
-// (herbária), diagrama circular de astros (astronômica), tinas verdes ligadas por tubos (balneológica),
-// vidros de farmácia com ervas (farmacêutica) e estrelas de parágrafo (receitas). Tinta marrom e
-// aquarela fora da linha; o traço tremido vem do filtro #rough (ver ROUGH_FILTER em elementIcons.ts).
-import type { SecaoId } from '../game/voynich';
+// Ornaments for the manuscript sections, in our own SVG, Voynich-style: a plant with a big root
+// (herbal), a circular star diagram (astronomical), green tubs joined by tubes (balneological),
+// pharmacy jars with herbs (pharmaceutical) and paragraph stars (recipes). Brown ink and
+// watercolor off the line; the shaky stroke comes from the #rough filter (see ROUGH_FILTER in elementIcons.ts).
+import type { SectionId } from '../game/voynich';
 
 const INK = '#3a2814';
 
-const SHAPES: Record<SecaoId, { paint: string; lines: string }> = {
+const SHAPES: Record<SectionId, { paint: string; lines: string }> = {
   herbaria: {
     paint:
       '<path d="M44 76 C36 82 34 92 41 96 C45 98 49 95 51 90 C53 95 59 98 63 94 C68 89 62 81 56 76 Z" fill="#b5683a"/>' +
@@ -70,20 +70,20 @@ const SHAPES: Record<SecaoId, { paint: string; lines: string }> = {
   },
 };
 
-/** Ornamento da seção, em SVG (texto), do tamanho pedido em px. Só strings fixas. */
-export function ornamentSvg(secao: SecaoId, size = 96): string {
-  const s = SHAPES[secao];
+/** Section ornament, in SVG (text), at the requested size in px. Fixed strings only. */
+export function ornamentSvg(section: SectionId, size = 96): string {
+  const s = SHAPES[section];
   return (
-    `<svg class="ornamento orn-${secao}" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" focusable="false">` +
+    `<svg class="ornament orn-${section}" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" focusable="false">` +
     `<g filter="url(#rough)"><g opacity="0.9" transform="translate(1.2 1)">${s.paint}</g>` +
     `<g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${s.lines}</g></g></svg>`
   );
 }
 
-/** Estrela de parágrafo, como a que abre cada receita do manuscrito. */
+/** Paragraph star, like the one that opens each recipe in the manuscript. */
 export function starBullet(size = 14): string {
   return (
-    `<svg class="estrela" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false">` +
+    `<svg class="star" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false">` +
     `<g filter="url(#rough)"><path d="M12 2 L14.6 9 L22 9.6 L16.3 14.4 L18.2 22 L12 17.8 L5.8 22 L7.7 14.4 L2 9.6 L9.4 9 Z" fill="#c0392b" opacity="0.85"/>` +
     `<path d="M12 2 L14.6 9 L22 9.6 L16.3 14.4 L18.2 22 L12 17.8 L5.8 22 L7.7 14.4 L2 9.6 L9.4 9 Z" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/></g></svg>`
   );

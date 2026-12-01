@@ -1,6 +1,6 @@
-// Bombas, explosões e empurrão: o sistema de frascos da partida.
-// A cena (MainScene) guarda o estado da partida e chama este sistema; as regras de reação
-// entre poções ficam em game/chain.ts. Ver docs/ARCH.md.
+// Bombs, explosions and push: the match's flask system.
+// The scene (MainScene) holds the match state and calls this system; the reaction rules
+// between potions live in game/chain.ts. See docs/ARCH.md.
 import Phaser from 'phaser';
 import { BLOCK, BOMB_TYPES, CONFIG, ELEMENTS, ElementId, WALL } from '../config';
 import { chainOutcome } from './chain';
@@ -11,11 +11,11 @@ import type { MainScene } from '../scenes/MainScene';
 import { fxPool } from './fx/particlePool';
 import { ObjectPool } from './fx/objectPool';
 
-const SPARK_MS = 90; // intervalo entre as faíscas do pavio de uma poção
-const FLASH_MS = 420; // duração do miolo e do anel de cada casa de uma explosão
-const WHITE_MS = 50; // o miolo nasce branco por um instante (o "estalo" da explosão) e só depois toma a cor
-const SCORCH_MS = 1600; // a marca que a poção deixa no chão onde estourou
-// cor da marca no chão: fuligem (fogo), poça escura (água), terra revolvida (terra), um halo frio (ar)
+const SPARK_MS = 90; // interval between a potion's fuse sparks
+const FLASH_MS = 420; // duration of the core and ring of each explosion tile
+const WHITE_MS = 50; // the core is born white for an instant (the explosion's "crack") and only then takes its color
+const SCORCH_MS = 1600; // the mark the potion leaves on the floor where it burst
+// floor mark color: soot (fire), dark puddle (water), turned soil (earth), a cold halo (air)
 const SCORCH_TINT: Record<ElementId, number> = { fire: 0x2b1a12, water: 0x1e3a4a, earth: 0x3e2f22, air: 0x4a4560 };
 
 const EXPLOSION_FX: Record<ElementId, {
@@ -32,14 +32,14 @@ export class BombSystem {
   bombs: Bomb[] = [];
   explosions: Explosion[] = [];
 
-  // imagens das explosões, reaproveitadas (o miolo e o anel de cada casa atingida)
+  // explosion images, reused (the core and ring of each tile hit)
   private readonly corePool = new ObjectPool(() => this.scene.add.image(0, 0, 'menu_puff').setBlendMode(Phaser.BlendModes.ADD).setDepth(8));
   private readonly ringPool = new ObjectPool(() => this.scene.add.image(0, 0, 'fx_ring').setDepth(9));
-  // marca no chão (entre o piso e as paredes), também reaproveitada
+  // floor mark (between the floor and the walls), also reused
   private readonly scorchPool = new ObjectPool(() => this.scene.add.image(0, 0, 'menu_puff').setDepth(0.5));
   private scorches: Array<{ img: Phaser.GameObjects.Image; t: number }> = [];
 
-  // as explosões em andamento (miolo e anel de cada casa): crescem e somem em FLASH_MS
+  // explosions in progress (core and ring of each tile): they grow and fade over FLASH_MS
   private flashes: Array<{ core: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Image; t: number; color: number }> = [];
 
   constructor(private readonly scene: MainScene) {}
@@ -47,7 +47,7 @@ export class BombSystem {
   placeBomb(): void {
     if (!canPlace(this.scene.player.upgrades, this.scene.bombType, this.bombs.map(b => b.type))) return;
     if (this.scene.hasBomb(this.scene.player.gridX, this.scene.player.gridY)) return;
-    this.scene.playPose('cast'); // um gesto curto ao soltar a poção
+    this.scene.playPose('cast'); // a short gesture when dropping the potion
     const type = BOMB_TYPES[this.scene.bombType];
     const sprite = this.scene.add.image(
       this.scene.player.gridX * CONFIG.tile + CONFIG.tile / 2,
@@ -55,7 +55,7 @@ export class BombSystem {
       'bomb_' + this.scene.bombType,
     ).setDepth(5).setScale(0.01);
     this.scene.tweens.add({ targets: sprite, scale: 1, duration: 150, ease: 'Back.easeOut' });
-    // brilho do elemento + faíscas no pavio; a pulsação acelera perto de explodir (updateBombs)
+    // element glow + sparks on the fuse; the pulse speeds up near detonation (updateBombs)
     const el = ELEMENTS[type.element];
     const halo = this.scene.add.image(sprite.x, sprite.y, 'menu_puff').setTint(el.color)
       .setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.25).setScale(0.85).setDepth(4);
@@ -81,11 +81,11 @@ export class BombSystem {
     const type = BOMB_TYPES[bomb.type];
     const radius = blastRadius(this.scene.player.upgrades, bomb.type, type.radius);
     const tiles: Array<{ x: number; y: number }> = [];
-    // o muro de sal da Roo Terra barra a explosão como uma parede (até a Poção de Terra, que atravessa caixotes, para nele)
+    // Earth Roo's salt wall blocks the explosion like a wall (even the Earth Potion, which goes through crates, stops at it)
     const tileAt = (x: number, y: number): number | null => (this.scene.forms?.isSaltWall(x, y) ? WALL : this.scene.getTile(x, y));
     for (const t of walkBlast(bomb.gridX, bomb.gridY, radius, !!type.pierce, tileAt)) {
       if (!t.origin) {
-        // reação entre poções: fogo acende, água apaga o fogo, terra é imune (ver game/chain.ts)
+        // reaction between potions: fire ignites, water puts out fire, earth is immune (see game/chain.ts)
         const chainBomb = this.bombs.find(b => b !== bomb && b.gridX === t.x && b.gridY === t.y && !b.detonated);
         if (chainBomb) {
           const outcome = chainOutcome(bomb.element, chainBomb.element);
@@ -108,13 +108,13 @@ export class BombSystem {
     this.scene.cameras.main.shake(70, 0.003);
   }
 
-  // O efeito de uma explosão da Roo nas casas atingidas: chefe, inimigos, visual e as brasas da Roo Fire
-  // (o fogo acende, a água apaga). Serve às poções e à Labareda.
+  // The effect of a Roo explosion on the tiles hit: boss, enemies, visuals and Fire Roo's embers
+  // (fire ignites, water puts out). Used by potions and by the Blaze.
   private applyBlast(tiles: Array<{ x: number; y: number }>, elementId: ElementId): void {
     const element = ELEMENTS[elementId] ?? ELEMENTS.fire;
     this.scene.boss?.onExplosion(tiles, elementId);
     for (const t of tiles) {
-      if (elementId === 'fire') this.scene.lightBrazier(t.x, t.y); // só o fogo acende um braseiro
+      if (elementId === 'fire') this.scene.lightBrazier(t.x, t.y); // only fire lights a brazier
       for (const enemy of this.scene.enemySystem.enemies) {
         if (enemy.alive && enemy.gridX === t.x && enemy.gridY === t.y) this.scene.enemySystem.hitEnemy(enemy, elementId, true);
       }
@@ -123,14 +123,14 @@ export class BombSystem {
     this.scene.onRooBlast(tiles, elementId);
   }
 
-  /** Labareda da Roo Fire: um jato de fogo nas casas à frente. */
+  /** Fire Roo's Blaze: a jet of fire on the tiles ahead. */
   flameBlast(tiles: Array<{ x: number; y: number }>): void {
     this.applyBlast(tiles, 'fire');
     this.scene.play('explosion', 'fire');
     this.scene.cameras.main.shake(60, 0.003);
   }
 
-  /** O estouro da Raiz da Roo Terra: terra rachando nas casas ao redor de onde ela brotou. */
+  /** Earth Roo's Root burst: earth cracking on the tiles around where it sprouted. */
   earthBlast(tiles: Array<{ x: number; y: number }>): void {
     this.applyBlast(tiles, 'earth');
     this.scene.play('explosion', 'earth');
@@ -160,7 +160,7 @@ export class BombSystem {
       if (bomb.detonated) continue;
       bomb.age += delta;
       bomb.timer -= delta;
-      // pulsa mais rápido e brilha mais conforme o fusível acaba (a etérea pulsa devagar e sempre)
+      // pulses faster and glows brighter as the fuse runs out (the ethereal one pulses slowly, always)
       const finite = isFinite(bomb.fuseMs);
       const closeness = finite ? 1 - Math.max(0, bomb.timer / bomb.fuseMs) : 0;
       const k = Math.sin((bomb.age / 1000) * (finite ? 5 + 16 * closeness : 3));
@@ -175,8 +175,8 @@ export class BombSystem {
     if (this.bombs.length !== before) this.scene.updateHud();
   }
 
-  // Faísca do pavio a cada SPARK_MS. Sai do reservatório de partículas (um emissor por elemento, compartilhado por todas
-  // as poções), em vez de um emissor por poção (docs/21-desempenho.md).
+  // Fuse spark every SPARK_MS. Comes from the particle pool (one emitter per element, shared by all
+  // potions), instead of one emitter per potion (docs/21-desempenho.md).
   private emitFuseSpark(bomb: Bomb, delta: number): void {
     bomb.sparkMs -= delta;
     if (bomb.sparkMs > 0) return;
@@ -195,13 +195,13 @@ export class BombSystem {
 
   updateExplosions(delta: number): void {
     this.explosions = this.explosions.filter(e => (e.timer -= delta) > 0);
-    // anima o miolo e o anel de cada casa: escala 0,9 -> 1,9 (miolo) e 1 -> 1,9 (anel), e a transparência a zero
+    // animates each tile's core and ring: scale 0.9 -> 1.9 (core) and 1 -> 1.9 (ring), and the alpha to zero
     for (const f of this.flashes) {
       const wasWhite = f.t < WHITE_MS;
       f.t += delta;
       if (wasWhite && f.t >= WHITE_MS) f.core.setTint(f.color);
       const k = Math.min(1, f.t / FLASH_MS);
-      const ease = 1 - (1 - k) * (1 - k); // freia no fim, como o antigo tween
+      const ease = 1 - (1 - k) * (1 - k); // slows down at the end, like the old tween
       f.core.setScale(0.9 + 1.0 * ease).setAlpha(0.95 * (1 - k));
       f.ring.setScale(1 + 0.9 * ease).setAlpha(0.9 * (1 - k));
     }
@@ -220,17 +220,17 @@ export class BombSystem {
     }
   }
 
-  // A marca escura que a poção deixa onde estourou e que some devagar.
+  // The dark mark the potion leaves where it burst, which slowly fades.
   private scorch(px: number, py: number, element: ElementId): void {
     const img = this.scorchPool.acquire().setPosition(px, py + 4).setTint(SCORCH_TINT[element]).setScale(0.75, 0.55).setAlpha(0.4);
     this.scorches.push({ img, t: 0 });
   }
 
-  // `lite` pula as partículas (para explosões em muitas casas ao mesmo tempo, como o Grito da Mandrágora).
+  // `lite` skips the particles (for explosions on many tiles at once, like the Mandrake's Scream).
   spawnExplosion(x: number, y: number, color: number, glow: number, element: ElementId = 'fire', lite = false, fromRoo = false): void {
     const px = x * CONFIG.tile + CONFIG.tile / 2;
     const py = y * CONFIG.tile + CONFIG.tile / 2;
-    // dois desenhos por casa (o miolo e o anel), vindos de um reservatório e animados no update (sem tweens: eram 2 por casa)
+    // two images per tile (core and ring), taken from a pool and animated in update (no tweens: there were 2 per tile)
     const core = this.corePool.acquire().setPosition(px, py).setTint(0xffffff).setScale(0.9).setAlpha(0.95);
     const ring = this.ringPool.acquire().setPosition(px, py).setTint(glow).setScale(1).setAlpha(0.9);
     this.flashes.push({ core, ring, t: 0, color });
@@ -238,7 +238,7 @@ export class BombSystem {
     this.explosions.push({ x, y, timer: 380, key: `${x},${y}`, hitPlayer: false, element, fromRoo });
   }
 
-  // Partículas do elemento: um emissor por elemento e por cor, compartilhado (ver fx/particlePool.ts).
+  // Element particles: one emitter per element and color, shared (see fx/particlePool.ts).
   private explosionFx(px: number, py: number, color: number, glow: number, element: ElementId): void {
     const c = EXPLOSION_FX[element];
     fxPool(this.scene).burst(`blast:${element}:${color}`, c.texture, {
@@ -253,7 +253,7 @@ export class BombSystem {
     }, px, py, c.count, 9);
   }
 
-  // Atualização por quadro: avança os pavios e depois as explosões.
+  // Per-frame update: advances the fuses and then the explosions.
   update(delta: number): void {
     this.updateBombs(delta);
     this.updateExplosions(delta);

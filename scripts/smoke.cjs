@@ -1,13 +1,13 @@
-// Teste de fumaça no navegador: abre o jogo de verdade e confere os caminhos principais, sem erros de página.
-//   1. menu, carta e primeira fase (HUD, poção colocada e explodida)
-//   2. as transformações: T transforma na forma da poção escolhida (fogo recusa a Poção de Água; depois, com a poção de água na mão, T vira água)
-//   3. a Arena: cada chefe do registro luta, é vencido e abre a página dele no Manuscrito
-//   4. as páginas de apoio (manuscrito, catálogo de sprites, livro da história) carregam sem erro
+// Browser smoke test: opens the real game and checks the main paths, without page errors.
+//   1. menu, letter and first stage (HUD, potion placed and exploded)
+//   2. the transformations: T transforms into the form of the chosen potion (fire refuses the Water Potion; then, with the water potion in hand, T turns into water)
+//   3. the Arena: each boss in the registry fights, is beaten and opens its page in the Manuscript
+//   4. the support pages (manuscript, sprite catalog, story book) load without errors
 //
-// Roda com `npm run smoke`: o Playwright é dependência do projeto (npx playwright install chromium, uma vez) e o
-// servidor de dev sobe sozinho numa porta livre. Opcionais: URL (usa um servidor já ligado, em vez de subir um),
-// CHROME (executável do Chromium) e PW (caminho de outra cópia do Playwright).
-// Sai com código 1 se qualquer passo falhar. Cada passo imprime "ok" ou o motivo.
+// Runs with `npm run smoke`: Playwright is a project dependency (npx playwright install chromium, once) and the
+// dev server starts on its own on a free port. Optional: URL (uses a server already running, instead of starting one),
+// CHROME (Chromium executable) and PW (path to another copy of Playwright).
+// Exits with code 1 if any step fails. Each step prints "ok" or the reason.
 const { spawn } = require('node:child_process');
 const { chromium } = require(process.env.PW || 'playwright');
 
@@ -40,9 +40,9 @@ const step = (name, ok, detail = '') => { console.log(`${ok ? 'ok   ' : 'FALHA'}
     const g = window.__game; g.scene.stop('Menu'); g.scene.stop('Main'); g.scene.start('Main', s);
   }, stage);
 
-  // o cartão de entrada de cada fase segura a partida até COMEÇAR (ou Enter): fecha quando aparece
+  // each stage intro card holds the match until COMEÇAR (or Enter): closes it when it appears
   const begin = async () => {
-    try { await page.waitForSelector('#intro-overlay.show', { timeout: 5000 }); await page.click('#intro-btn'); } catch { /* sem cartão */ }
+    try { await page.waitForSelector('#intro-overlay.show', { timeout: 5000 }); await page.click('#intro-btn'); } catch { /* no card */ }
     await page.waitForTimeout(400);
   };
 
@@ -60,8 +60,8 @@ const step = (name, ok, detail = '') => { console.log(`${ok ? 'ok   ' : 'FALHA'}
   await page.waitForTimeout(3500);
   step('poção explodiu sozinha', (await page.evaluate(() => window.__game.scene.getScene('Main').bombSystem.bombs.length)) === 0);
 
-  // 2. transformações
-  await startStage({ stage: 0, arena: 'belladonna' }); // a Arena libera todas as poções
+  // 2. transformations
+  await startStage({ stage: 0, arena: 'belladonna' }); // the Arena unlocks all potions
   await begin();
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.__game.scene.getScene('Main').setBomb('normal'));
@@ -71,13 +71,13 @@ const step = (name, ok, detail = '') => { console.log(`${ok ? 'ok   ' : 'FALHA'}
   await page.evaluate(() => window.__game.scene.getScene('Main').setBomb('mega'));
   step('a Roo de fogo recusa a Poção de Água', (await page.evaluate(() => window.__game.scene.getScene('Main').bombType)) !== 'mega');
   await page.evaluate(() => { const f = window.__game.scene.getScene('Main').forms.form; f.spend(99999); f.tick(30000); });
-  await page.waitForTimeout(400); // um quadro para a forma liberar as poções (o bloqueio é atualizado na partida)
+  await page.waitForTimeout(400); // one frame for the form to unlock the potions (the block is updated during the match)
   await page.evaluate(() => window.__game.scene.getScene('Main').setBomb('mega'));
   await hold('t');
   s = await page.evaluate(() => { const m = window.__game.scene.getScene('Main'); return { id: m.forms.form.id, stage: m.forms.form.stage }; });
   step('T com a Poção de Água na mão transforma em água', s.id === 'water' && s.stage === 4, JSON.stringify(s));
 
-  // 3. Arena: cada chefe do registro
+  // 3. Arena: each boss in the registry
   const bosses = await page.evaluate(async () => (await import('/src/game/entities/bosses/defs.ts')).BOSS_IDS);
   for (const id of bosses) {
     await startStage({ stage: 0, arena: id });
@@ -94,7 +94,7 @@ const step = (name, ok, detail = '') => { console.log(`${ok ? 'ok   ' : 'FALHA'}
   const wins = await page.evaluate(() => JSON.parse(localStorage.getItem('bombroo_arena_wins') || '[]'));
   step('as vitórias ficam salvas', bosses.every(b => wins.includes(b)), JSON.stringify(wins));
 
-  // 3b. as 20 fases abrem: grade montada, sem erro, e o chefe aparece nas fases de chefe
+  // 3b. the 20 stages open: grid built, no errors, and the boss appears on the boss stages
   const nStages = await page.evaluate(async () => (await import('/src/game/stages/index.ts')).STAGES.length);
   step('a campanha tem 20 fases', nStages === 20, String(nStages));
   for (let n = 1; n <= nStages; n++) {
@@ -105,7 +105,7 @@ const step = (name, ok, detail = '') => { console.log(`${ok ? 'ok   ' : 'FALHA'}
     step(`fase ${n} abre`, r.grid > 0 && r.hp > 0 && r.boss === r.isBoss, JSON.stringify(r));
   }
 
-  // 3c. reiniciar a fase 30 vezes não acumula ouvintes nem objetos (vazamento)
+  // 3c. restarting the stage 30 times does not pile up listeners or objects (leak)
   await startStage({ stage: 1 });
   await begin();
   const probe = () => page.evaluate(() => { const g = window.__game; return { ev: g.events.eventNames().reduce((n, k) => n + g.events.listenerCount(k), 0), tex: Object.keys(g.textures.list).length }; });
@@ -122,7 +122,7 @@ const step = (name, ok, detail = '') => { console.log(`${ok ? 'ok   ' : 'FALHA'}
   const m1 = await mapOf(777), m2 = await mapOf(777), m3 = await mapOf(778);
   step('a mesma semente gera o mesmo mapa', m1 === m2 && m1 !== m3);
 
-  // 3e. os painéis cabem na tela, sem rolagem, nos tamanhos comuns de celular, tablet e computador
+  // 3e. the panels fit the screen, without scrolling, at common phone, tablet and desktop sizes
   const overlays = ['music-overlay', 'arena-overlay', 'letter-overlay', 'intro-overlay', 'dialogue-overlay', 'help-overlay', 'pause-overlay', 'gameover-overlay'];
   for (const [w, h] of [[360, 640], [390, 844], [667, 375], [800, 360], [1024, 768]]) {
     const pg = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: w < 900 });
@@ -158,15 +158,15 @@ const step = (name, ok, detail = '') => { console.log(`${ok ? 'ok   ' : 'FALHA'}
     await pg.close();
   }
 
-  // 4. páginas de apoio
-  for (const [path, sel] of [['/manuscrito.html?p=leao', '.folha h2'], ['/sprites.html', '#catalog section'], ['/history.html', '.book']]) {
+  // 4. support pages
+  for (const [path, sel] of [['/manuscript.html?p=leao', '.leaf h2'], ['/sprites.html', '#catalog section'], ['/history.html', '.book']]) {
     await page.goto(URL + path);
     try { await page.waitForSelector(sel, { timeout: 20000 }); step(`página ${path} carrega`, true); }
     catch { step(`página ${path} carrega`, false, `não achou ${sel}`); }
   }
-  await page.goto(URL + '/manuscrito.html?p=leao');
-  await page.waitForSelector('.folha h2');
-  step('página do Leão Verde aberta pela Arena', (await page.evaluate(() => document.querySelector('.folha h2').textContent)) === 'Leão Verde');
+  await page.goto(URL + '/manuscript.html?p=leao');
+  await page.waitForSelector('.leaf h2');
+  step('página do Leão Verde aberta pela Arena', (await page.evaluate(() => document.querySelector('.leaf h2').textContent)) === 'Leão Verde');
 
   step('sem erros no navegador', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();

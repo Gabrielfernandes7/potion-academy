@@ -1,9 +1,9 @@
-// Vibração curta no celular (só quando o jogo está em modo de toque): dá retorno ao levar dano sem depender do som.
-// Sem suporte (desktop, iOS Safari) não faz nada.
+// Short vibration on phones (only when the game is in touch mode): gives feedback on taking damage without relying on sound.
+// Without support (desktop, iOS Safari) it does nothing.
 export function buzz(ms = 40): void {
   try {
     if (document.body.classList.contains('touch-on')) navigator.vibrate?.(ms);
   } catch {
-    // alguns navegadores bloqueiam a vibração fora de um gesto: tudo bem
+    // some browsers block vibration outside a gesture: that is fine
   }
 }

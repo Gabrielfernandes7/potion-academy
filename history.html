@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140d07">
 <title>Potion Academy: o livro da história</title>
 <meta name="description" content="A história de Potion Academy em prosa, com notas de onde cada parte entra no jogo.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -31,7 +32,7 @@
       <li><a href="#log">Log da história</a></li>
     </ol>
     <label><input type="checkbox" id="notes-toggle" checked> Mostrar notas para o jogo</label>
-    <a class="back" href="/livro.html">Ver como livro animado</a>
+    <a class="back" href="/book.html">Ver como livro animado</a>
     <a class="back" href="/">Voltar ao jogo</a>
   </nav>
 
@@ -210,7 +211,7 @@
       <p>No fim está o Leão Verde, o solvente universal, que dorme sobre as correntes. Não guarda ouro: guarda o que o ouro não compra, livros que alguém ainda quer ler. Quando cai, deixa as escrituras irem: <em>"Leve também o que elas pedem: que ninguém passe fome por causa delas."</em></p>
       <div class="note">
         <strong>Para o jogo</strong>
-        <p><span class="status status--ok">aplicado</span> Quatro fases (<code>chapters/biblioteca.ts</code>), passagens 9, 10 e 11 e a despedida do Leão (<code>LION_CARDS</code>). Aparecem a lanterna viva (as lâmpadas que ficaram acesas) e a coruja do scriptorium, que só ataca quem fica parado no círculo.</p>
+        <p><span class="status status--ok">aplicado</span> Quatro fases (<code>chapters/library.ts</code>), passagens 9, 10 e 11 e a despedida do Leão (<code>LION_CARDS</code>). Aparecem a lanterna viva (as lâmpadas que ficaram acesas) e a coruja do scriptorium, que só ataca quem fica parado no círculo.</p>
       </div>
     </article>
 
@@ -222,7 +223,7 @@
       <p>Na cúpula, sob a fenda aberta para o céu inteiro, uma serpente de escamas verdes morde a própria cauda e gira devagar, como o céu em volta dela. É o Ouroboros. Não guarda nada: gira. A fraqueza dele muda a cada volta, e o que ele ensina é esperar: <em>"Você aprendeu a ler o aviso e a sair do círculo. É o mais difícil: saber quando esperar a roda passar."</em> Roo procura no céu a estrela do caderno do mestre e não a encontra: ela se mudou, como tudo o que ele estudou. Fecha o caderno e desce, em direção ao mosteiro.</p>
       <div class="note">
         <strong>Para o jogo</strong>
-        <p><span class="status status--ok">aplicado</span> Quatro fases (<code>chapters/observatorio.ts</code>) e o chefe Ouroboros (<code>bosses/ouroboros/</code>), passagens 13 a 15 e a despedida <code>OUROBOROS_CARDS</code>. Inimigos: lanterna viva, relógio de cobre, toupeira de sal e coruja.</p>
+        <p><span class="status status--ok">aplicado</span> Quatro fases (<code>chapters/observatory.ts</code>) e o chefe Ouroboros (<code>bosses/ouroboros/</code>), passagens 13 a 15 e a despedida <code>OUROBOROS_CARDS</code>. Inimigos: lanterna viva, relógio de cobre, toupeira de sal e coruja.</p>
       </div>
     </article>
 
@@ -270,10 +271,10 @@
             <tr><td>Passagens</td><td><code>PASSAGE_CARDS</code> em <code>game/story.ts</code></td><td><span class="status status--ok">aplicado</span></td><td>Bolha na passagem 2, fantasmas como ecos, voz de Belladona na 7.</td></tr>
             <tr><td>Despedida de Belladona</td><td><code>BELLADONA_CARDS</code></td><td><span class="status status--ok">aplicado</span></td><td>Fala da fome, não só de palavras.</td></tr>
             <tr><td>Confissão</td><td><code>ENDING_CARDS</code></td><td><span class="status status--ok">aplicado</span></td><td>O cartão da culpa e da noite da bolha.</td></tr>
-            <tr><td>Manuscrito do Alquimista</td><td><code>game/manuscrito.ts</code></td><td><span class="status status--ok">aplicado</span></td><td>Substituiu o Diário. Tem a página do mestre (a partir do Salão dos Ecos), com a lanterna e as quatro lições.</td></tr>
+            <tr><td>Manuscrito do Alquimista</td><td><code>game/manuscript.ts</code></td><td><span class="status status--ok">aplicado</span></td><td>Substituiu o Diário. Tem a página do mestre (a partir do Salão dos Ecos), com a lanterna e as quatro lições.</td></tr>
             <tr><td>Cena final</td><td><code>CAULDRON_LINES</code></td><td><span class="status status--ok">manter</span></td><td>Aplicado: uma bolha iridescente sobe do caldeirão no último quadro.</td></tr>
-            <tr><td>Doenças (febre)</td><td><code>game/stages/chapters/vale.ts</code> (A Névoa) e <code>PASSAGE_CARDS</code>, passagem 7</td><td><span class="status status--ok">aplicado</span></td><td>Casas acamadas na Névoa e a mãe de Belladona, na antecâmara. Sem mecânica: só texto.</td></tr>
-            <tr><td>Quimera (O Poço)</td><td><code>game/stages/chapters/vale.ts</code>, passagem 3</td><td><span class="status status--ok">aplicado</span></td><td>Chefe e poça de prata existem. Falta dizer como a Quimera se liga à busca do mestre.</td></tr>
+            <tr><td>Doenças (febre)</td><td><code>game/stages/chapters/valley.ts</code> (A Névoa) e <code>PASSAGE_CARDS</code>, passagem 7</td><td><span class="status status--ok">aplicado</span></td><td>Casas acamadas na Névoa e a mãe de Belladona, na antecâmara. Sem mecânica: só texto.</td></tr>
+            <tr><td>Quimera (O Poço)</td><td><code>game/stages/chapters/valley.ts</code>, passagem 3</td><td><span class="status status--ok">aplicado</span></td><td>Chefe e poça de prata existem. Falta dizer como a Quimera se liga à busca do mestre.</td></tr>
             <tr><td>Capítulos selados</td><td><code>game/stages/upcoming.ts</code></td><td><span class="status status--ok">aplicado</span></td><td>Nenhum capítulo está selado: a Biblioteca Proibida e o Observatório são capítulos da campanha (ver os interlúdios).</td></tr>
             <tr><td>Furos: laboratório com fantasmas e a Quimera</td><td><code>PASSAGE_CARDS</code> (passagem 2) e <code>CHIMERA_CARDS</code></td><td><span class="status status--ok">aplicado</span></td><td>Belladona guardou o que o mestre não soube descartar; a Quimera é a prata que ele tentou virar pão e estudada por ela.</td></tr>
             <tr><td>Furo: a Mandrágora no mosteiro</td><td><code>retorno.ts</code>, O Jardim</td><td><span class="status status--ok">aplicado</span></td><td>Os monges a cultivavam para o remédio; Belladona a plantou à porta como guarda.</td></tr>
@@ -304,7 +305,7 @@
       <h3>working tree · 2026-11-15 · o Livro de Roo animado</h3>
       <p class="versao-nota">Alterações não commitadas (<code>git status</code>): ainda sem commit.</p>
       <ul>
-        <li><b>O Livro de Roo</b> (<code>livro.html</code>, botão O LIVRO do menu): a história em 12 aberturas, como um manuscrito de alquimia à luz de vela, com gravuras animadas, glosas bíblicas do copista e música opcional.</li>
+        <li><b>O Livro de Roo</b> (<code>book.html</code>, botão O LIVRO do menu): a história em 12 aberturas, como um manuscrito de alquimia à luz de vela, com gravuras animadas, glosas bíblicas do copista e música opcional.</li>
         <li><b>O pão como eixo:</b> a multiplicação dos pães lida de duas maneiras, como fórmula (Belladona) e como gesto (Anselmo). A tentação das pedras ecoa a filosofia dela. Nenhum fato do roteiro mudou: só a forma de contar.</li>
       </ul>
 

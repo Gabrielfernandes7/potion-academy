@@ -1,18 +1,18 @@
-// Roo Terra (a transformação de terra): capa de terra e musgo, e sal por cima. Mesmo molde de rooWater.ts: o
-// estágio vai de 1 (capa terrosa) a 4 (cristais de sal em volta e rachaduras aos pés); a fase do tremor (0 a 7)
-// faz os grãos caírem e os cristais girarem. Sem Phaser: só canvas 2D.
+// Earth Roo (the earth transformation): a cape of earth and moss, with salt on top. Same mold as rooWater.ts: the
+// stage goes from 1 (earthy cape) to 4 (salt crystals around and cracks at the feet); the flicker phase (0 to 7)
+// makes the grains fall and the crystals turn. No Phaser: canvas 2D only.
 import { recolorCloak, type CloakPalette } from './rooRecolor';
 import type { FireDir } from './rooFire';
 
 export interface EarthOpts {
   dir: FireDir;
   frame: number; // 0 a 3 (caminhada)
-  tick?: number; // fase do tremor (0 a 7)
-  stage?: number; // 0 = original; 1 = capa terrosa; 2 = grãos de sal; 3 = cristais; 4 = mais cristais e rachaduras (padrão)
+  tick?: number; // flicker phase (0 to 7)
+  stage?: number; // 0 = original; 1 = earthy cape; 2 = salt grains; 3 = crystals; 4 = more crystals and cracks (default)
 }
 
 const PALETTE: CloakPalette = {
-  gradient: [0x8bc34a, 0x6d9a3c, 0x7a5a36, 0x5d4228, 0x3e2b1a], // musgo no ombro, terra na barra
+  gradient: [0x8bc34a, 0x6d9a3c, 0x7a5a36, 0x5d4228, 0x3e2b1a], // moss on the shoulder, earth on the hem
   detailLight: 0xf4f0e0, // sal
   detailWarm: 0xd9d0b4,
 };
@@ -20,7 +20,7 @@ const PALETTE: CloakPalette = {
 type Ctx = CanvasRenderingContext2D;
 const px = (c: Ctx, x: number, y: number, color: string): void => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), 1, 1); };
 
-// Cristal de sal em pixels: um losango de 3 a 5 px, branco com a face de baixo cinza e um brilho.
+// Salt crystal in pixels: a 3 to 5 px diamond, white with a gray lower face and a glint.
 function crystal(c: Ctx, cx: number, cy: number, r: number, twinkle: boolean): void {
   for (let dy = -r; dy <= r; dy++) {
     const half = r - Math.abs(dy);
@@ -51,7 +51,7 @@ export function makeEarthRoo(
 
   const tick = (o.tick ?? o.frame) % 8;
   const cx = w / 2;
-  // grãos de sal que caem dos lados (estágio 2 em diante)
+  // salt grains falling from the sides (stage 2 onward)
   if (stage >= 2) {
     for (let i = 0; i < 3; i++) {
       const x = [7, cx + 1, w - 8][i];
@@ -59,7 +59,7 @@ export function makeEarthRoo(
       px(ctx, x, y, '#f4f0e0'); px(ctx, x, y + 1, '#cfc8ae');
     }
   }
-  // cristais de sal que giram devagar em volta do corpo (estágio 3 em diante)
+  // salt crystals slowly turning around the body (stage 3 onward)
   if (stage >= 3) {
     const n = stage === 3 ? 2 : 3;
     for (let i = 0; i < n; i++) {
@@ -67,7 +67,7 @@ export function makeEarthRoo(
       crystal(ctx, cx + Math.cos(a) * 16, h * 0.56 + Math.sin(a) * 11, i === 0 ? 3 : 2, (tick + i) % 3 === 0);
     }
   }
-  // estágio 4: chão rachado aos pés (rachaduras que pulsam) e pontos de brilho
+  // stage 4: cracked ground at the feet (pulsing cracks) and points of light
   if (stage >= 4) {
     const reach = 9 + (tick % 4);
     for (const dir of [-1, 1]) {

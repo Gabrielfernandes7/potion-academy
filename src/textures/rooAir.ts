@@ -1,18 +1,18 @@
-// Roo Ar (a transformação de ar): capa de céu claro e névoa, com fios de vento por cima. Mesmo molde de rooWater.ts:
-// o estágio vai de 1 (capa clara) a 4 (redemoinhos em volta e um anel de vento aos pés); a fase do tremor (0 a 7)
-// faz os fios girarem e as penas subirem. Sem Phaser: só canvas 2D.
+// Air Roo (the air transformation): a cape of clear sky and mist, with wind streaks on top. Same mold as rooWater.ts:
+// the stage goes from 1 (light cape) to 4 (whirls around and a ring of wind at the feet); the flicker phase (0 to 7)
+// makes the streaks turn and the feathers rise. No Phaser: canvas 2D only.
 import { recolorCloak, type CloakPalette } from './rooRecolor';
 import type { FireDir } from './rooFire';
 
 export interface AirOpts {
   dir: FireDir;
   frame: number; // 0 a 3 (caminhada)
-  tick?: number; // fase do tremor (0 a 7)
-  stage?: number; // 0 = original; 1 = capa clara; 2 = penas; 3 = fios de vento; 4 = redemoinhos e anel (padrão)
+  tick?: number; // flicker phase (0 to 7)
+  stage?: number; // 0 = original; 1 = light cape; 2 = feathers; 3 = wind streaks; 4 = whirls and ring (default)
 }
 
 const PALETTE: CloakPalette = {
-  gradient: [0xf2f7fb, 0xd7e6f2, 0xb9d2e6, 0x9bbbd6, 0x7a9fc0], // do branco do céu ao azul de névoa
+  gradient: [0xf2f7fb, 0xd7e6f2, 0xb9d2e6, 0x9bbbd6, 0x7a9fc0], // from sky white to mist blue
   detailLight: 0xffffff,
   detailWarm: 0xe4eff8,
 };
@@ -20,7 +20,7 @@ const PALETTE: CloakPalette = {
 type Ctx = CanvasRenderingContext2D;
 const px = (c: Ctx, x: number, y: number, color: string): void => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), 1, 1); };
 
-// Fio de vento: um arco de pixels em espiral curta, branco com a ponta azulada, girando com a fase.
+// Wind streak: an arc of pixels in a short spiral, white with a bluish tip, turning with the phase.
 function wisp(c: Ctx, cx: number, cy: number, r: number, start: number): void {
   for (let k = 0; k < 7; k++) {
     const a = start + k * 0.34;
@@ -49,7 +49,7 @@ export function makeAirRoo(
 
   const tick = (o.tick ?? o.frame) % 8;
   const cx = w / 2;
-  // penas que sobem dos lados (estágio 2 em diante)
+  // feathers rising from the sides (stage 2 onward)
   if (stage >= 2) {
     for (let i = 0; i < 3; i++) {
       const x = [6, cx + 2, w - 7][i] + ((tick + i) % 2);
@@ -57,7 +57,7 @@ export function makeAirRoo(
       px(ctx, x, y, '#ffffff'); px(ctx, x + 1, y + 1, '#d7e6f2'); px(ctx, x + 2, y + 2, '#bcd8ee');
     }
   }
-  // fios de vento que giram em volta do corpo (estágio 3 em diante)
+  // wind streaks turning around the body (stage 3 onward)
   if (stage >= 3) {
     const n = stage === 3 ? 2 : 3;
     for (let i = 0; i < n; i++) {
@@ -65,11 +65,11 @@ export function makeAirRoo(
       wisp(ctx, cx + Math.cos(a) * 15, h * 0.56 + Math.sin(a) * 10, 4 + (i % 2), a * 2);
     }
   }
-  // estágio 4: anel de vento aos pés e brilhos
+  // stage 4: ring of wind at the feet and sparkles
   if (stage >= 4) {
     const ring = 12 + (tick % 4);
     for (let a = 0; a < Math.PI * 2; a += 0.34) {
-      if (Math.floor(a / 0.34 + tick) % 3 === 0) continue; // o anel é de arcos soltos, que correm
+      if (Math.floor(a / 0.34 + tick) % 3 === 0) continue; // the ring is made of loose arcs that run
       px(ctx, cx + Math.cos(a) * ring, h - 4 + Math.sin(a) * 2.4, 'rgba(235,245,255,0.9)');
     }
     for (let i = 0; i < 4; i++) {

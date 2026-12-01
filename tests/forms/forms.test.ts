@@ -14,8 +14,8 @@ import {
 const hit = (form: 'fire' | 'water' | 'earth' | 'air' | null, el: 'fire' | 'water' | 'earth' | 'air', stage: 0 | 1 | 2 | 3 | 4): number =>
   damageToRoo(el, profileOf(form, stage));
 
-describe('tempo e degraus das transformações', () => {
-  it('duram 20 s (mais que os 16 e os 12 s de antes), em 4 degraus de 5 s', () => {
+describe('transformation timing and stages', () => {
+  it('they last 20 s (more than the earlier 16 and 12 s), in 4 stages of 5 s', () => {
     expect(FORM_MS).toBe(20000);
     expect(FORM_MS).toBeGreaterThan(16000);
     expect(FORM_STAGES).toBe(4);
@@ -28,7 +28,7 @@ describe('tempo e degraus das transformações', () => {
     expect(formStage(0)).toBe(0);
     expect(formStage(-5)).toBe(0);
   });
-  it('só desce: o degrau nunca sobe com o tempo diminuindo', () => {
+  it('only goes down: the stage never rises as the time decreases', () => {
     let last = 4;
     for (let t = FORM_MS; t >= 0; t -= 100) {
       const s = formStage(t);
@@ -38,13 +38,13 @@ describe('tempo e degraus das transformações', () => {
   });
 });
 
-describe('o molde das formas', () => {
-  it('há uma entrada por forma, com id igual à chave, elemento próprio e uma habilidade', () => {
+describe('the form template', () => {
+  it('there is one entry per form, with an id equal to the key, its own element and an ability', () => {
     expect([...FORM_IDS].sort()).toEqual(['air', 'earth', 'fire', 'water']);
     for (const id of FORM_IDS) {
       const d = FORMS[id];
       expect(d.id).toBe(id);
-      expect(d.nome.trim()).not.toBe('');
+      expect(d.name.trim()).not.toBe('');
       expect(d.ability.costMs).toBeGreaterThan(0);
       expect(d.ability.cooldownMs).toBeGreaterThan(d.ability.costMs);
       expect(d.ability.range).toBeGreaterThan(0);
@@ -52,7 +52,7 @@ describe('o molde das formas', () => {
     }
     expect(new Set(FORM_IDS.map(i => FORMS[i].element)).size).toBe(FORM_IDS.length);
   });
-  it('o degrau 0 é sempre a Roo normal, e esfriando não tem fraqueza nem imunidade nova', () => {
+  it('stage 0 is always normal Roo, and cooling down brings no new weakness or immunity', () => {
     for (const id of FORM_IDS) {
       expect(FORMS[id].profile(0)).toBe(PROFILES.roo);
       for (const s of [1, 2] as const) expect(FORMS[id].profile(s).weak).toEqual([]);
@@ -61,13 +61,13 @@ describe('o molde das formas', () => {
 });
 
 describe('Roo Fire', () => {
-  it('forma de fogo: resiste ao fogo, fraca à água; normal: o contrário', () => {
+  it('fire form: resists fire, weak to water; normal: the opposite', () => {
     expect(hit('fire', 'fire', 4)).toBeLessThan(hit(null, 'fire', 0));
     expect(hit('fire', 'water', 4)).toBeGreaterThan(hit(null, 'water', 0));
     expect(profileOf('fire', 4).element).toBe('fire');
     expect(profileOf('fire', 0)).toBe(PROFILES.roo);
   });
-  it('só usa poção de fogo enquanto transformada (e só enquanto)', () => {
+  it('only uses fire potions while transformed (and only then)', () => {
     const f = new RooForm();
     expect(f.formElement).toBeNull();
     f.start('fire');
@@ -75,7 +75,7 @@ describe('Roo Fire', () => {
     f.spend(FORM_MS);
     expect(f.formElement).toBeNull();
   });
-  it('as poções de fogo ganham o bônus (1,5 no auge, caindo por degrau); só elas', () => {
+  it('fire potions get the bonus (1.5 at peak, dropping per stage); only them', () => {
     expect(boostFactor('fire', 'fire', 4)).toBe(1.5);
     expect(boostFactor('fire', 'fire', 0)).toBe(1);
     expect(boostFactor('fire', 'water', 4)).toBe(1);
@@ -85,7 +85,7 @@ describe('Roo Fire', () => {
     expect(boostedDamage('fire', 6, 'fire', 4)).toBe(9);
     expect(boostedDamage(null, 4, 'fire', 4)).toBe(4);
   });
-  it('brasas: duram menos a cada degrau, a água apaga, queimam inimigos e não chefes', () => {
+  it('embers: last less at each stage, water puts them out, they burn enemies and not bosses', () => {
     expect(emberMs(0)).toBe(0);
     expect(emberMs(4)).toBeGreaterThan(emberMs(3));
     const tiles = [{ x: 2, y: 2 }, { x: 3, y: 2 }];
@@ -99,81 +99,81 @@ describe('Roo Fire', () => {
     expect(f.lit(3, 2, 1010)).toBe(true);
     expect(emberDamage(PROFILES.flower)).toBeGreaterThan(emberDamage(PROFILES.frog));
   });
-  it('Labareda: à frente até o alcance, parando na primeira casa que não é livre', () => {
+  it('Blaze: ahead up to the range, stopping at the first tile that is not free', () => {
     const open = (x: number, y: number): boolean => x >= 1 && x <= 9 && y >= 1 && y <= 9;
     expect(flameTiles({ x: 3, y: 3 }, { x: 1, y: 0 }, 3, open)).toEqual([{ x: 4, y: 3 }, { x: 5, y: 3 }, { x: 6, y: 3 }]);
     expect(flameTiles({ x: 8, y: 3 }, { x: 1, y: 0 }, 3, open)).toEqual([{ x: 9, y: 3 }]);
     expect(flameTiles({ x: 9, y: 3 }, { x: 1, y: 0 }, 3, open)).toEqual([]);
     expect(flameTiles({ x: 3, y: 3 }, { x: 0, y: 0 }, 3, open)).toEqual([]);
   });
-  it('Luz de chama: 0,5 casa por degrau, até 2', () => {
+  it('Flame Light: 0.5 tile per stage, up to 2', () => {
     expect(fireLight(0)).toBe(0);
     expect(fireLight(4)).toBe(2);
   });
 });
 
-describe('Roo Água', () => {
-  it('forma de água: IMUNE à água, mas segue fraca ao fogo', () => {
+describe('Water Roo', () => {
+  it('water form: IMMUNE to water, but still weak to fire', () => {
     expect(hit('water', 'water', 4)).toBe(0);
     expect(hit('water', 'water', 3)).toBe(0);
     expect(hit('water', 'fire', 4)).toBe(hit(null, 'fire', 0));
     expect(profileOf('water', 4).weak).toEqual(['fire']);
     expect(profileOf('water', 4).immune).toEqual(['water']);
   });
-  it('esfriando, a imunidade vira resistência; no degrau 0, a Roo normal', () => {
+  it('cooling down, immunity becomes resistance; at stage 0, normal Roo', () => {
     expect(hit('water', 'water', 2)).toBeGreaterThan(0);
     expect(hit('water', 'water', 2)).toBeLessThan(damageTo({ ...PROFILES.roo, resist: [], weak: [] }, 'water'));
     expect(profileOf('water', 0)).toBe(PROFILES.roo);
   });
-  it('só usa poção de água enquanto transformada', () => {
+  it('only uses water potions while transformed', () => {
     const f = new RooForm();
     f.start('water');
     expect(f.formElement).toBe('water');
   });
-  it('as poções de água ganham o bônus; as de fogo, não', () => {
+  it('water potions get the bonus; fire ones do not', () => {
     expect(boostedDamage('water', 4, 'water', 4)).toBe(6);
     expect(boostedDamage('water', 4, 'fire', 4)).toBe(4);
   });
-  it('a bolha anda pelas casas livres à frente e para antes de parede', () => {
+  it('the bubble moves over the free tiles ahead and stops before a wall', () => {
     const open = (x: number, y: number): boolean => x >= 1 && x <= 9 && y >= 1 && y <= 9;
     expect(bubblePath({ x: 2, y: 5 }, { x: 1, y: 0 }, 4, open)).toHaveLength(4);
     expect(bubblePath({ x: 8, y: 5 }, { x: 1, y: 0 }, 4, open)).toEqual([{ x: 9, y: 5 }]);
     expect(bubblePath({ x: 2, y: 5 }, { x: 0, y: 0 }, 4, open)).toEqual([]);
   });
-  it('o tempo da bolha: uma casa por passo, e acaba ao passar da última', () => {
+  it('the bubble timing: one tile per step, and it ends after passing the last', () => {
     expect(bubbleAt(4, 0)).toEqual({ index: 0, done: false });
     expect(bubbleAt(4, BUBBLE_STEP_MS * 2.5)).toEqual({ index: 2, done: false });
     expect(bubbleAt(4, BUBBLE_STEP_MS * 4)).toEqual({ index: 3, done: true });
     expect(bubbleAt(0, 0).done).toBe(true);
   });
-  it('a bolha segura mais tempo nos degraus altos, e nada sem forma', () => {
+  it('the bubble holds longer in the high stages, and not at all without a form', () => {
     expect(trapMs(0)).toBe(0);
     expect(trapMs(4)).toBeGreaterThan(trapMs(1));
     expect(trapMs(1)).toBeGreaterThan(0);
   });
 });
 
-describe('a máquina das formas (uma por vez, espera comum)', () => {
-  it('só transforma quando pronta; dura 20 s; depois espera o cooldown; a forma não troca no meio', () => {
+describe('the form machine (one at a time, shared cooldown)', () => {
+  it('only transforms when ready; lasts 20 s; then waits for the cooldown; the form does not switch midway', () => {
     const f = new RooForm();
     expect(f.ready).toBe(true);
     expect(f.start('fire')).toBe(true);
-    expect(f.start('water')).toBe(false); // uma por vez
+    expect(f.start('water')).toBe(false); // one at a time
     expect(f.id).toBe('fire');
     expect(f.stage).toBe(4);
     f.tick(5000);
     expect(f.stage).toBe(3);
     f.tick(FORM_MS);
     expect(f.active).toBe(false);
-    expect(f.id).toBe('fire'); // lembra a última, mas inativa
+    expect(f.id).toBe('fire'); // remembers the last one, but inactive
     expect(f.ready).toBe(false);
     expect(f.cooldownMs).toBe(FORM_COOLDOWN_MS);
-    expect(f.start('water')).toBe(false); // a espera vale para as duas formas
+    expect(f.start('water')).toBe(false); // the cooldown applies to both forms
     f.tick(FORM_COOLDOWN_MS);
     expect(f.start('water')).toBe(true);
     expect(f.id).toBe('water');
   });
-  it('a habilidade só vale transformada, gasta parte da forma e tem espera própria', () => {
+  it('the ability only works when transformed, spends part of the form and has its own cooldown', () => {
     const f = new RooForm();
     expect(f.useAbility()).toBe(false);
     f.start('water');
@@ -185,7 +185,7 @@ describe('a máquina das formas (uma por vez, espera comum)', () => {
     f.tick(FORMS.water.ability.cooldownMs);
     expect(f.abilityReady).toBe(true);
   });
-  it('usar a habilidade encurta o poder: poucos usos no ritmo máximo e a forma acaba', () => {
+  it('using the ability shortens the power: a few uses at full pace and the form ends', () => {
     for (const id of FORM_IDS) {
       const f = new RooForm();
       f.start(id);
@@ -198,7 +198,7 @@ describe('a máquina das formas (uma por vez, espera comum)', () => {
       expect(f.active).toBe(false);
     }
   });
-  it('o que a HUD vê: forma, tempo, espera e elemento da forma', () => {
+  it('what the HUD sees: form, time, cooldown and the form element', () => {
     const f = new RooForm();
     expect(formView(f)).toEqual({ form: null, active: false, stage: 0, ratio: 0, cooldownRatio: 0, abilityReady: false, ability2Ready: false, defenseReady: false, guarding: false, element: null });
     f.start('fire');
@@ -214,11 +214,11 @@ describe('a máquina das formas (uma por vez, espera comum)', () => {
 });
 
 describe('bolhas iridescentes', () => {
-  it('a paleta tem várias cores diferentes (rosa, amarelo, ciano, violeta, verde)', () => {
+  it('the palette has several different colors (pink, yellow, cyan, violet, green)', () => {
     expect(IRIDESCENT.length).toBeGreaterThanOrEqual(4);
     expect(new Set(IRIDESCENT).size).toBe(IRIDESCENT.length);
   });
-  it('a cor muda de trecho para trecho e com o tempo, e dá a volta (inclusive com negativos)', () => {
+  it('the color changes from segment to segment and over time, and wraps around (including with negatives)', () => {
     expect(iridescent(0)).not.toBe(iridescent(1));
     expect(iridescent(0, 1)).toBe(iridescent(1, 0)); // o deslocamento gira o anel
     expect(iridescent(IRIDESCENT.length)).toBe(iridescent(0));
@@ -227,8 +227,8 @@ describe('bolhas iridescentes', () => {
   });
 });
 
-describe('a poção na mão escolhe a forma (tecla T)', () => {
-  it('cada elemento tem a sua forma', () => {
+describe('the potion in hand chooses the form (T key)', () => {
+  it('each element has its own form', () => {
     expect(formForElement('fire')).toBe('fire');
     expect(formForElement('water')).toBe('water');
     expect(formForElement('earth')).toBe('earth');
@@ -239,75 +239,75 @@ describe('a poção na mão escolhe a forma (tecla T)', () => {
 const open = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < 9 && y < 9;
 
 describe('Roo Terra', () => {
-  it('no auge: imune à terra (as flores não a chicoteiam) e fraca ao ar', () => {
+  it('at peak: immune to earth (the flowers do not lash Roo) and weak to air', () => {
     expect(hit('earth', 'earth', 4)).toBe(0);
     expect(hit('earth', 'earth', 3)).toBe(0);
     expect(hit('earth', 'air', 4)).toBeGreaterThan(hit(null, 'air', 0));
     expect(profileOf('earth', 4).weak).toEqual(['air']);
   });
-  it('esfriando: resiste à terra, sem fraqueza; no degrau 0, a Roo normal', () => {
+  it('cooling down: resists earth, no weakness; at stage 0, normal Roo', () => {
     expect(hit('earth', 'earth', 2)).toBeGreaterThan(0);
     expect(hit('earth', 'earth', 2)).toBeLessThan(hit(null, 'earth', 0));
     expect(hit('earth', 'air', 2)).toBe(hit(null, 'air', 0));
     expect(profileOf('earth', 0)).toBe(PROFILES.roo);
   });
-  it('o peso: 20% mais devagar transformada, normal sem a forma', () => {
+  it('the weight: 20% slower transformed, normal without the form', () => {
     expect(earthWalkFactor(4)).toBeCloseTo(1.2);
     expect(earthWalkFactor(1)).toBeCloseTo(1.2);
     expect(earthWalkFactor(0)).toBe(1);
   });
-  it('poções de terra +50% no auge, e só as de terra', () => {
+  it('earth potions +50% at peak, and only earth ones', () => {
     expect(boostFactor('earth', 'earth', 4)).toBeCloseTo(1.5);
     expect(boostFactor('earth', 'fire', 4)).toBe(1);
   });
-  it('o muro dura 4 s no auge e menos ao esfriar', () => {
+  it('the wall lasts 4 s at peak and less while cooling down', () => {
     expect(saltWallMs(4)).toBe(4000);
     expect(saltWallMs(1)).toBeLessThan(saltWallMs(2));
     expect(saltWallMs(0)).toBe(0);
   });
-  it('o muro tem 3 casas, de lado a lado, à frente da Roo', () => {
+  it('the wall has 3 tiles, side to side, in front of Roo', () => {
     expect(saltWallTiles({ x: 4, y: 4 }, { x: 1, y: 0 }, open)).toEqual([{ x: 5, y: 4 }, { x: 5, y: 3 }, { x: 5, y: 5 }]);
     expect(saltWallTiles({ x: 4, y: 4 }, { x: 0, y: -1 }, open)).toEqual([{ x: 4, y: 3 }, { x: 3, y: 3 }, { x: 5, y: 3 }]);
   });
-  it('o muro pula as casas ocupadas e não nasce se a do centro estiver ocupada', () => {
+  it('the wall skips occupied tiles and does not appear if the center one is occupied', () => {
     const noTop = (x: number, y: number): boolean => open(x, y) && !(x === 5 && y === 3);
     expect(saltWallTiles({ x: 4, y: 4 }, { x: 1, y: 0 }, noTop)).toEqual([{ x: 5, y: 4 }, { x: 5, y: 5 }]);
     expect(saltWallTiles({ x: 4, y: 4 }, { x: 1, y: 0 }, (x, y) => open(x, y) && x !== 5)).toEqual([]);
     expect(saltWallTiles({ x: 4, y: 4 }, { x: 0, y: 0 }, open)).toEqual([]);
   });
-  it('o campo de muros: de pé até vencer, e o degrau baixo dura menos', () => {
+  it('the wall field: standing until it expires, and the low stage lasts less', () => {
     const f = new SaltWallField();
     f.raise([{ x: 1, y: 1 }], 1000, 4);
     expect(f.has(1, 1, 1000)).toBe(true);
     expect(f.has(1, 1, 4999)).toBe(true);
     expect(f.has(1, 1, 5000)).toBe(false);
     expect(f.has(2, 2, 1000)).toBe(false);
-    f.raise([{ x: 3, y: 3 }], 0, 0); // degrau 0 não levanta muro
+    f.raise([{ x: 3, y: 3 }], 0, 0); // stage 0 raises no wall
     expect(f.has(3, 3, 1)).toBe(false);
     expect(f.active(6000)).toEqual([]);
   });
 });
 
 describe('Roo Terra: Raiz', () => {
-  it('brota na casa livre mais distante da linha (até 4), por baixo de qualquer obstáculo', () => {
+  it('sprouts on the farthest free tile on the line (up to 4), under any obstacle', () => {
     expect(rootTarget({ x: 1, y: 4 }, { x: 1, y: 0 }, 4, open)).toEqual({ x: 5, y: 4 });
     expect(rootTarget({ x: 1, y: 4 }, { x: 1, y: 0 }, 4, (x, y) => open(x, y) && x < 5)).toEqual({ x: 4, y: 4 });
     expect(rootTarget({ x: 1, y: 4 }, { x: 1, y: 0 }, 4, () => false)).toBeNull();
     expect(rootTarget({ x: 1, y: 4 }, { x: 0, y: 0 }, 4, open)).toBeNull();
   });
-  it('a borda da grade não serve de destino', () => {
+  it('the grid edge is not a valid destination', () => {
     expect(rootTarget({ x: 7, y: 4 }, { x: 1, y: 0 }, 4, open)).toEqual({ x: 8, y: 4 });
   });
-  it('a terra racha nas quatro casas vizinhas livres (a dela não entra)', () => {
+  it('the earth cracks on the four free neighbour tiles (the own tile is not included)', () => {
     expect(rootBurstTiles({ x: 4, y: 4 }, open)).toHaveLength(4);
     expect(rootBurstTiles({ x: 0, y: 0 }, open)).toEqual([{ x: 0, y: 1 }, { x: 1, y: 0 }]);
   });
-  it('o tempo debaixo da terra é curto e a Raiz custa tempo da forma', () => {
+  it('the time underground is short and the Root costs form time', () => {
     expect(ROOT_MS).toBeLessThan(1500);
     expect(FORMS.earth.ability2!.costMs).toBeGreaterThan(0);
     expect(FORMS.earth.ability2!.cooldownMs).toBeGreaterThan(FORMS.earth.ability2!.costMs);
   });
-  it('a segunda habilidade tem espera própria e gasta tempo da forma', () => {
+  it('the second ability has its own cooldown and spends form time', () => {
     const f = new RooForm();
     f.start('earth');
     expect(f.ability2Ready).toBe(true);
@@ -318,57 +318,57 @@ describe('Roo Terra: Raiz', () => {
     f.tick(5000);
     expect(f.ability2Ready).toBe(true);
     const none = new RooForm();
-    expect(none.ability2Ready).toBe(false); // sem forma, não há segunda habilidade
+    expect(none.ability2Ready).toBe(false); // without a form, there is no second ability
     expect(none.useAbility2()).toBe(false);
   });
 });
 
 describe('Roo Ar', () => {
-  it('no auge: resiste ao ar e é fraca à terra; esfriando, sem fraqueza', () => {
+  it('at peak: resists air and is weak to earth; cooling down, no weakness', () => {
     expect(hit('air', 'air', 4)).toBeLessThan(hit(null, 'air', 0));
     expect(hit('air', 'earth', 4)).toBeGreaterThan(hit(null, 'earth', 0));
     expect(profileOf('air', 2).weak).toEqual([]);
     expect(profileOf('air', 0)).toBe(PROFILES.roo);
   });
-  it('a visão de cima: sem névoa enquanto a forma dura (e os baús seguem ao alcance)', () => {
+  it('the view from above: no fog while the form lasts (and the chests stay in reach)', () => {
     expect(airSeesThroughFog(1)).toBe(true);
     expect(airSeesThroughFog(0)).toBe(false);
-    expect(AIR_SIGHT_RADIUS).toBeGreaterThan(15); // cobre a grade de 15 colunas
+    expect(AIR_SIGHT_RADIUS).toBeGreaterThan(15); // covers the 15-column grid
   });
-  it('a leveza: o passo demora 20% menos transformada, normal sem a forma', () => {
+  it('the lightness: the step takes 20% less transformed, normal without the form', () => {
     expect(airWalkFactor(4)).toBeCloseTo(0.8);
     expect(airWalkFactor(1)).toBeCloseTo(0.8);
     expect(airWalkFactor(0)).toBe(1);
   });
-  it('o sopro atordoa mais no auge e nada sem a forma', () => {
+  it('the gust stuns more at peak and not at all without the form', () => {
     expect(gustStunMs(4)).toBeGreaterThan(gustStunMs(1));
     expect(gustStunMs(0)).toBe(0);
   });
-  it('Salto de vento: vai à casa livre mais distante da linha, por cima do que não é parede', () => {
-    const fly = (x: number, y: number): boolean => open(x, y); // sem paredes na grade de teste
-    const free = (x: number, y: number): boolean => open(x, y) && !(x === 3 && y === 2); // há um inimigo em (3,2)
+  it('Wind Leap: goes to the farthest free tile on the line, over anything that is not a wall', () => {
+    const fly = (x: number, y: number): boolean => open(x, y); // no walls on the test grid
+    const free = (x: number, y: number): boolean => open(x, y) && !(x === 3 && y === 2); // there is an enemy at (3,2)
     expect(leapTarget({ x: 2, y: 2 }, { x: 1, y: 0 }, 3, fly, free)).toEqual({ x: 5, y: 2 });
     expect(leapTarget({ x: 2, y: 2 }, { x: 1, y: 0 }, 3, fly, (x, y) => free(x, y) && x !== 5)).toEqual({ x: 4, y: 2 });
     expect(leapTarget({ x: 2, y: 2 }, { x: 0, y: 0 }, 3, fly, free)).toBeNull();
   });
-  it('Salto de vento: a parede corta o salto (para antes dela) e nada de pousar do outro lado', () => {
-    const fly = (x: number, y: number): boolean => open(x, y) && x !== 4; // parede em x = 4
+  it('Wind Leap: the wall cuts the jump (stops before it) and there is no landing on the other side', () => {
+    const fly = (x: number, y: number): boolean => open(x, y) && x !== 4; // wall at x = 4
     expect(leapTarget({ x: 2, y: 2 }, { x: 1, y: 0 }, 3, fly, open)).toEqual({ x: 3, y: 2 });
     expect(leapTarget({ x: 3, y: 2 }, { x: 1, y: 0 }, 3, fly, open)).toBeNull();
     expect(LEAP_MS).toBeLessThan(500);
   });
-  it('toda forma tem uma segunda habilidade (tecla C)', () => {
+  it('every form has a second ability (C key)', () => {
     expect(FORMS.air.ability2?.id).toBe('leap');
     expect(FORMS.earth.ability2?.id).toBe('root');
     expect(FORMS.fire.ability2?.id).toBe('nova');
     expect(FORMS.water.ability2?.id).toBe('puddle');
   });
-  it('o sopro: linha de 4 casas parando na primeira ocupada', () => {
+  it('the gust: a 4-tile line stopping at the first occupied one', () => {
     expect(gustTiles({ x: 1, y: 3 }, { x: 1, y: 0 }, 4, open)).toHaveLength(4);
     expect(gustTiles({ x: 1, y: 3 }, { x: 1, y: 0 }, 4, (x, y) => open(x, y) && x !== 3)).toEqual([{ x: 2, y: 3 }]);
     expect(gustTiles({ x: 1, y: 3 }, { x: 0, y: 0 }, 4, open)).toEqual([]);
   });
-  it('o sopro empurra 2 casas no auge, 1 nos degraus baixos, e para antes do obstáculo', () => {
+  it('the gust pushes 2 tiles at peak, 1 in the low stages, and stops before the obstacle', () => {
     expect(gustPush(4)).toBe(2);
     expect(gustPush(3)).toBe(2);
     expect(gustPush(2)).toBe(1);
@@ -377,7 +377,7 @@ describe('Roo Ar', () => {
     expect(gustTarget({ x: 2, y: 2 }, { x: 1, y: 0 }, 2, (x, y) => open(x, y) && x < 4)).toEqual({ x: 3, y: 2 });
     expect(gustTarget({ x: 2, y: 2 }, { x: 1, y: 0 }, 2, () => false)).toEqual({ x: 2, y: 2 });
   });
-  it('só usa poção de ar enquanto transformada', () => {
+  it('only uses air potions while transformed', () => {
     const f = new RooForm();
     f.start('air');
     expect(f.formElement).toBe('air');
@@ -385,11 +385,11 @@ describe('Roo Ar', () => {
 });
 
 
-describe('defesa das formas (tecla V)', () => {
-  it('toda forma tem uma defesa que corta o dano pela metade por 3 s', () => {
+describe('form defense (V key)', () => {
+  it('every form has a defense that halves the damage for 3 s', () => {
     for (const id of FORM_IDS) {
       const d = FORMS[id].defense;
-      expect(d.nome.trim(), id).not.toBe('');
+      expect(d.name.trim(), id).not.toBe('');
       expect(d.reduce, id).toBeCloseTo(GUARD_REDUCE);
       expect(d.guardMs, id).toBe(GUARD_MS);
       expect(d.cooldownMs, id).toBeGreaterThan(d.guardMs);
@@ -398,22 +398,22 @@ describe('defesa das formas (tecla V)', () => {
     expect(new Set(FORM_IDS.map(i => FORMS[i].defense.id)).size).toBe(FORM_IDS.length);
     expect(GUARD_COOLDOWN_MS).toBeGreaterThan(GUARD_MS);
   });
-  it('as defesas de cada elemento: brasas, bolha, círculo de sal e redemoinho', () => {
+  it('the defenses of each element: embers, bubble, salt circle and whirlwind', () => {
     expect(FORMS.fire.defense.id).toBe('embers');
     expect(FORMS.water.defense.id).toBe('bubble');
     expect(FORMS.earth.defense.id).toBe('salt-ring');
     expect(FORMS.air.defense.id).toBe('whirl');
   });
-  it('o dano com a defesa cai pela metade (arredondado); sem defesa, inteiro; cura e zero não mudam', () => {
+  it('damage with the defense is halved (rounded); without defense, full; healing and zero do not change', () => {
     expect(guardedDamage(6, true)).toBe(3);
     expect(guardedDamage(6, false)).toBe(6);
-    expect(guardedDamage(1, true)).toBe(1); // 0,5 arredonda para 1: nunca some um golpe mínimo de uma vez
+    expect(guardedDamage(1, true)).toBe(1); // 0.5 rounds to 1: a minimum hit never disappears at once
     expect(guardedDamage(0, true)).toBe(0);
     expect(guardedDamage(4, true, 0.25)).toBe(3);
   });
-  it('a defesa tem espera própria e gasta tempo da forma', () => {
+  it('the defense has its own cooldown and spends form time', () => {
     const f = new RooForm();
-    expect(f.useDefense()).toBeNull(); // sem forma, não há defesa
+    expect(f.useDefense()).toBeNull(); // without a form, there is no defense
     f.start('water');
     expect(f.defenseReady).toBe(true);
     const d = f.useDefense();
@@ -424,7 +424,7 @@ describe('defesa das formas (tecla V)', () => {
     f.tick(GUARD_COOLDOWN_MS);
     expect(f.defenseReady).toBe(true);
   });
-  it('o círculo tem as quatro casas vizinhas, cada uma com o sentido para longe da Roo', () => {
+  it('the circle has the four neighbour tiles, each with the direction away from Roo', () => {
     const ring = ringNeighbors({ x: 4, y: 4 });
     expect(ring).toHaveLength(4);
     for (const n of ring) {
@@ -435,9 +435,9 @@ describe('defesa das formas (tecla V)', () => {
   });
 });
 
-describe('Raiz: a jogadora escolhe onde brotar', () => {
+describe('Root: the player chooses where to sprout', () => {
   const ok = (x: number, y: number): boolean => open(x, y);
-  it('as casas possíveis são as livres a até 4 passos (Manhattan), sem a da Roo', () => {
+  it('the possible tiles are the free ones up to 4 steps (Manhattan), without Roo tile', () => {
     const spots = rootCandidates({ x: 4, y: 4 }, 4, ok);
     expect(spots).not.toContainEqual({ x: 4, y: 4 });
     for (const t of spots) expect(Math.abs(t.x - 4) + Math.abs(t.y - 4)).toBeLessThanOrEqual(4);
@@ -445,25 +445,25 @@ describe('Raiz: a jogadora escolhe onde brotar', () => {
     expect(spots).not.toContainEqual({ x: 8, y: 5 }); // 5 passos
     expect(rootCandidates({ x: 4, y: 4 }, 4, (x, y) => ok(x, y) && x !== 5)).not.toContainEqual({ x: 5, y: 4 });
   });
-  it('o cursor anda um passo por vez e não sai do alcance nem da grade', () => {
+  it('the cursor moves one step at a time and does not leave the reach or the grid', () => {
     let c = { x: 4, y: 4 };
     c = aimMove(c, { x: 1, y: 0 }, { x: 4, y: 4 }, 4, ok);
     expect(c).toEqual({ x: 5, y: 4 });
-    expect(aimMove({ x: 8, y: 4 }, { x: 1, y: 0 }, { x: 4, y: 4 }, 4, ok)).toEqual({ x: 8, y: 4 }); // além do alcance
-    expect(aimMove({ x: 0, y: 4 }, { x: -1, y: 0 }, { x: 2, y: 4 }, 4, ok)).toEqual({ x: 0, y: 4 }); // fora da grade
+    expect(aimMove({ x: 8, y: 4 }, { x: 1, y: 0 }, { x: 4, y: 4 }, 4, ok)).toEqual({ x: 8, y: 4 }); // beyond the reach
+    expect(aimMove({ x: 0, y: 4 }, { x: -1, y: 0 }, { x: 2, y: 4 }, 4, ok)).toEqual({ x: 0, y: 4 }); // outside the grid
   });
 });
 
 
 describe('Bolha protetora: cura', () => {
-  it('cura 1 de vida a cada 0,5 s', () => {
+  it('heals 1 life every 0.5 s', () => {
     expect(BUBBLE_HEAL).toBe(1);
     expect(BUBBLE_HEAL_EVERY_MS).toBe(500);
     expect(bubbleHealTick(0, 499)).toEqual({ accMs: 499, heals: 0 });
     expect(bubbleHealTick(499, 1)).toEqual({ accMs: 0, heals: 1 });
     expect(bubbleHealTick(0, 1200)).toEqual({ accMs: 200, heals: 2 });
   });
-  it('nos 3 s da defesa são 6 curas, sem perder resto entre quadros', () => {
+  it('in the 3 s of the defense there are 6 heals, without losing the remainder between frames', () => {
     let acc = 0;
     let total = 0;
     for (let t = 0; t < GUARD_MS; t += 16) {
@@ -476,8 +476,8 @@ describe('Bolha protetora: cura', () => {
   });
 });
 
-describe('forma fixa na Arena', () => {
-  it('fixada, não esfria, não gasta tempo e as habilidades seguem com espera', () => {
+describe('locked form in the Arena', () => {
+  it('locked, it does not cool down, does not spend time and the abilities keep their cooldown', () => {
     const f = new RooForm();
     f.pin('earth');
     expect(f.isPinned).toBe(true);
@@ -487,16 +487,16 @@ describe('forma fixa na Arena', () => {
     expect(f.active).toBe(true);
     expect(f.remainingMs).toBe(FORM_MS);
     expect(f.useAbility()).toBe(true);
-    expect(f.remainingMs).toBe(FORM_MS); // não gasta
-    expect(f.abilityReady).toBe(false); // mas tem espera
+    expect(f.remainingMs).toBe(FORM_MS); // does not spend
+    expect(f.abilityReady).toBe(false); // but has a cooldown
     expect(f.useDefense()?.id).toBe('salt-ring');
     expect(f.formElement).toBe('earth');
   });
 });
 
 
-describe('Roo Fire: Onda de brasas', () => {
-  it('atinge o losango de 2 casas em volta, sem a casa da Roo, só as livres', () => {
+describe('Fire Roo: Ember Wave', () => {
+  it('hits the 2-tile diamond around, without Roo tile, only the free ones', () => {
     const tiles = novaTiles({ x: 4, y: 4 }, 2, open);
     expect(tiles).toHaveLength(12);
     expect(tiles).not.toContainEqual({ x: 4, y: 4 });
@@ -506,21 +506,21 @@ describe('Roo Fire: Onda de brasas', () => {
   });
 });
 
-describe('Roo Água: Poça', () => {
-  it('é uma área de 3x3 com o centro duas casas à frente', () => {
+describe('Water Roo: Puddle', () => {
+  it('it is a 3x3 area with the center two tiles ahead', () => {
     const tiles = puddleTiles({ x: 1, y: 4 }, { x: 1, y: 0 }, 2, open);
     expect(tiles).toHaveLength(9);
     expect(tiles).toContainEqual({ x: 3, y: 4 });
     expect(tiles).toContainEqual({ x: 4, y: 5 });
   });
-  it('se o centro está ocupado, recua uma casa; sem nenhuma, nada', () => {
+  it('if the center is occupied, it steps back one tile; with none, nothing', () => {
     const noTwo = (x: number, y: number): boolean => open(x, y) && x !== 3;
     const tiles = puddleTiles({ x: 1, y: 4 }, { x: 1, y: 0 }, 2, noTwo);
     expect(tiles).toContainEqual({ x: 2, y: 4 });
     expect(puddleTiles({ x: 1, y: 4 }, { x: 1, y: 0 }, 2, () => false)).toEqual([]);
     expect(puddleTiles({ x: 1, y: 4 }, { x: 0, y: 0 }, 2, open)).toEqual([]);
   });
-  it('dura 4 s no auge e menos ao esfriar; o inimigo dentro anda a menos da metade', () => {
+  it('lasts 4 s at peak and less while cooling down; the enemy inside walks at less than half speed', () => {
     expect(puddleMs(4)).toBe(4000);
     expect(puddleMs(1)).toBeLessThan(puddleMs(2));
     expect(puddleMs(0)).toBe(0);

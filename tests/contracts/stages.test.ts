@@ -1,4 +1,4 @@
-// Contrato das fases e dos capítulos: cada fase só aponta para coisas que existem.
+// Stage and chapter contract: each stage only points to things that exist.
 import { describe, expect, it } from 'vitest';
 import { TRACKS } from '../../src/audio/tracks';
 import { BOSS_DEFS } from '../../src/game/entities/bosses/defs';
@@ -8,7 +8,7 @@ import { CHAPTER_LIST, STAGES } from '../../src/game/stages/index';
 import { UPCOMING_CHAPTERS } from '../../src/game/stages/upcoming';
 import { PASSAGE_CARDS } from '../../src/game/story';
 
-describe('contrato das fases', () => {
+describe('stage contract', () => {
   it.each(STAGES.map((s, i) => [i + 1, s] as const))('fase %i: só aponta para o que existe', (_n, s) => {
     expect(TRACKS.map(t => t.id), `a faixa ${s.track} não existe em audio/tracks.ts`).toContain(s.track);
     expect(BLOCK_TEXTURE[blockStyleOf(s)], 'o bloco da fase precisa existir em blockStyles.ts').toBeTruthy();
@@ -19,19 +19,19 @@ describe('contrato das fases', () => {
     expect(s.chest.reduce((n, c) => n + c.chance, 0)).toBeCloseTo(1);
   });
 
-  it('uma fase de chefe não tem porta nem inimigos comuns; as outras têm porta', () => {
+  it('a boss stage has no door or common enemies; the others have a door', () => {
     for (const s of STAGES) {
       if (s.kind === 'boss') { expect(s.door).toBe(false); expect(s.enemies).toHaveLength(0); }
       else expect(s.door || !!s.boss, s.name).toBe(true);
     }
   });
 
-  it('as passagens só existem para fases que há (números de 1 até a última)', () => {
+  it('passages only exist for stages that exist (numbers from 1 to the last)', () => {
     for (const k of Object.keys(PASSAGE_CARDS)) expect(Number(k)).toBeGreaterThanOrEqual(1);
     for (const k of Object.keys(PASSAGE_CARDS)) expect(Number(k)).toBeLessThan(STAGES.length);
   });
 
-  it('os ids de capítulo e de capítulo selado não se repetem', () => {
+  it('chapter and sealed chapter ids do not repeat', () => {
     const ids = [...CHAPTER_LIST.map(c => c.id), ...UPCOMING_CHAPTERS.map(c => c.id)];
     expect(new Set(ids).size).toBe(ids.length);
   });

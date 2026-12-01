@@ -1,5 +1,5 @@
-// Falas curtas da Belladona (texto puro, testável). Aparecem como legenda sobre ela,
-// sem pausar o jogo nem bloquear a jogadora: são uma camada de personagem, não de regra.
+// Belladonna's short lines (pure text, testable). They appear as a caption over her,
+// without pausing the game or blocking the player: they are a layer of character, not of rules.
 export type BossLine = 'fire' | 'rain' | 'blink' | 'hurt' | 'furious' | 'defeat';
 
 export const BOSS_LINES: Record<BossLine, readonly string[]> = {
@@ -11,7 +11,7 @@ export const BOSS_LINES: Record<BossLine, readonly string[]> = {
   defeat: ['Quem alimenta a aldeia?'],
 };
 
-// Escolhe uma fala do tipo; `roll` em [0, 1) (padrão: sorteio) torna o teste determinístico.
+// Picks a line of the kind; `roll` in [0, 1) (default: random) makes the test deterministic.
 export function pickBossLine(kind: BossLine, roll: number = Math.random()): string {
   const list = BOSS_LINES[kind];
   return list[Math.min(list.length - 1, Math.floor(roll * list.length))];

@@ -16,7 +16,7 @@ Mapa do código. Para cada tarefa, o arquivo para começar.
 | o que a Roo aprende na jornada (poções, formas) | `src/game/learning.ts` |
 | a história (cartões, passagens, final) | `src/game/story.ts` e `StoryDirector.ts`; roteiro em `12-historia.md` |
 | a Arena e o duelo de chefes | `src/game/arena.ts`, `duel.ts` e `src/ui/arena.ts` |
-| o Livro de Roo, o Manuscrito e a história em prosa | `livro.html`, `manuscrito.html`, `history.html` (scripts em `src/pages/`) |
+| o Livro de Roo, o Manuscrito e a história em prosa | `book.html`, `manuscript.html`, `history.html` (scripts em `src/pages/`) |
 | o desenho da Roo | `src/textures/roo.ts` |
 | o desenho de poções | `src/textures/potions.ts` |
 | o desenho de itens e inimigos | `src/textures/entities.ts` |

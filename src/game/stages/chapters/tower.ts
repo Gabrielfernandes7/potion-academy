@@ -1,8 +1,8 @@
-// Capítulo da Torre: três fases com fantasmas e, na quarta, o chefe Belladona (kind 'boss').
+// Tower chapter: three stages with ghosts and, in the fourth, the Belladonna boss (kind 'boss').
 import { CHEST_RICH } from '../chests';
 import type { ChapterSpec } from '../types';
 
-export const TORRE: ChapterSpec = {
+export const TOWER: ChapterSpec = {
   id: 'torre',
   name: 'A TORRE / DUELO',
   place: 'Torre de Belladona',
@@ -32,7 +32,7 @@ export const TORRE: ChapterSpec = {
     {
       kind: 'boss', boss: 'belladonna', name: 'O DUELO', place: 'Torre de Belladona',
       story: 'Belladona tem razão sobre a fome e errou no remédio. Vença-a, sem odiá-la.',
-      chest: CHEST_RICH, time: 120000, blockChance: 0.35, door: false, theme: 'stone', block: 'scroll', track: 'duelo',
+      chest: CHEST_RICH, time: 120000, blockChance: 0.35, door: false, theme: 'stone', block: 'scroll', track: 'belladona',
       enemies: [],
     },
   ],

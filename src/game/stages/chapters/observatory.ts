@@ -1,10 +1,10 @@
-// Capítulo O Observatório: a torre dos astrolábios, entre a Biblioteca e o Retorno. Quatro fases (o pátio, o salão
-// dos relógios, a galeria das cartas e a cúpula). Os inimigos são os novos: lanterna viva (fogo), relógio de cobre
-// e toupeira de sal (terra) e coruja do scriptorium (ar). Na cúpula, o chefe Ouroboros, a serpente do ciclo.
+// Chapter The Observatory: the tower of astrolabes, between the Library and the Return. Four stages (the courtyard, the hall
+// of clocks, the gallery of charts and the dome). The enemies are the new ones: living lantern (fire), copper clock
+// and salt mole (earth) and scriptorium owl (air). In the dome, the boss Ouroboros, the serpent of the cycle.
 import { CHEST_RICH } from '../chests';
 import type { ChapterSpec } from '../types';
 
-export const OBSERVATORIO: ChapterSpec = {
+export const OBSERVATORY: ChapterSpec = {
   id: 'observatorio',
   name: 'O OBSERVATÓRIO',
   place: 'Torre dos Astrolábios',

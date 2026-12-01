@@ -34,15 +34,15 @@ beforeEach(() => {
   sys = new RooFormSystem(scene as never);
 });
 
-describe('transformação', () => {
-  it('sem a forma aprendida, não transforma', () => {
-    scene.bombType = 'mega'; // água: ainda não aprendida (o fogo já vem sabido)
+describe('transformation', () => {
+  it('without the learned form, does not transform', () => {
+    scene.bombType = 'mega'; // water: not learned yet (fire is known from the start)
     sys.transform();
     expect(sys.form.active).toBe(false);
     expect(scene.floats).toContain('AINDA NÃO APRENDIDA');
   });
 
-  it('com a forma aprendida, transforma e avisa', () => {
+  it('with the learned form, transforms and notifies', () => {
     scene.bombType = 'mega';
     learned.add('water');
     sys.transform();
@@ -50,11 +50,11 @@ describe('transformação', () => {
     expect(sys.form.id).toBe('water');
     expect(scene.play).toHaveBeenCalledWith('transform', 'water');
     expect(scene.cameras.main.flash).toHaveBeenCalled();
-    expect(scene.playerSprite.setTintFill).toHaveBeenCalledWith(0xffffff); // o clarão branco da transformação
+    expect(scene.playerSprite.setTintFill).toHaveBeenCalledWith(0xffffff); // the white flash of the transformation
   });
 
-  it('o tempo da forma acaba e ela esfria', () => {
-    sys.transform(); // o fogo já vem aprendido
+  it('the form time runs out and it cools down', () => {
+    sys.transform(); // fire is known from the start
     expect(sys.form.active).toBe(true);
     for (let i = 0; i < 400; i++) sys.update(100);
     expect(sys.form.active).toBe(false);
@@ -65,27 +65,27 @@ describe('transformação', () => {
 });
 
 describe('leitura', () => {
-  it('sem forma: passo normal, dano inteiro, sem bônus', () => {
+  it('without a form: normal step, full damage, no bonus', () => {
     expect(sys.walkFactor()).toBe(1);
     expect(sys.reduceDamage(4)).toBe(4);
     expect(sys.boost(3, 'fire')).toBe(3);
     expect(sys.isAiming()).toBe(false);
   });
 
-  it('Roo Terra anda mais devagar; Roo Ar, mais rápido', () => {
+  it('Earth Roo walks slower; Air Roo, faster', () => {
     sys.pinForm('earth');
     expect(sys.walkFactor()).toBeGreaterThan(1);
     sys.pinForm('air');
     expect(sys.walkFactor()).toBeLessThan(1);
   });
 
-  it('a poção do elemento da forma ganha bônus', () => {
+  it('the potion of the form element gets a bonus', () => {
     sys.pinForm('fire');
     expect(sys.boost(2, 'fire')).toBeGreaterThan(2);
     expect(sys.boost(2, 'water')).toBe(2);
   });
 
-  it('pinForm põe na mão a poção do elemento', () => {
+  it('pinForm puts the element potion in hand', () => {
     sys.pinForm('water');
     expect(scene.bombType).toBe('mega');
     expect(sys.form.id).toBe('water');
@@ -93,12 +93,12 @@ describe('leitura', () => {
 });
 
 describe('habilidade (X)', () => {
-  it('sem forma, só lembra do T', () => {
+  it('without a form, only reminds about T', () => {
     sys.useAbility();
     expect(scene.floats).toContain('T: TRANSFORMA-SE');
   });
 
-  it('Labareda da Roo Fire solta fogo e depois espera', () => {
+  it('Fire Roo Blaze releases fire and then waits', () => {
     sys.pinForm('fire');
     sys.useAbility();
     expect(scene.bombSystem.flameBlast).toHaveBeenCalledTimes(1);
@@ -107,14 +107,14 @@ describe('habilidade (X)', () => {
     expect(scene.floats).toContain('ESPERA...');
   });
 
-  it('andando, não usa a habilidade', () => {
+  it('while walking, does not use the ability', () => {
     sys.pinForm('fire');
     scene.player.moving = true;
     sys.useAbility();
     expect(scene.bombSystem.flameBlast).not.toHaveBeenCalled();
   });
 
-  it('sem espaço à frente, não gasta a espera', () => {
+  it('with no room ahead, does not spend the cooldown', () => {
     sys.pinForm('fire');
     scene.getTile = () => 1; // tudo parede
     sys.useAbility();
@@ -126,7 +126,7 @@ describe('habilidade (X)', () => {
 });
 
 describe('defesa (V)', () => {
-  it('com a defesa de pé, o dano cai; ao desfazer, volta inteiro', () => {
+  it('with the defense up, damage drops; when lowered, it is full again', () => {
     sys.pinForm('earth');
     expect(sys.reduceDamage(4)).toBe(4);
     sys.useDefense();

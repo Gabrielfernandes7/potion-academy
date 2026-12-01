@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BLOCK, EMPTY, WALL } from '../src/config';
 import { walkBlast } from '../src/game/blast';
 
-// grade 7x7: bordas de parede, resto vazio
+// 7x7 grid: wall borders, the rest empty
 function grid(edit: (g: number[][]) => void = () => {}) {
   const g = Array.from({ length: 7 }, (_, y) => Array.from({ length: 7 }, (_, x) => (x === 0 || y === 0 || x === 6 || y === 6 ? WALL : EMPTY)));
   edit(g);
@@ -11,20 +11,20 @@ function grid(edit: (g: number[][]) => void = () => {}) {
 const cells = (it: Iterable<{ x: number; y: number }>) => [...it].map(t => `${t.x},${t.y}`);
 
 describe('walkBlast', () => {
-  it('abre uma cruz com o raio dado', () => {
+  it('opens a cross with the given range', () => {
     const c = cells(walkBlast(3, 3, 2, false, grid()));
     expect(c).toHaveLength(1 + 4 * 2);
     expect(c).toContain('3,1');
     expect(c).toContain('5,3');
   });
 
-  it('para na parede', () => {
+  it('stops at the wall', () => {
     const c = cells(walkBlast(1, 1, 3, false, grid()));
     expect(c).not.toContain('0,1');
     expect(c).toContain('4,1');
   });
 
-  it('o bloco entra na lista e para o raio; a poção telúrica atravessa', () => {
+  it('the block enters the list and stops the ray; the telluric potion passes through', () => {
     const g = grid(m => { m[3][4] = BLOCK; });
     const normal = cells(walkBlast(3, 3, 2, false, g));
     expect(normal).toContain('4,3');
@@ -33,7 +33,7 @@ describe('walkBlast', () => {
     expect(pierce).toContain('5,3');
   });
 
-  it('fora da grade (null) também para', () => {
+  it('outside the grid (null) also stops', () => {
     expect(cells(walkBlast(1, 1, 2, false, () => null))).toEqual(['1,1']);
   });
 });
