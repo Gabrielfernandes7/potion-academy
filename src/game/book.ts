@@ -4,7 +4,7 @@
 // the behavior, in the pages. Script source: docs/12-historia.md and history.html.
 //
 // Content rule (CLAUDE.md, "Respeito à fé"): Christianity comes in with reverence and **without quoting verses**: the
-// message is told in the story's own words, that following Jesus is dedicating one's life to Him and serving the poorest, the
+// message is told in the story's own words: serving the poorest, the
 // widows and the orphans. No illustration puts a cross on an object, creature or token (only on the monastery and Anselmo's habit).
 import type { SectionId } from './voynich';
 
@@ -37,7 +37,7 @@ export const BOOK: readonly BookPage[] = [
       'Conta de uma criatura nascida de uma bolha, de uma alquimista que tinha razão sobre a dor e errou no remédio, de um monge que guardava palavras e de um pão que só crescia quando era partido.',
       'Se o leres com pressa, não o entenderás. Lê-o como quem parte o pão: devagar, e repartindo.',
     ],
-    gloss: { text: 'O copista escreve em nome de Jesus, a quem dedicou a vida, e pede que este livro seja lido junto de quem tem fome.' },
+    gloss: { text: 'O copista escreve à luz de vela, e pede que este livro seja lido junto de quem tem fome.' },
     caption: 'A bolha sobe da vela, e a serpente do ciclo a envolve: o fim que é começo.',
     scene: 'capa', section: 'receitas', track: 'nocturno',
   },
@@ -45,7 +45,7 @@ export const BOOK: readonly BookPage[] = [
     id: 'fome', folio: 'f. 1v', rubric: 'Anni macri', title: 'Os anos magros',
     text: [
       'Há três anos o vale colhe pouco. O trigo apodreceu em pé na charneca, a febre deitou famílias inteiras, e o preço do pão passou a ser maior do que o povo tem.',
-      'Nos celeiros trancados dos senhores há grão guardado para o inverno de quem pode pagar. Na porta do mosteiro de São Tomás, a fila da sopa começa antes de o sino tocar: as viúvas e os órfãos passam primeiro, por ordem de frei Anselmo, que dedicou a vida a Jesus e não sabe servi-Lo de outro modo. O caldeirão dos monges já não chega ao fim da fila.',
+      'Nos celeiros trancados dos senhores há grão guardado para o inverno de quem pode pagar. Na porta do mosteiro de São Tomás, a fila da sopa começa antes de o sino tocar: as viúvas e os órfãos passam primeiro, por ordem de frei Anselmo, que dedicou a vida a servir e não sabe fazê-lo de outro modo. O caldeirão dos monges já não chega ao fim da fila.',
       'Foi nesse tempo que a fome deixou de ser uma notícia e passou a ter rosto, e quem a viu de perto nunca mais pôde fingir que a matéria era só matéria.',
     ],
     gloss: { text: 'Na fila da sopa as viúvas esperam primeiro, e depois os órfãos. Ninguém lhes pergunta quem são: basta que tenham fome.' },
@@ -92,7 +92,7 @@ export const BOOK: readonly BookPage[] = [
       'Havia cinco pães e dois peixes. Foram tomados, abençoados, partidos e entregues, e passaram de mão em mão, e todos comeram, e sobraram doze cestos. Belladona leu aí uma fórmula de multiplicação. Frei Anselmo leu um gesto.',
       'Ninguém ali multiplicou a matéria. Alguém repartiu o pouco que tinha, e o pouco, partido, deu para todos. Esta é a divergência que atravessa o livro inteiro: o pão não cresce por ser produzido; cresce por ser partido.',
     ],
-    gloss: { text: 'O pouco que um menino repartiu deu para todos. Quem segue Jesus aprende isto: parte o que tem, e não guarda para depois.' },
+    gloss: { text: 'O pouco que um menino repartiu deu para todos. Quem serve aprende isto: parte o que tem, e não guarda para depois.' },
     caption: 'Os pães passam de mão em mão, e a cesta nunca fica vazia enquanto alguém os reparte.',
     scene: 'paes', section: 'receitas', track: 'jardim',
   },
@@ -103,14 +103,14 @@ export const BOOK: readonly BookPage[] = [
       'Sabe o que o mestre fez na noite da bolha. Disse-lhe que o que nasceu em suas mãos não era obra dele, era dádiva. O mestre chorou, assentiu e não acreditou. Anselmo não insistiu, e nunca se perdoou por isso.',
       'As escrituras do mosteiro estão guardadas em cofres, e Belladona as levou. Anselmo agora quer o contrário do que sempre fez: que circulem, que sejam copiadas e levadas às aldeias, porque tesouro escondido não serve a ninguém. Mas é velho, e não pode mais ir buscá-las.',
     ],
-    gloss: { text: 'Frei Anselmo dedicou a vida a Jesus. O que lhe sobrava, dava às viúvas e aos órfãos, e ainda achava pouco.' },
+    gloss: { text: 'Frei Anselmo dedicou a vida a servir. O que lhe sobrava, dava às viúvas e aos órfãos, e ainda achava pouco.' },
     caption: 'As janelas do mosteiro acesas na noite. Um monge desce a colina com uma lanterna e uma carta.',
     scene: 'mosteiro', section: 'herbaria', track: 'vesperas',
   },
   {
     id: 'jornada', folio: 'f. 4v', rubric: 'Iter', title: 'A jornada',
     text: [
-      'A carta de Anselmo chega com um frasco vazio, lacrado. Há três invernos o mestre partiu sem dizer para onde, e a Roo come da sopa do mosteiro na mesma fila que todos. Belladona tomou o laboratório dela, e o pão custa mais do que o povo tem. Anselmo, que serve a Jesus servindo os pobres, as viúvas e os órfãos, pede as escrituras de volta, e promete, só a quem vier ouvi-lo, contar uma noite que a Roo não conhece: a dela.',
+      'A carta de Anselmo chega com um frasco vazio, lacrado. Há três invernos o mestre partiu sem dizer para onde, e a Roo come da sopa do mosteiro na mesma fila que todos. Belladona tomou o laboratório dela, e o pão custa mais do que o povo tem. Anselmo, que serve os pobres, as viúvas e os órfãos, pede as escrituras de volta, e promete, só a quem vier ouvi-lo, contar uma noite que a Roo não conhece: a dela.',
       'O caminho tem lugares. O Vale, de névoa baixa e poço de prata, onde a Roo aprende a medir o fogo e a ouvir a água. A Torre de Belladona, de fantasmas que são ecos. A Biblioteca Proibida, com seus livros acorrentados e o Leão Verde. O Observatório, de astrolábios e relógios, onde gira a serpente do ciclo.',
       'Em cada lugar a Roo aprende uma lição do mestre e a veste como forma: o fogo, a água, a terra, o ar. E em cada lugar descobre que o poder de transformar só serve quando orientado pelo amor ao próximo.',
     ],
@@ -147,7 +147,7 @@ export const BOOK: readonly BookPage[] = [
       'Atrás das famílias, de capa verde e sem chapéu, espera Belladona, com um frasco vazio na mão. Veio ouvir, não pedir perdão: não saberia como. Procurou a fórmula do pão enquanto a mãe ardia de febre, e entendeu tarde que não era a fórmula que faltava, era alguém sentado ao lado. Anselmo não a absolve, que não é o ofício dele. Diz que há uma enfermaria cheia de viúvas e de órfãos da febre e um alambique que ninguém sabe acender. Ela responde: eu sei destilar a febre. Então fica.',
       'As escrituras não voltam ao cofre. Anselmo vai mandá-las copiar e levar às aldeias, porque tesouro escondido não serve a ninguém; serve o pão partido. Toma o pão, parte-o à porta e o entrega, de mão em mão. E devolve o frasco vazio. A Roo diz o que aprendeu: não nasceu para provar nada, e escolhe, todos os dias, ficar ao lado de quem tem fome.',
     ],
-    gloss: { text: 'O monge não absolveu Belladona: pôs-lhe uma colher na mão e um doente diante dela. Seguir Jesus é isto, ter as mãos ocupadas em servir.' },
+    gloss: { text: 'O monge não absolveu Belladona: pôs-lhe uma colher na mão e um doente diante dela. Servir é isto: ter as mãos ocupadas com quem está doente.' },
     caption: 'À porta do mosteiro, o pão é partido e passa de mão em mão. Belladona, ao fundo, ouve.',
     scene: 'retorno', section: 'receitas', track: 'vesperas',
   },
@@ -166,7 +166,7 @@ export const BOOK: readonly BookPage[] = [
     id: 'frasco', folio: 'f. 7r', rubric: 'Vas vacuum', title: 'O frasco vazio',
     text: [
       'À noite, a Roo volta ao Caldeirão, que está morno, com as velas acesas. Pousa o frasco vazio sobre a mesa. Ele não pede nada.',
-      'Para Belladona, o frasco era um recipiente a encher com poder suficiente para resolver tudo. Para o mestre, a promessa de que um dia existiria a solução perfeita. Para a Roo, agora, é o lembrete de que nem tudo precisa ser possuído ou controlado. O frasco vazio é uma disposição de receber, e de dar. A Roo vê, enfim, o que o mosteiro sempre disse: o verdadeiro evangelho não é saber mais, é dedicar a vida a Jesus e servir os mais pobres, as viúvas e os órfãos, como Belladona agora faz.',
+      'Para Belladona, o frasco era um recipiente a encher com poder suficiente para resolver tudo. Para o mestre, a promessa de que um dia existiria a solução perfeita. Para a Roo, agora, é o lembrete de que nem tudo precisa ser possuído ou controlado. O frasco vazio é uma disposição de receber, e de dar. A Roo vê, enfim, o que o mosteiro sempre disse: o verdadeiro serviço não é saber mais, é servir os mais pobres, as viúvas e os órfãos, como Belladona agora faz.',
       'Lá fora, em algum lugar, as escrituras estão sendo copiadas. Por enquanto, basta mexer a poção, devagar. E do caldeirão sobe uma única bolha iridescente, sem que ninguém a tenha soprado. A pergunta com que a carta começou volta, sem resposta, a quem lê: o que você vai fazer com o que encontrou?',
     ],
     gloss: { text: 'Dedicar a vida a Jesus e servir os mais pobres, as viúvas e os órfãos: foi isto o que o copista aprendeu, e o que quis deixar escrito.' },

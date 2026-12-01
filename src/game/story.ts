@@ -12,7 +12,7 @@ const CONFESSION: StoryCard[] = [
   { speaker: ANSELMO, text: 'Não vou guardá-las de novo. Vou mandar copiá-las muitas vezes e levá-las às aldeias do vale. Tesouro escondido não serve a ninguém: serve o pão partido.' },
   { speaker: ANSELMO, text: 'E devo confessar uma coisa. Fui confessor do teu mestre. Vi que ele se perdia atrás da pedra filosofal e não o detive. Na noite da bolha, ele me contou o que fez. Eu lhe disse que o que nasceu em suas mãos não era obra dele, era dádiva. Ele chorou. Não acreditou, e eu não insisti. A culpa é minha.' },
   { speaker: ANSELMO, text: 'Não te peço perdão. Peço que não repitas. Quando alguém procurar sem saber o que procura, fica ao lado dessa pessoa.' },
-  { speaker: ANSELMO, text: 'Dediquei a vida a Jesus, e aprendi tarde que isso nunca foi saber mais: é servir os pobres, as viúvas, os órfãos. Servi pouco. Tu, talvez, sirvas melhor.' },
+  { speaker: ANSELMO, text: 'Passei a vida estudando, e aprendi tarde que saber mais nunca foi o essencial: é servir os pobres, as viúvas, os órfãos. Servi pouco. Tu, talvez, sirvas melhor.' },
 ];
 
 const FRASCO: StoryCard[] = [
@@ -123,7 +123,7 @@ export const PASSAGE_CARDS: Record<number, StoryCard[]> = {
   11: [
     { speaker: ROO, text: "Entre as escrituras, uma página com a letra do mestre: \"quem reparte o pão não precisa de ouro\"." },
     { speaker: ROO, text: "Solto o último elo. Do salão do leão vem um ronco baixo, e a porta range." },
-    { speaker: ROO, text: "Anselmo diria que quem dedica a vida a Jesus não guarda escrituras: reparte. Reparti-las é o que me resta fazer." },
+    { speaker: ROO, text: "Anselmo diria que quem serve aos pobres não guarda escrituras: reparte. Reparti-las é o que me resta fazer." },
   ],
   13: [
     { speaker: ROO, text: 'Subo ao Observatório pelo pátio. As lanternas andam sozinhas, de um lado a outro, e nenhuma me olha: vigiam um céu que já não está lá.' },
@@ -162,7 +162,7 @@ const BELLADONNA_AT_GATE: StoryCard[] = [
   { speaker: ROO, text: 'Atrás das famílias, de capa verde e sem chapéu, Belladona espera com um frasco vazio na mão. Ela também veio.' },
   { speaker: BELLADONA, text: 'Vim ouvir. Não vim pedir perdão: não saberia como.' },
   { speaker: BELLADONA, text: 'Procurei a fórmula do pão enquanto minha mãe ardia de febre. Não era a fórmula que faltava. Era alguém sentado ao lado dela.' },
-  { speaker: ANSELMO, text: 'Sempre quiseste dar pão aos pobres, e quiseste com verdade. Faltava dar a vida: sentar com a viúva, criar o órfão. Isso é seguir Jesus, e já o começaste sem saber.' },
+  { speaker: ANSELMO, text: 'Sempre quiseste dar pão aos pobres, e quiseste com verdade. Faltava dar a vida: sentar com a viúva, criar o órfão. Isso já o começaste sem saber.' },
   { speaker: ANSELMO, text: 'Há uma enfermaria neste mosteiro, cheia de viúvas e de órfãos da febre, e um alambique que ninguém sabe acender. Falta quem saiba destilar a febre.' },
   { speaker: BELLADONA, text: 'Eu sei destilar a febre.' },
   { speaker: ANSELMO, text: 'Então fica. Não te absolvo: não é o meu ofício. Mas há trabalho, e é de muitos.' },

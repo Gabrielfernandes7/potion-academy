@@ -65,7 +65,7 @@ describe('the ending of the story', () => {
   });
 });
 
-// The game message (docs/12-historia.md): the true gospel is dedicating one's life to Jesus and serving the poorest,
+// The game message (docs/12-historia.md): the true service is caring for the poorest,
 // the widows and the orphans, as Belladonna comes to do. Said briefly, in each part, without lecturing and without verses.
 describe('the game message is in every part of the story', () => {
   const chapters = [1, 5, 9, 13, 17, 20].map(n => stageDef(n).story.toLowerCase());
@@ -76,12 +76,10 @@ describe('the game message is in every part of the story', () => {
     ...Array.from({ length: LAST_STAGE }, (_, i) => stageDef(i + 1).story),
   ].join(' ').toLowerCase();
 
-  it('Jesus, the poor, the widows and the orphans appear in the letter, the passages, the stages and the ending', () => {
-    for (const word of ['jesus', 'pobres', 'viúvas', 'órfãos']) expect(geral).toContain(word);
-    expect(text(ENDING_CARDS)).toContain('jesus');
+  it('the poor, the widows and the orphans appear in the letter, the passages, the stages and the ending', () => {
+    for (const word of ['pobres', 'viúvas', 'órfãos']) expect(geral).toContain(word);
     expect(text(ENDING_CARDS)).toContain('viúvas');
     expect(text(ENDING_CARDS)).toContain('órfãos');
-    expect(text(Object.values(PASSAGE_CARDS).flat())).toContain('jesus');
   });
 
   it('Belladonna is the example: the ending shows her caring for those left behind', () => {

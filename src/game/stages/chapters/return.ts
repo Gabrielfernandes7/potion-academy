@@ -23,7 +23,7 @@ export const RETURN_CHAPTER: ChapterSpec = {
     },
     {
       kind: 'crypt', name: 'OS MUROS', place: 'Muralha do Mosteiro',
-      story: 'Os muros do mosteiro se aproximam. O portão está à vista, e há famílias à porta, esperando a sopa. As viúvas e os órfãos entram primeiro: é a regra do frei, e ele diz que é de Jesus.',
+      story: 'Os muros do mosteiro se aproximam. O portão está à vista, e há famílias à porta, esperando a sopa. As viúvas e os órfãos entram primeiro: é a regra do frei.',
       chest: CHEST_RICH, time: 100000, blockChance: 0.5, door: true, theme: 'garden', block: 'brick', track: 'retorno',
       enemies: [{ kind: 'frog', start: 1, max: 2, every: 10, chase: true }, { kind: 'flower', start: 4, max: 5 }, { kind: 'rat', start: 1, max: 2 }],
     },

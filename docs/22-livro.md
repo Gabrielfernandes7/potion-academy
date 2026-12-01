@@ -31,11 +31,11 @@ A história do jogo contada como um **manuscrito de alquimia copiado à luz de v
 
 O pão do mosteiro é o eixo: **Belladona lê a multiplicação dos pães como uma fórmula, e frei Anselmo a lê como um gesto.** Ela tem razão sobre a fome e erra no remédio; ele guardou palavras em cofres e agora quer o contrário, que circulem. A Roo, nascida de uma bolha que ninguém pediu, é a dádiva que desmente a receita.
 
-**A mensagem, dita em pouco e espalhada por todas as partes (sem aula):** o verdadeiro evangelho é dedicar a vida a Jesus e servir os mais pobres, as viúvas e os órfãos, como Belladona passa a fazer. Aparece na carta de Anselmo, nas glosas, nos parágrafos de "A fome", "A jornada", "O Retorno", "A primavera" e "O frasco vazio", na história de cada fase, nas passagens e nos cartões do fim. O livro termina onde começa, em silêncio e em vela, devolvendo a pergunta a quem lê.
+**A mensagem, dita em pouco e espalhada por todas as partes (sem aula):** o verdadeiro serviço é cuidar dos mais pobres, das viúvas e dos órfãos, como Belladona passa a fazer. O nome de Jesus aparece uma única vez no livro (glosa final); não se repete no jogo. Aparece na carta de Anselmo, nas glosas, nos parágrafos de "A fome", "A jornada", "O Retorno", "A primavera" e "O frasco vazio", na história de cada fase, nas passagens e nos cartões do fim. O livro termina onde começa, em silêncio e em vela, devolvendo a pergunta a quem lê.
 
 ## Respeito à fé
 
-O cristianismo entra com reverência, sem pregação e sem ridicularizar nada (regra de `CLAUDE.md`). **O livro e o jogo não citam versículos nem capítulos**: a fé aparece em gestos (partir o pão, acender a vela, abrir o celeiro) e em falas curtas sobre Jesus, os pobres, as viúvas e os órfãos. **Nenhuma figura tem cruz**: a única, minúscula, está na torre do sino do mosteiro, onde a regra a permite. Discos de 1 e 2 px saem quadrados (`disco()` em `bookDraw.ts`), porque o desenho de um disco assim é um "+". Os testes conferem os três pontos (sem versículo, a mensagem presente, sem cruz): `tests/book.test.ts`.
+O cristianismo entra com reverência, sem pregação e sem ridicularizar nada (regra de `CLAUDE.md`). **O livro e o jogo não citam versículos nem capítulos**: a fé aparece em gestos (partir o pão, acender a vela, abrir o celeiro) e em falas curtas sobre os pobres, as viúvas e os órfãos. **Nenhuma figura tem cruz**: a única, minúscula, está na torre do sino do mosteiro, onde a regra a permite. Discos de 1 e 2 px saem quadrados (`disco()` em `bookDraw.ts`), porque o desenho de um disco assim é um "+". Os testes conferem os três pontos (sem versículo, a mensagem presente, sem cruz): `tests/book.test.ts`.
 
 ## As gravuras antes de cada fase
 

@@ -33,7 +33,7 @@ Game state is persisted in `localStorage` under these keys: `bombroo_owned` (bom
 ```
 index.html                 # markup: topbar, canvas + menu, controles de toque, overlays (pausa, game over)
 manuscript.html              # manuscrito do alquimista (botão MANUSCRITO do menu); script em src/pages/manuscript.ts
-book.html                # O Livro de Roo: a história como manuscrito animado (botão O LIVRO do menu); texto em src/game/book.ts, cenas em src/pages/bookScenes.ts, docs/22-livro.md; a mensagem do jogo (Jesus, pobres, viúvas, órfãos) vai sem citar versículo
+book.html                # O Livro de Roo: a história como manuscrito animado (botão O LIVRO do menu); texto em src/game/book.ts, cenas em src/pages/bookScenes.ts, docs/22-livro.md; a mensagem do jogo (pobres, viúvas, órfãos) vai sem citar versículo
 history.html              # livro da história em prosa (/history.html); script em src/pages/history.ts, cena do nascimento da Roo em src/pages/birthScene.ts, roteiro em docs/12-historia.md
 src/
   main.ts                  # layout (vars CSS do canvas, modo toque), botões do DOM, nome da faixa
@@ -176,4 +176,4 @@ Veja `docs/21-desempenho.md`. Em resumo: **não crie um emissor de partículas, 
 
 ## Respeito à fé (regra de conteúdo)
 
-O jogo trata temas cristãos com reverência. **Não se citam versículos nem capítulos** (nem no jogo, nem no livro, nem nos docs): a fé aparece em gestos e em falas curtas. A mensagem é dita pouco e em cada parte: o verdadeiro evangelho é dedicar a vida a Jesus e servir os mais pobres, as viúvas e os órfãos, como Belladona passa a fazer (`docs/12-historia.md`, testado em `tests/ending.test.ts`). **Nenhuma cruz em objeto destrutível, inimigo, bloco ou ficha**; a cruz só no hábito de frei Anselmo e no mosteiro. Nada que ridicularize a fé. Veja `docs/16-guia-de-extensao.md`.
+O jogo trata temas cristãos com reverência. **Não se citam versículos nem capítulos** (nem no jogo, nem no livro, nem nos docs): a fé aparece em gestos e em falas curtas. A mensagem é dita pouco e em cada parte, sem pregação: servir os mais pobres, as viúvas e os órfãos, como Belladona passa a fazer. **O nome de Jesus aparece uma única vez no jogo** (glosa final do livro); não usá-lo em falas, cartões nem textos de fase (`docs/12-historia.md`, testado em `tests/ending.test.ts`). **Nenhuma cruz em objeto destrutível, inimigo, bloco ou ficha**; a cruz só no hábito de frei Anselmo e no mosteiro. Nada que ridicularize a fé. Veja `docs/16-guia-de-extensao.md`.
